@@ -1,0 +1,99 @@
+#ifndef STORAGE_H
+#define STORAGE_H
+
+#include <Preferences.h>
+#include "globals.h"
+
+Preferences prefs;
+#define NVS_NS "envmon"
+
+// Load all persisted settings into globals (called once at boot).
+// Second arg of getX is the default used on a fresh / empty NVS.
+void loadSettings() {
+  prefs.begin(NVS_NS, true);                 // read-only
+  bedH    = prefs.getUChar("bH", 23);
+  bedM    = prefs.getUChar("bM", 0);
+  wakeH   = prefs.getUChar("wH", 7);
+  wakeM   = prefs.getUChar("wM", 0);
+  schedOn = prefs.getBool ("sOn", false);
+  pomoWork  = prefs.getUChar("pW", 25);
+  pomoBreak = prefs.getUChar("pB", 5);
+  lightHue  = prefs.getUChar("lH", 0);
+  lightBri  = prefs.getUChar("lB", 128);
+  lightOn   = prefs.getBool ("lOn", true);
+  if (prefs.getBytesLength("pHue") == 8) {       // keep code defaults if unset
+    prefs.getBytes("pHue", presetHue, 8);
+    prefs.getBytes("pBri", presetBri, 8);
+  }
+  currentTheme = prefs.getUChar("thm", 0);
+  alertTone    = prefs.getUChar("tone", 0);
+  darkMode     = prefs.getBool ("dark", true);
+  prefs.getString("wssid", "").toCharArray(wifiSSID, 33);
+  prefs.getString("wpass", "").toCharArray(wifiPass, 65);
+  prefs.end();
+}
+
+void saveSched() {
+  prefs.begin(NVS_NS, false);
+  prefs.putUChar("bH", bedH);
+  prefs.putUChar("bM", bedM);
+  prefs.putUChar("wH", wakeH);
+  prefs.putUChar("wM", wakeM);
+  prefs.putBool ("sOn", schedOn);
+  prefs.end();
+  schedDirty = false;
+}
+
+void savePomo() {
+  prefs.begin(NVS_NS, false);
+  prefs.putUChar("pW", pomoWork);
+  prefs.putUChar("pB", pomoBreak);
+  prefs.end();
+  pomoDirty = false;
+}
+
+void saveLight() {
+  prefs.begin(NVS_NS, false);
+  prefs.putUChar("lH", lightHue);
+  prefs.putUChar("lB", lightBri);
+  prefs.putBool ("lOn", lightOn);
+  prefs.end();
+  lightDirty = false;
+}
+
+void savePresets() {
+  prefs.begin(NVS_NS, false);
+  prefs.putBytes("pHue", presetHue, 8);
+  prefs.putBytes("pBri", presetBri, 8);
+  prefs.end();
+  presetsDirty = false;
+}
+
+void saveCustomize() {
+  prefs.begin(NVS_NS, false);
+  prefs.putUChar("thm",  currentTheme);
+  prefs.putUChar("tone", alertTone);
+  prefs.putBool ("dark", darkMode);
+  prefs.end();
+  custDirty = false;
+}
+
+void saveWifi() {
+  prefs.begin(NVS_NS, false);
+  prefs.putString("wssid", wifiSSID);
+  prefs.putString("wpass", wifiPass);
+  prefs.end();
+  wifiDirty = false;
+}
+
+// Commit any pending changes (called when leaving a settings sub-screen).
+void flushStorage() {
+  if (schedDirty)   saveSched();
+  if (pomoDirty)    savePomo();
+  if (lightDirty)   saveLight();
+  if (presetsDirty) savePresets();
+  if (custDirty)    saveCustomize();
+  if (wifiDirty)    saveWifi();
+}
+
+#endif
