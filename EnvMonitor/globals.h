@@ -1,0 +1,173 @@
+#ifndef GLOBALS_H
+#define GLOBALS_H
+
+#include <SPI.h>
+#include <Wire.h>
+#include <TFT_eSPI.h>
+#include <RTClib.h>
+#include <Adafruit_SHT31.h>
+#include <Adafruit_NeoPixel.h>
+#include "config.h"
+
+// ===== hardware objects =====
+TFT_eSPI          tft = TFT_eSPI();
+RTC_DS3231        rtc;
+Adafruit_SHT31    sht = Adafruit_SHT31();
+Adafruit_NeoPixel strip(NUM_LEDS, NEO_PIN, NEO_GRB + NEO_KHZ800);
+
+// ===== calibration values =====
+float    R0 = 76.63;                               // MQ135 (calibrate in clean air)
+uint16_t calData[5] = { 300, 3600, 300, 3600, 7 }; // touch (generic default)
+
+// ===== 2-hour history buffers =====
+float hTemp[HIST], hHum[HIST], hAir[HIST], hLgt[HIST];
+int   histCount = 0, histHead = 0;
+unsigned long lastSampleMs = 0;
+
+// ===== palette (assigned in initPalette) =====
+uint16_t C_BG, C_ICE, C_TXT, C_DIM, C_GRID, C_OK;
+uint16_t C_TEMP, C_HUM, C_AIR, C_LGT;
+
+const int MINI_X[3] = { 53, 160, 267 };
+
+// ===== settings state =====
+int  settingsView = 0;            // 0 menu, 1 time, 2 sleep, 3 pomo, 4 light, 5 customize, 6 wifi
+int  editH = 0, editM = 0;
+int  bedH = 23, bedM = 0, wakeH = 7, wakeM = 0;
+bool schedOn = false; bool bedFired = false, wakeFired = false;
+int  pomoWork = 25, pomoBreak = 5; bool pomoActive = false; int pomoPhase = 0;
+unsigned long pomoEndMs = 0; int lastPomoSec = -1; int lastFillDeg = -1; bool pomoRinging = false;
+uint8_t lightHue = 0, lightBri = 128; bool lightOn = true;
+uint8_t presetHue[8] = {0, 32, 64, 96, 128, 160, 192, 224};   // default rainbow
+uint8_t presetBri[8] = {200, 200, 200, 200, 200, 200, 200, 200};
+bool presetSaveMode = false; int activePreset = -1;
+int  currentTheme = 0, alertTone = 0; bool custDirty = false; bool darkMode = true;
+char wifiSSID[33] = "", wifiPass[65] = "";        // saved credentials
+char inSSID[33]   = "", inPass[65]   = "";        // entry buffers
+int  wifiStage = 0;       // 0 = network list, 1 = password keyboard
+int  kbMode = 0;          // 0 lower, 1 upper, 2 symbols
+int  wifiNetCount = 0; bool wifiDirty = false;
+bool schedDirty = false, pomoDirty = false, lightDirty = false, presetsDirty = false;   // pending NVS writes
+
+// ===== button rects {x,y,w,h} =====
+const int TUP_H[4]={66,60,48,32},  TDN_H[4]={66,150,48,32};
+const int TUP_M[4]={172,60,48,32}, TDN_M[4]={172,150,48,32};
+const int TSAVE[4]={110,196,100,30};
+// sleep schedule: BED row (y50) + WAKE row (y100), each  [-H] HH [+H]  [-M] MM [+M]
+const int BDH[4]={56,50,30,28},  BIH[4]={120,50,30,28};
+const int BDM[4]={176,50,30,28}, BIM[4]={240,50,30,28};
+const int WDH[4]={56,100,30,28}, WIH[4]={120,100,30,28};
+const int WDM[4]={176,100,30,28},WIM[4]={240,100,30,28};
+const int STOG[4]={110,182,100,30};
+const int PUP_W[4]={66,62,48,30},  PDN_W[4]={66,148,48,30};
+const int PUP_B[4]={172,62,48,30}, PDN_B[4]={172,148,48,30};
+const int PSTART[4]={90,190,140,30};
+const int PSTOP[4]={110,206,100,28};
+const int HUEBAR[4]={20,38,280,22}, BRIBAR[4]={20,76,280,20};
+const int PREVIEW[4]={20,102,120,26}, LTOG[4]={168,102,132,26};
+const int PMODE[4]={188,130,112,22};   // preset LOAD/SAVE mode toggle
+const int BGDARK[4]={48,126,100,24}, BGLITE[4]={172,126,100,24};   // customize bg mode
+
+// ===== text tables =====
+const char* DAYS[]   = {"SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"};
+const char* MONTHS[] = {"JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"};
+const char* MENU[]   = {"SET TIME","SLEEP SCHEDULE","SET POMODORO","SET LIGHT","CUSTOMIZE","WIFI"};
+
+// ===== runtime =====
+int  currentPage = 0;
+int  lastSecond = -1, lastMinute = -1, lastDay = -1;
+unsigned long lastSensorMs = 0, lastClkChk = 0;
+bool wasTouched = false;
+
+// ================= prototypes =================
+// ui.h
+void initPalette();
+void drawNav(int active);
+void drawBtn(const int* r, const char* label, uint16_t txt);
+void drawBackArrow(const char* title);
+void flash(const int* r);
+void drawTracked(const char* s, int x, int y, int tr);
+int  trackedWidth(const char* s, int tr);
+void drawTrackedCentered(const char* s, int cx, int y, int tr);
+void beep(int ms);
+void hue2rgb(uint8_t pos, uint8_t& r, uint8_t& g, uint8_t& b);
+void fatal(const char* msg);
+bool inRect(int x, int y, const int* r);
+bool backHit(int x, int y);
+
+// sensors.h
+void  pushSample();
+int   readLightPct();
+float readMQ135PPM();
+
+// page_clock.h
+void drawClockPage();
+void drawTime(DateTime now);
+void drawSeconds(DateTime now);
+void drawDate(DateTime now, int dow);
+
+// page_sensors.h
+void drawSensorsPage();
+void updateSensors();
+void drawFeatured(float t);
+void drawMini(int i, const char* val);
+
+// page_chart.h
+void drawChartPage();
+void drawChartPlot();
+int  yFor(float v, float lo, float hi);
+void plotSeries(float* buf, float lo, float hi, uint16_t col);
+
+// page_settings.h
+void drawSettingsMenu();
+void openView();
+void drawTimeSet();  void drawTimeValue();
+void drawSleepSet(); void drawSleepValues(); void drawSleepToggle(); void drawSleepDuration();
+void drawPomoSet();  void drawPomoValues(); void drawPomoRing(); void pomoTick(); void fillWedge(int cx,int cy,int rIn,int rOut,int aDeg,uint16_t col);
+void pomoAdvance(); void drawPomoAlert();
+void drawLightSet(); void drawHueBar();     void drawBriBar(); void drawPreview(); void drawLightToggle();
+void presetRect(int i, int* r); void drawPreset(int i); void drawPresets(); void drawPresetMode();
+void loadPreset(int i); void savePresetSlot(int i);
+void applyLight();
+void settingsTap(int x, int y);
+void lightDrag(int x, int y);
+
+// input.h
+void handleTouch();
+void footerTap(int x, int y);
+void showPage();
+
+// customize.h
+void applyTheme(int i);
+void playTone(int p);
+void themeRect(int i, int* r);
+void toneRect(int i, int* r);
+void drawThemeChip(int i);
+void drawToneBtn(int i);
+void drawBgToggle();
+void drawCustomize();
+
+// wifi_page.h
+void openWifi();
+void wifiTap(int x, int y);
+void drawWifiList();
+
+// storage.h
+void loadSettings();
+void saveSched();
+void savePomo();
+void saveLight();
+void savePresets();
+void saveCustomize();
+void saveWifi();
+void flushStorage();
+
+// calibrate.h
+#ifdef RUN_TOUCH_CAL
+void touchCalibrate();
+#endif
+#ifdef RUN_MQ_CAL
+void mqCalibrate();
+#endif
+
+#endif
