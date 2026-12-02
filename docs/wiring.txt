@@ -1,0 +1,24 @@
+﻿SLEEPY - WIRING (ESP32 DevKit, 38-pin)
+
+I2C (SDA GPIO 21, SCL GPIO 22, 4.7k pull-ups to 3.3V)
+  SHT3x   SDA/SCL > 21/22 | VCC 3.3V | GND | ADDR > GND (0x44)
+  DS3231  SDA/SCL > 21/22 | VCC 3.3V | GND (0x68)
+
+Analog (ADC1 only)
+  MQ135   AO  > GPIO 34 | VCC 5V | GND
+  LDR     one leg > 3.3V | other leg > GPIO 32 + 10k to GND
+
+Outputs
+  NeoPixel strip  DIN > GPIO 4 (300-500 ohm in series) | VCC 5V | GND | 100-470uF across 5V/GND
+  Buzzer          > GPIO 17
+
+TFT ILI9341 (VSPI)
+  CS > 15 | DC > 5 | RST > 2 | MOSI > 23 | SCK > 18 | MISO > 19
+  LED (backlight) > GPIO 27 | VCC 3.3V | GND
+
+Touch XPT2046 (shared SPI)
+  T_CS > 13 | T_CLK > 18 | T_DIN > 23 | T_DO > 19 | T_IRQ > 36
+
+Power: 3.3V > SHT3x, DS3231, TFT | 5V > MQ135, NeoPixel. Common GND for everything.
+Notes: use ADC1 pins only (32-39) so analog reads keep working with WiFi on.
+Pin numbers live in config.h. NUM_LEDS (pixel count) is set there too.
