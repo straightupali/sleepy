@@ -31,7 +31,7 @@ void drawWifiStatus() {
   tft.setTextFont(1); tft.setTextDatum(TL_DATUM);
   if (WiFi.status() == WL_CONNECTED) {
     tft.setTextColor(C_OK, C_BG);
-    char b[48]; snprintf(b, sizeof(b), "CONNECTED  %s", WiFi.SSID().c_str());
+    char b[56]; snprintf(b, sizeof(b), "Connected to %s", WiFi.SSID().c_str());
     tft.drawString(b, 14, 30, 1);
     tft.setTextDatum(TR_DATUM);
     tft.drawString(WiFi.localIP().toString(), 306, 30, 1);
@@ -66,7 +66,17 @@ void wifiScanAndList() {
   tft.fillScreen(C_BG); drawBackArrow("WIFI");
   tft.setTextDatum(MC_DATUM); tft.setTextColor(C_DIM, C_BG);
   tft.drawString("Scanning...", 160, 120, 2);
-  int n = WiFi.scanNetworks();
+  WiFi.scanDelete();
+  if (WiFi.status() != WL_CONNECTED) {      // a pending connect makes scans fail
+    WiFi.disconnect(false);                 // but never drop a live connection
+    delay(100);
+  }
+  int n = -1;
+  for (int t = 0; t < 3 && n <= 0; t++) {   // retry: first scan is often empty
+    n = WiFi.scanNetworks(false, true);     // blocking, include hidden
+    Serial.printf("wifi scan try %d -> %d\n", t + 1, n);
+    if (n <= 0) delay(300);
+  }
   wifiNetCount = (n < 0) ? 0 : (n > 6 ? 6 : n);
   drawWifiList();
 }
