@@ -23,7 +23,8 @@ const int KB_BSP[4]     = {271,140,43,28};
 const int KB_MODE[4]    = {6,170,60,28};
 const int KB_SPACE[4]   = {70,170,160,28};
 const int KB_CONNECT[4] = {234,170,80,28};
-const int WRESCAN[4]    = {110,200,100,26};
+const int WRESCAN[4]    = {60,200,100,26};
+const int WOTHER[4]     = {170,200,100,26};   // type a network name by hand
 
 // ---- status line under the title ----
 void drawWifiStatus() {
@@ -43,6 +44,7 @@ void drawWifiStatus() {
 
 // ---- network list ----
 void drawWifiList() {
+  kbSsid = false;
   tft.fillScreen(C_BG); drawBackArrow("WIFI");
   drawWifiStatus();
 
@@ -54,12 +56,15 @@ void drawWifiList() {
     int ry = 48 + i * 24;
     tft.drawRect(14, ry, 292, 22, C_DIM);
     tft.setTextDatum(ML_DATUM); tft.setTextColor(C_TXT, C_BG);
-    tft.drawString(WiFi.SSID(i), 20, ry + 11, 2);
+    char nm[26]; strncpy(nm, WiFi.SSID(i).c_str(), 22); nm[22] = 0;
+    if (WiFi.SSID(i).length() > 22) strcpy(nm + 20, "..");        // keep clear of the dBm text
+    tft.drawString(nm, 20, ry + 11, 2);
     tft.setTextDatum(MR_DATUM); tft.setTextColor(C_DIM, C_BG);
-    char r[8]; snprintf(r, sizeof(r), "%ddBm", WiFi.RSSI(i));
+    char r[12]; snprintf(r, sizeof(r), "%ddBm", (int)WiFi.RSSI(i));
     tft.drawString(r, 300, ry + 11, 1);
   }
   drawBtn(WRESCAN, "RESCAN", C_ICE);
+  drawBtn(WOTHER,  "OTHER",  C_ICE);
 }
 
 void wifiScanAndList() {
@@ -98,13 +103,13 @@ void drawPwField() {
   tft.fillRect(14, 46, 292, 26, C_BG);
   tft.drawRect(14, 46, 292, 26, C_ICE);
   tft.setTextDatum(ML_DATUM); tft.setTextColor(C_TXT, C_BG);
-  tft.drawString(inPass, 20, 59, 2);
+  tft.drawString(kbSsid ? inSSID : inPass, 20, 59, 2);
 }
 
 void drawWifiKeyboard() {
-  tft.fillScreen(C_BG); drawBackArrow("PASSWORD");
+  tft.fillScreen(C_BG); drawBackArrow(kbSsid ? "NETWORK" : "PASSWORD");
   tft.setTextFont(1); tft.setTextDatum(TL_DATUM); tft.setTextColor(C_DIM, C_BG);
-  char s[48]; snprintf(s, sizeof(s), "for  %s", inSSID);
+  char s[48]; if (kbSsid) snprintf(s, sizeof(s), "network name"); else snprintf(s, sizeof(s), "for  %s", inSSID);
   tft.drawString(s, 14, 30, 1);
 
   drawPwField();
@@ -118,20 +123,25 @@ void drawWifiKeyboard() {
   drawKey(KB_BSP[0], KB_BSP[1], KB_BSP[2], KB_BSP[3], "<-", C_TXT);
   drawKey(KB_MODE[0], KB_MODE[1], KB_MODE[2], KB_MODE[3], kbMode == 2 ? "abc" : "123", C_ICE);
   drawKey(KB_SPACE[0], KB_SPACE[1], KB_SPACE[2], KB_SPACE[3], "space", C_TXT);
-  drawKey(KB_CONNECT[0], KB_CONNECT[1], KB_CONNECT[2], KB_CONNECT[3], "CONNECT", C_OK);
+  drawKey(KB_CONNECT[0], KB_CONNECT[1], KB_CONNECT[2], KB_CONNECT[3], kbSsid ? "NEXT" : "CONNECT", C_OK);
 }
 
 void kbAppend(char c) {
-  int n = strlen(inPass);
-  if (n < 64) { inPass[n] = c; inPass[n + 1] = 0; drawPwField(); }
+  char* buf = kbSsid ? inSSID : inPass;
+  int n = strlen(buf);
+  if (n < (kbSsid ? 32 : 64)) { buf[n] = c; buf[n + 1] = 0; drawPwField(); }
 }
 
 void kbTap(int x, int y) {
-  if (inRect(x, y, KB_BSP))   { int n = strlen(inPass); if (n > 0) inPass[n - 1] = 0; drawPwField(); return; }
+  if (inRect(x, y, KB_BSP))   { char* buf = kbSsid ? inSSID : inPass; int n = strlen(buf); if (n > 0) buf[n - 1] = 0; drawPwField(); return; }
   if (inRect(x, y, KB_MODE))  { kbMode = (kbMode == 2) ? 0 : 2; drawWifiKeyboard(); return; }
   if (inRect(x, y, KB_SHIFT)) { kbMode = (kbMode == 2) ? 0 : (kbMode ^ 1); drawWifiKeyboard(); return; }
   if (inRect(x, y, KB_SPACE)) { kbAppend(' '); return; }
-  if (inRect(x, y, KB_CONNECT)) { wifiConnectFromEntry(); return; }
+  if (inRect(x, y, KB_CONNECT)) {
+    if (kbSsid) { if (inSSID[0]) { kbSsid = false; inPass[0] = 0; kbMode = 0; drawWifiKeyboard(); } }
+    else wifiConnectFromEntry();
+    return;
+  }
 
   const char** rows = KB_ROWS[kbMode];
   if (y >= 80  && y < 108) { int c = (x - 6)  / 31; if (x >= 6  && c >= 0 && c < 10) kbAppend(rows[0][c]); return; }
@@ -141,16 +151,12 @@ void kbTap(int x, int y) {
 
 // ---- connect ----
 void wifiConnectFromEntry() {
-  strncpy(wifiSSID, inSSID, 32); wifiSSID[32] = 0;
-  strncpy(wifiPass, inPass, 64); wifiPass[64] = 0;
-  wifiDirty = true;
-
   tft.fillScreen(C_BG); drawBackArrow("WIFI");
   tft.setTextDatum(MC_DATUM); tft.setTextColor(C_ICE, C_BG);
   tft.drawString("Connecting...", 160, 110, 4);
 
   WiFi.disconnect();
-  WiFi.begin(wifiSSID, wifiPass);
+  WiFi.begin(inSSID, inPass);
   unsigned long t0 = millis();
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < 12000) delay(200);
 
@@ -159,9 +165,12 @@ void wifiConnectFromEntry() {
   if (WiFi.status() == WL_CONNECTED) {
     tft.setTextColor(C_OK, C_BG);  tft.drawString("Connected", 160, 100, 4);
     tft.setTextColor(C_TXT, C_BG); tft.drawString(WiFi.localIP().toString(), 160, 140, 2);
+    strncpy(wifiSSID, inSSID, 32); wifiSSID[32] = 0;      // remember only a network that worked
+    strncpy(wifiPass, inPass, 64); wifiPass[64] = 0;
     saveWifi();
   } else {
     tft.setTextColor(C_TEMP, C_BG); tft.drawString("Failed", 160, 110, 4);
+    if (wifiSSID[0]) WiFi.begin(wifiSSID, wifiPass);      // go back to the saved network
   }
   delay(1600);
   wifiStage = 0;
@@ -172,6 +181,11 @@ void wifiConnectFromEntry() {
 void wifiTap(int x, int y) {
   if (wifiStage == 1) { kbTap(x, y); return; }
   if (inRect(x, y, WRESCAN)) { wifiScanAndList(); return; }
+  if (inRect(x, y, WOTHER)) {
+    inSSID[0] = 0; inPass[0] = 0; kbMode = 0; kbSsid = true; wifiStage = 1;
+    drawWifiKeyboard();
+    return;
+  }
   for (int i = 0; i < wifiNetCount; i++) {
     int ry = 48 + i * 24;
     if (x >= 14 && x < 306 && y >= ry && y < ry + 22) {

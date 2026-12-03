@@ -28,6 +28,8 @@ void loadSettings() {
   currentTheme = prefs.getUChar("thm", 0);
   alertTone    = prefs.getUChar("tone", 0);
   darkMode     = prefs.getBool ("dark", true);
+  autoBri      = prefs.getBool ("abri", true);
+  manualBri    = prefs.getUChar("mbri", 255);
   prefs.getString("wssid", "").toCharArray(wifiSSID, 33);
   prefs.getString("wpass", "").toCharArray(wifiPass, 65);
   prefs.end();
@@ -74,6 +76,8 @@ void saveCustomize() {
   prefs.putUChar("thm",  currentTheme);
   prefs.putUChar("tone", alertTone);
   prefs.putBool ("dark", darkMode);
+  prefs.putBool ("abri", autoBri);
+  prefs.putUChar("mbri", manualBri);
   prefs.end();
   custDirty = false;
 }

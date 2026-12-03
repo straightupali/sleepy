@@ -10,6 +10,11 @@
 #define NEO_PIN   4
 #define NUM_LEDS  8          // <-- set to your pixel count
 
+// ===== auto backlight (LDR -> TFT_BL PWM) =====
+#define BL_MIN       8               // dimmest duty (0-255) in a dark room
+#define BL_FLOOR    10               // manual slider never goes darker than this
+#define BL_FULL_PCT  80              // LDR % at which the screen is at full brightness
+
 #define PAGES 4              // clock, sensors, chart, settings
 
 // ===== MQ135 -> ppm (CO2 curve) =====

@@ -31,7 +31,7 @@ uint16_t C_TEMP, C_HUM, C_AIR, C_LGT;
 const int MINI_X[3] = { 53, 160, 267 };
 
 // ===== settings state =====
-int  settingsView = 0;            // 0 menu, 1 time, 2 sleep, 3 pomo, 4 light, 5 customize, 6 wifi
+int  settingsView = 0;            // 0 menu, 1 time, 2 sleep, 3 pomo, 4 light, 5 customize, 6 wifi, 7 more
 int  editH = 0, editM = 0;
 int  bedH = 23, bedM = 0, wakeH = 7, wakeM = 0;
 bool schedOn = false; bool bedFired = false, wakeFired = false;
@@ -47,12 +47,22 @@ char inSSID[33]   = "", inPass[65]   = "";        // entry buffers
 int  wifiStage = 0;       // 0 = network list, 1 = password keyboard
 int  kbMode = 0;          // 0 lower, 1 upper, 2 symbols
 int  wifiNetCount = 0; bool wifiDirty = false;
+bool autoBri = true; int blDuty = 255; uint8_t manualBri = 255; int lastBlKx = -1;   // auto backlight (LDR)
+bool kbSsid = false;      // keyboard is typing the network name (manual entry)
+int  timeMode = 0;        // set-time screen: 0 = time, 1 = date
+int  editY = 2026, editMo = 1, editD = 1;
+int  lastHueKx = -1, lastBriKx = -1;                // slider knob positions
+unsigned long lastTouchMs = 0;                      // for idle autosave
 bool schedDirty = false, pomoDirty = false, lightDirty = false, presetsDirty = false;   // pending NVS writes
 
 // ===== button rects {x,y,w,h} =====
 const int TUP_H[4]={66,60,48,32},  TDN_H[4]={66,150,48,32};
 const int TUP_M[4]={172,60,48,32}, TDN_M[4]={172,150,48,32};
 const int TSAVE[4]={110,196,100,30};
+const int TMODE[4]={236,4,78,24};
+const int BLBAR[4]={20,44,280,22};     // MORE: manual brightness slider
+const int TAUTO[4]={20,78,130,26};     // MORE: AUTO brightness toggle
+const int MORE_CUST[4]={20,118,280,24}, MORE_WIFI[4]={20,148,280,24};      // TIME <-> DATE toggle
 // sleep schedule: BED row (y50) + WAKE row (y100), each  [-H] HH [+H]  [-M] MM [+M]
 const int BDH[4]={56,50,30,28},  BIH[4]={120,50,30,28};
 const int BDM[4]={176,50,30,28}, BIM[4]={240,50,30,28};
@@ -71,7 +81,7 @@ const int BGDARK[4]={48,126,100,24}, BGLITE[4]={172,126,100,24};   // customize 
 // ===== text tables =====
 const char* DAYS[]   = {"SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"};
 const char* MONTHS[] = {"JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"};
-const char* MENU[]   = {"SET TIME","SLEEP SCHEDULE","SET POMODORO","SET LIGHT","CUSTOMIZE","WIFI"};
+const char* MENU[]   = {"SET TIME","SLEEP SCHEDULE","SET POMODORO","SET LIGHT","MORE"};
 
 // ===== runtime =====
 int  currentPage = 0;
@@ -98,6 +108,7 @@ bool backHit(int x, int y);
 // sensors.h
 void  pushSample();
 int   readLightPct();
+void  updateBacklight();
 float readMQ135PPM();
 
 // page_clock.h
@@ -144,6 +155,7 @@ void themeRect(int i, int* r);
 void toneRect(int i, int* r);
 void drawThemeChip(int i);
 void drawToneBtn(int i);
+void drawAutoBtn(); void drawMore(); void blDrag(int x, int y);
 void drawBgToggle();
 void drawCustomize();
 

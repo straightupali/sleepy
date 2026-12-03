@@ -26,6 +26,28 @@ float readMQ135PPM() {
   return ppm;
 }
 
+// Smoothly follow the room light: dim in the dark, full in a bright room.
+void updateBacklight() {
+  static unsigned long last = 0; static float ema = -1; static int shown = -1;
+  unsigned long ms = millis();
+  if (ms - last < 100) return;
+  last = ms;
+  int target;
+  if (!autoBri) {                                            // manual slider (same squared curve)
+    float f = manualBri / 255.0f;
+    target = BL_FLOOR + (int)((255 - BL_FLOOR) * f * f);
+  } else {
+    float v = analogRead(LDR_PIN) * 100.0f / 4095.0f;
+    ema = (ema < 0) ? v : ema + (v - ema) * 0.05f;           // ~2 s smoothing
+    float f = constrain(ema / BL_FULL_PCT, 0.0f, 1.0f);
+    target = BL_MIN + (int)((255 - BL_MIN) * f * f);          // squared curve: stays darker until the room is bright
+  }
+  int step = autoBri ? 4 : 255;                              // auto eases; manual follows the slider at once
+  if (blDuty < target) blDuty = min(blDuty + step, target);
+  else if (blDuty > target) blDuty = max(blDuty - step, target);
+  if (blDuty != shown) { ledcWrite(TFT_BL, blDuty); shown = blDuty; }
+}
+
 void pushSample() {
   hTemp[histHead] = sht.readTemperature();
   hHum[histHead]  = sht.readHumidity();

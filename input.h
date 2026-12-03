@@ -23,7 +23,7 @@ void footerTap(int x, int y) {
 void handleTouch() {
   uint16_t x, y;
   bool t = tft.getTouch(&x, &y);
-  if (t) x = 320 - x;                                   // mirror X for flipped panel
+  if (t) { x = 320 - x; lastTouchMs = millis(); }                                   // mirror X for flipped panel
 
   if (pomoRinging) {                                    // any touch silences the alarm
     if (t) { pomoRinging = false; noTone(BUZZER); pomoAdvance(); wasTouched = true; }
@@ -31,6 +31,7 @@ void handleTouch() {
   }
 
   if (t && currentPage == 3 && settingsView == 4) lightDrag(x, y);   // continuous drag
+  if (t && currentPage == 3 && settingsView == 7) blDrag(x, y);
 
   if (t && !wasTouched) {
     wasTouched = true;

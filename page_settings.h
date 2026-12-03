@@ -9,7 +9,7 @@ void drawSettingsMenu() {
   tft.setTextFont(2);
   tft.setTextColor(C_ICE, C_BG);
   drawTrackedCentered("SETTINGS", 160, 8, 3);
-  for (int i = 0; i < 6; i++) {
+  for (int i = 0; i < 5; i++) {
     int ry = 36 + i * 28;
     tft.drawRect(20, ry, 280, 24, C_DIM);
     tft.setTextDatum(ML_DATUM); tft.setTextColor(C_TXT, C_BG);
@@ -29,12 +29,54 @@ void drawTimeValue() {
   tft.drawString(":", 143, 120, 6);
   sprintf(b, "%02d", editM); tft.drawString(b, 196, 120, 6);
 }
+// date editor: three columns DAY | MONTH | YEAR
+const int DATE_CX[3] = {70, 160, 250};
+void dateRect(int col, bool up, int* r) { r[0] = DATE_CX[col] - 28; r[1] = up ? 60 : 150; r[2] = 56; r[3] = 32; }
+
+int daysInMonth(int y, int m) {
+  static const int d[12] = {31,28,31,30,31,30,31,31,30,31,30,31};
+  bool leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+  return (m == 2 && leap) ? 29 : d[m - 1];
+}
+void drawDateValue() {
+  tft.fillRect(14, 100, 292, 44, C_BG);
+  tft.setTextDatum(MC_DATUM); tft.setTextColor(C_TXT, C_BG);
+  char b[6];
+  sprintf(b, "%02d", editD);  tft.drawString(b, DATE_CX[0], 120, 4);
+  sprintf(b, "%02d", editMo); tft.drawString(b, DATE_CX[1], 120, 4);
+  sprintf(b, "%04d", editY);  tft.drawString(b, DATE_CX[2], 120, 4);
+}
+void loadEditFromRtc() {
+  DateTime n = rtc.now();
+  editH = n.hour(); editM = n.minute();
+  editY = n.year(); editMo = n.month(); editD = n.day();
+}
 void drawTimeSet() {
-  tft.fillScreen(C_BG); drawBackArrow("SET TIME");
-  drawBtn(TUP_H, "+", C_ICE); drawBtn(TDN_H, "-", C_ICE);
-  drawBtn(TUP_M, "+", C_ICE); drawBtn(TDN_M, "-", C_ICE);
+  tft.fillScreen(C_BG); drawBackArrow(timeMode ? "SET DATE" : "SET TIME");
+  drawBtn(TMODE, timeMode ? "TIME" : "DATE", C_ICE);
+  if (timeMode == 0) {
+    drawBtn(TUP_H, "+", C_ICE); drawBtn(TDN_H, "-", C_ICE);
+    drawBtn(TUP_M, "+", C_ICE); drawBtn(TDN_M, "-", C_ICE);
+    drawTimeValue();
+  } else {
+    tft.setTextFont(2); tft.setTextColor(C_DIM, C_BG); tft.setTextDatum(TC_DATUM);
+    tft.drawString("DAY", DATE_CX[0], 40, 2); tft.drawString("MONTH", DATE_CX[1], 40, 2); tft.drawString("YEAR", DATE_CX[2], 40, 2);
+    int r[4];
+    for (int c = 0; c < 3; c++) { dateRect(c, true, r); drawBtn(r, "+", C_ICE); dateRect(c, false, r); drawBtn(r, "-", C_ICE); }
+    drawDateValue();
+  }
   drawBtn(TSAVE, "SAVE", C_TXT);
-  drawTimeValue();
+}
+void dateStep(int col, int dir) {
+  if (col == 0) editD  += dir;
+  if (col == 1) editMo += dir;
+  if (col == 2) editY  += dir;
+  if (editMo > 12) editMo = 1;  if (editMo < 1) editMo = 12;
+  if (editY > 2099) editY = 2099; if (editY < 2024) editY = 2024;
+  int dim = daysInMonth(editY, editMo);
+  if (editD > dim) editD = (col == 0) ? 1 : dim;
+  if (editD < 1) editD = dim;
+  drawDateValue();
 }
 
 // ---------------- sleep schedule ----------------
@@ -161,30 +203,34 @@ void drawPomoSet() {
 }
 
 // ---------------- set light ----------------
-void drawHueBar() {
-  for (int i = 0; i < HUEBAR[2]; i++) {
-    uint8_t r, g, b; hue2rgb(map(i, 0, HUEBAR[2] - 1, 0, 255), r, g, b);
-    tft.drawFastVLine(HUEBAR[0] + i, HUEBAR[1], HUEBAR[3], tft.color565(r, g, b));
+// one column of a slider bar (hue rainbow, or brightness ramp of the current hue)
+void barColumn(const int* R, int kind, int i) {   // kind: 0 brightness-of-hue, 1 hue rainbow, 2 grey ramp
+  if (i < 0 || i >= R[2]) return;
+  uint8_t r, g, b;
+  if (kind == 1) hue2rgb(map(i, 0, R[2] - 1, 0, 255), r, g, b);
+  else if (kind == 2) { r = g = b = map(i, 0, R[2] - 1, 0, 255); }
+  else {
+    hue2rgb(lightHue, r, g, b);
+    int s = map(i, 0, R[2] - 1, 0, 255);
+    r = r * s / 255; g = g * s / 255; b = b * s / 255;
   }
-  tft.fillRect(HUEBAR[0], HUEBAR[1] - 3, HUEBAR[2], 3, C_BG);              // clear old knob
-  tft.fillRect(HUEBAR[0], HUEBAR[1] + HUEBAR[3], HUEBAR[2], 3, C_BG);      // (above + below)
-  int kx = HUEBAR[0] + map(lightHue, 0, 255, 0, HUEBAR[2] - 1);
-  tft.drawFastVLine(kx,     HUEBAR[1] - 3, HUEBAR[3] + 6, C_TXT);
-  tft.drawFastVLine(kx + 1, HUEBAR[1] - 3, HUEBAR[3] + 6, C_TXT);
+  tft.drawFastVLine(R[0] + i, R[1], R[3], tft.color565(r, g, b));
 }
-void drawBriBar() {
-  uint8_t r, g, b; hue2rgb(lightHue, r, g, b);
-  for (int i = 0; i < BRIBAR[2]; i++) {
-    int s = map(i, 0, BRIBAR[2] - 1, 0, 255);
-    tft.drawFastVLine(BRIBAR[0] + i, BRIBAR[1], BRIBAR[3],
-                      tft.color565(r * s / 255, g * s / 255, b * s / 255));
+// full = repaint every column; otherwise only repaint under the old knob (no flicker)
+void drawBar(const int* R, int kind, int val, int& lastKx, bool full) {
+  int kx = R[0] + map(val, 0, 255, 0, R[2] - 1);
+  if (full) for (int i = 0; i < R[2]; i++) barColumn(R, kind, i);
+  else if (lastKx >= 0) { barColumn(R, kind, lastKx - R[0]); barColumn(R, kind, lastKx - R[0] + 1); }
+  if (lastKx >= 0 && lastKx != kx) {                       // clear old knob above + below only
+    tft.fillRect(lastKx, R[1] - 3, 2, 3, C_BG);
+    tft.fillRect(lastKx, R[1] + R[3], 2, 3, C_BG);
   }
-  tft.fillRect(BRIBAR[0], BRIBAR[1] - 3, BRIBAR[2], 3, C_BG);              // clear old knob
-  tft.fillRect(BRIBAR[0], BRIBAR[1] + BRIBAR[3], BRIBAR[2], 3, C_BG);      // (above + below)
-  int kx = BRIBAR[0] + map(lightBri, 0, 255, 0, BRIBAR[2] - 1);
-  tft.drawFastVLine(kx,     BRIBAR[1] - 3, BRIBAR[3] + 6, C_TXT);
-  tft.drawFastVLine(kx + 1, BRIBAR[1] - 3, BRIBAR[3] + 6, C_TXT);
+  tft.drawFastVLine(kx,     R[1] - 3, R[3] + 6, C_TXT);
+  tft.drawFastVLine(kx + 1, R[1] - 3, R[3] + 6, C_TXT);
+  lastKx = kx;
 }
+void drawHueBar() { drawBar(HUEBAR, true,  lightHue, lastHueKx, true); }
+void drawBriBar() { drawBar(BRIBAR, false, lightBri, lastBriKx, true); }
 void drawPreview() {
   uint8_t r, g, b; hue2rgb(lightHue, r, g, b);
   uint16_t col = lightOn ? tft.color565(r * lightBri / 255, g * lightBri / 255, b * lightBri / 255) : C_BG;
@@ -249,6 +295,7 @@ void savePresetSlot(int i) {
 
 void drawLightSet() {
   tft.fillScreen(C_BG); drawBackArrow("SET LIGHT");
+  lastHueKx = lastBriKx = -1;
   tft.setTextFont(1); tft.setTextColor(C_DIM, C_BG); tft.setTextDatum(TL_DATUM);
   tft.drawString("HUE", 20, 26, 1);
   tft.drawString("BRIGHTNESS", 20, 64, 1);
@@ -258,14 +305,47 @@ void drawLightSet() {
   drawPresets();
 }
 
+// ---------------- more (brightness, customize, wifi) ----------------
+void drawAutoBtn() {
+  tft.fillRect(TAUTO[0], TAUTO[1], TAUTO[2], TAUTO[3], C_BG);
+  drawBtn(TAUTO, autoBri ? "AUTO ON" : "AUTO OFF", autoBri ? C_OK : C_DIM);
+}
+void drawMoreRow(const int* r, const char* label) {
+  tft.drawRect(r[0], r[1], r[2], r[3], C_DIM);
+  tft.setTextDatum(ML_DATUM); tft.setTextColor(C_TXT, C_BG);
+  tft.drawString(label, r[0] + 12, r[1] + r[3] / 2, 2);
+  tft.setTextDatum(MR_DATUM); tft.setTextColor(C_ICE, C_BG);
+  tft.drawString(">", r[0] + r[2] - 10, r[1] + r[3] / 2, 2);
+}
+void drawMore() {
+  tft.fillScreen(C_BG); drawBackArrow("MORE");
+  lastBlKx = -1;
+  tft.setTextFont(1); tft.setTextDatum(TL_DATUM); tft.setTextColor(C_DIM, C_BG);
+  tft.drawString("SCREEN BRIGHTNESS", 20, 30, 1);
+  drawBar(BLBAR, 2, manualBri, lastBlKx, true);
+  drawAutoBtn();
+  tft.drawString("drag the bar to set it by hand", 164, 88, 1);
+  drawMoreRow(MORE_CUST, "CUSTOMIZE");
+  drawMoreRow(MORE_WIFI, "WIFI");
+}
+void blDrag(int x, int y) {
+  if (!inRect(x, y, BLBAR)) return;
+  int lo = BLBAR[0], hi = BLBAR[0] + BLBAR[2] - 1;
+  manualBri = map(constrain(x, lo, hi), lo, hi, 0, 255);
+  custDirty = true;
+  if (autoBri) { autoBri = false; drawAutoBtn(); }      // touching the slider = manual mode
+  drawBar(BLBAR, 2, manualBri, lastBlKx, false);
+}
+
 // ---------------- open + tap routing ----------------
 void openView() {
-  if      (settingsView == 1) { DateTime n = rtc.now(); editH = n.hour(); editM = n.minute(); drawTimeSet(); }
+  if      (settingsView == 1) { timeMode = 0; loadEditFromRtc(); drawTimeSet(); }
   else if (settingsView == 2) drawSleepSet();
   else if (settingsView == 3) drawPomoSet();
   else if (settingsView == 4) drawLightSet();
   else if (settingsView == 5) drawCustomize();
   else if (settingsView == 6) openWifi();
+  else if (settingsView == 7) drawMore();
 }
 
 void lightDrag(int x, int y) {
@@ -274,37 +354,51 @@ void lightDrag(int x, int y) {
     lightHue = map(constrain(x, lo, hi), lo, hi, 0, 255);
     lightDirty = true;
     if (activePreset != -1) { int o = activePreset; activePreset = -1; drawPreset(o); }
-    drawHueBar(); drawPreview(); applyLight();
+    drawBar(HUEBAR, true, lightHue, lastHueKx, false); drawBriBar(); drawPreview(); applyLight();
   } else if (inRect(x, y, BRIBAR)) {
     int lo = BRIBAR[0], hi = BRIBAR[0] + BRIBAR[2] - 1;
     lightBri = map(constrain(x, lo, hi), lo, hi, 0, 255);
     lightDirty = true;
     if (activePreset != -1) { int o = activePreset; activePreset = -1; drawPreset(o); }
-    drawBriBar(); drawPreview(); applyLight();
+    drawBar(BRIBAR, false, lightBri, lastBriKx, false); drawPreview(); applyLight();
   }
 }
 
 void settingsTap(int x, int y) {
   if (settingsView == 0) {                     // menu
     if (y > 200) { footerTap(x, y); return; }  // left arrow -> chart
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 5; i++) {
       int ry = 36 + i * 28;
-      if (x >= 20 && x < 300 && y >= ry && y < ry + 24) { settingsView = i + 1; openView(); return; }
+      if (x >= 20 && x < 300 && y >= ry && y < ry + 24) { settingsView = (i == 4) ? 7 : i + 1; openView(); return; }
     }
     return;
   }
   if (settingsView == 6 && wifiStage == 1 && backHit(x, y)) { wifiStage = 0; drawWifiList(); return; }
-  if (backHit(x, y)) { flushStorage(); settingsView = 0; drawSettingsMenu(); return; }
+  if (backHit(x, y)) {
+    flushStorage();
+    if (settingsView == 5 || settingsView == 6) { settingsView = 7; openView(); }   // back to MORE
+    else { settingsView = 0; drawSettingsMenu(); }
+    return;
+  }
 
   if (settingsView == 1) {                     // time
-    if      (inRect(x, y, TUP_H)) { editH = (editH + 1) % 24;  drawTimeValue(); }
-    else if (inRect(x, y, TDN_H)) { editH = (editH + 23) % 24; drawTimeValue(); }
-    else if (inRect(x, y, TUP_M)) { editM = (editM + 1) % 60;  drawTimeValue(); }
-    else if (inRect(x, y, TDN_M)) { editM = (editM + 59) % 60; drawTimeValue(); }
-    else if (inRect(x, y, TSAVE)) {
+    if (inRect(x, y, TMODE)) { timeMode ^= 1; loadEditFromRtc(); drawTimeSet(); return; }
+    if (inRect(x, y, TSAVE)) {
       DateTime n = rtc.now();
-      rtc.adjust(DateTime(n.year(), n.month(), n.day(), editH, editM, 0));
+      if (timeMode == 0) rtc.adjust(DateTime(n.year(), n.month(), n.day(), editH, editM, 0));
+      else               rtc.adjust(DateTime(editY, editMo, editD, n.hour(), n.minute(), n.second()));
       flash(TSAVE);
+    } else if (timeMode == 0) {
+      if      (inRect(x, y, TUP_H)) { editH = (editH + 1) % 24;  drawTimeValue(); }
+      else if (inRect(x, y, TDN_H)) { editH = (editH + 23) % 24; drawTimeValue(); }
+      else if (inRect(x, y, TUP_M)) { editM = (editM + 1) % 60;  drawTimeValue(); }
+      else if (inRect(x, y, TDN_M)) { editM = (editM + 59) % 60; drawTimeValue(); }
+    } else {
+      int r[4];
+      for (int c = 0; c < 3; c++) {
+        dateRect(c, true, r);  if (inRect(x, y, r)) { dateStep(c, +1); break; }
+        dateRect(c, false, r); if (inRect(x, y, r)) { dateStep(c, -1); break; }
+      }
     }
   } else if (settingsView == 2) {              // sleep schedule
     if      (inRect(x, y, BDH)) { bedH  = (bedH + 23) % 24; schedDirty = true; drawSleepValues(); drawSleepDuration(); }
@@ -364,6 +458,10 @@ void settingsTap(int x, int y) {
     }
   } else if (settingsView == 6) {              // wifi
     wifiTap(x, y);
+  } else if (settingsView == 7) {              // more
+    if      (inRect(x, y, TAUTO))     { autoBri = !autoBri; custDirty = true; drawAutoBtn(); }
+    else if (inRect(x, y, MORE_CUST)) { settingsView = 5; openView(); }
+    else if (inRect(x, y, MORE_WIFI)) { settingsView = 6; openView(); }
   }
 }
 

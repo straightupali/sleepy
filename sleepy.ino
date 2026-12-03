@@ -36,7 +36,7 @@
 
 void setup() {
   Serial.begin(115200);
-  pinMode(TFT_BL, OUTPUT); digitalWrite(TFT_BL, HIGH);
+  ledcAttach(TFT_BL, 5000, 8); ledcWrite(TFT_BL, 255);   // PWM backlight
   pinMode(BUZZER, OUTPUT); digitalWrite(BUZZER, LOW);
 
   Wire.begin(21, 22);
@@ -73,6 +73,8 @@ void loop() {
   handleTouch();
 
   unsigned long ms = millis();
+  updateBacklight();
+  if (ms - lastTouchMs > 3000) flushStorage();   // autosave once idle (no-op unless something changed)
 
   // history sampling (runs on every page)
   if (ms - lastSampleMs >= SAMPLE_MS) {
