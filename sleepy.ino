@@ -15,6 +15,7 @@
     input.h           touch routing + page dispatch
     customize.h       themes + buzzer tones + Customize screen
     wifi_page.h       WiFi scan / on-screen keyboard / connect
+    web_server.h      phone control (web page + API), hotspot fallback; web_ui.h = the page
     calibrate.h       optional touch + MQ135 calibration
 
   Libs: TFT_eSPI, RTClib, Adafruit SHT31, Adafruit NeoPixel (+ BusIO)
@@ -32,6 +33,7 @@
 #include "input.h"
 #include "customize.h"
 #include "wifi_page.h"
+#include "web_server.h"
 #include "calibrate.h"
 
 void setup() {
@@ -65,12 +67,15 @@ void setup() {
   WiFi.mode(WIFI_STA);                       // auto-connect to saved network
   if (strlen(wifiSSID)) WiFi.begin(wifiSSID, wifiPass);
 
+  webBegin();
+
   pushSample(); lastSampleMs = millis();
   showPage();
 }
 
 void loop() {
   handleTouch();
+  webTick();
 
   unsigned long ms = millis();
   updateBacklight();

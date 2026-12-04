@@ -48,6 +48,7 @@ int  wifiStage = 0;       // 0 = network list, 1 = password keyboard
 int  kbMode = 0;          // 0 lower, 1 upper, 2 symbols
 int  wifiNetCount = 0; bool wifiDirty = false;
 bool autoBri = true; int blDuty = 255; uint8_t manualBri = 255; int lastBlKx = -1;   // auto backlight (LDR)
+bool apOn = false;      // fallback hotspot is up (web_server.h)
 bool kbSsid = false;      // keyboard is typing the network name (manual entry)
 int  timeMode = 0;        // set-time screen: 0 = time, 1 = date
 int  editY = 2026, editMo = 1, editD = 1;
