@@ -9,10 +9,13 @@ using fs::FS;                 // TFT_eSPI pulls FS.h in first; WebServer.h needs
 #include <DNSServer.h>
 #include "globals.h"
 #include "web_ui.h"
+#include "web_icon.h"
+#include "scores.h"
 
 // Phone control. On home WiFi: http://sleepy.local (or the IP shown on the WIFI screen).
 // No WiFi for AP_FALLBACK_MS: opens hotspot AP_SSID, join it and the page opens by itself (or 192.168.4.1).
 // It keeps retrying the saved network and closes the hotspot once that works.
+// Every /api call needs the 6-digit PIN shown on the MORE screen (5 wrong tries = 30 s lockout).
 #define HOST_NAME      "sleepy"
 #define AP_SSID        "Sleepy"
 #define AP_PASS        "sleepy1234"     // 8+ chars, change it
@@ -28,7 +31,28 @@ static bool argInt(const char* k, int lo, int hi, int& out) {
   return true;
 }
 
+static unsigned long pinLockUntil = 0; static int pinFails = 0;
+static bool authed() {
+  if (!server.arg("pin").length()) { server.send(401, "application/json", "{\"err\":\"pin\"}"); return false; }   // stale page: not a guess
+  if (millis() < pinLockUntil) { server.send(429, "application/json", "{\"err\":\"locked\"}"); return false; }
+  if (server.arg("pin") == webPin) { pinFails = 0; return true; }
+  if (++pinFails >= 5) { pinLockUntil = millis() + 30000; pinFails = 0; }
+  server.send(401, "application/json", "{\"err\":\"pin\"}");
+  return false;
+}
+
+static String jsonEsc(const String& in) {
+  String o; o.reserve(in.length() + 4);
+  for (size_t i = 0; i < in.length(); i++) {
+    char c = in[i];
+    if (c == '"' || c == '\\') { o += '\\'; o += c; }
+    else if ((uint8_t)c >= 0x20) o += c;
+  }
+  return o;
+}
+
 static void sendState() {
+  if (!authed()) return;
   DateTime n = rtc.now();
   float t = sht.readTemperature(), h = sht.readHumidity();
   char ts[12] = "null", hs[12] = "null";
@@ -37,18 +61,30 @@ static void sendState() {
   long left = pomoActive ? (long)(pomoEndMs - millis()) / 1000 : 0;
   if (left < 0) left = 0;
 
-  char b[480];
+  float ppm = readMQ135PPM();
+  bool ok = !isnan(t) && !isnan(h);
+  Score r = ok ? roomScore(t, h, ppm) : Score{-1, 0, 0, 0, 0};
+  int sh = 0, ss = sleepNightScore(sh);
+  bool sta = WiFi.status() == WL_CONNECTED;
+  String ssid = jsonEsc(sta ? WiFi.SSID() : String(""));
+  String ip = sta ? WiFi.localIP().toString() : String("");
+
+  char b[900];
   snprintf(b, sizeof(b),
     "{\"t\":%s,\"h\":%s,\"ppm\":%d,\"lgt\":%d,"
     "\"time\":\"%02d:%02d:%02d\",\"date\":\"%04d-%02d-%02d\","
     "\"lon\":%d,\"lh\":%d,\"lb\":%d,\"ab\":%d,\"mb\":%d,"
     "\"so\":%d,\"bed\":\"%02d:%02d\",\"wake\":\"%02d:%02d\","
-    "\"pa\":%d,\"pp\":%d,\"left\":%ld,\"pw\":%d,\"pb\":%d,\"th\":%d,\"dk\":%d,\"ap\":%d}",
-    ts, hs, (int)readMQ135PPM(), readLightPct(),
+    "\"pa\":%d,\"pp\":%d,\"left\":%ld,\"pw\":%d,\"pb\":%d,\"th\":%d,\"dk\":%d,\"ap\":%d,"
+    "\"rs\":%d,\"rt\":%d,\"rh\":%d,\"rc\":%d,\"ss\":%d,\"sn\":%d,\"tip\":\"%s\","
+    "\"sta\":%d,\"ssid\":\"%s\",\"ip\":\"%s\"}",
+    ts, hs, (int)ppm, readLightPct(),
     n.hour(), n.minute(), n.second(), n.year(), n.month(), n.day(),
     lightOn, lightHue, lightBri, autoBri, manualBri,
     schedOn, bedH, bedM, wakeH, wakeM,
-    pomoActive, pomoPhase, left, pomoWork, pomoBreak, currentTheme, darkMode, apOn);
+    pomoActive, pomoPhase, left, pomoWork, pomoBreak, currentTheme, darkMode, apOn,
+    r.total, r.t, r.h, r.c, ss, sh, ok ? scoreTip(t, h, ppm, r) : "Sensor not reading.",
+    sta, ssid.c_str(), ip.c_str());
   server.send(200, "application/json", b);
 }
 
@@ -100,6 +136,64 @@ static void applySet() {
   else if (currentPage == 3 && settingsView > 0 && settingsView != 6) openView();
 }
 
+// 2 h of 30 s samples (temp x10) + the hourly log, for the chart and the AI analysis
+static void sendHistory() {
+  if (!authed()) return;
+  String s; s.reserve(7500);
+  s += "{\"step\":30,\"n\":"; s += histCount;
+  int start = (histHead - histCount + HIST) % HIST;
+  auto arr = [&](const char* k, const float* a, float mul) {
+    s += ",\""; s += k; s += "\":[";
+    for (int i = 0; i < histCount; i++) {
+      float v = a[(start + i) % HIST];
+      if (i) s += ',';
+      if (isnan(v)) s += "null"; else s += (int)lroundf(v * mul);
+    }
+    s += ']';
+  };
+  arr("t", hTemp, 10); arr("h", hHum, 1); arr("p", hAir, 1); arr("l", hLgt, 1);
+  s += ",\"log\":[";                                   // [hour of day, temp x10, hum, ppm, light]
+  for (int i = 0; i < hourN; i++) {
+    if (i) s += ',';
+    s += '['; s += (int)(hourLog[i].hr % 24); s += ','; s += hourLog[i].t10; s += ','; s += hourLog[i].h;
+    s += ','; s += hourLog[i].ppm; s += ','; s += hourLog[i].lgt; s += ']';
+  }
+  s += "]}";
+  server.send(200, "application/json", s);
+}
+
+// WiFi setup from the phone: /api/scan?go=1 starts a scan, /api/scan returns it, POST /api/wifi joins
+static char pSsid[33], pPass[65]; static unsigned long pendAt = 0;   // join in progress
+
+static void sendScan() {
+  if (!authed()) return;
+  if (server.hasArg("go")) { WiFi.scanDelete(); WiFi.scanNetworks(true, true); server.send(200, "application/json", "{\"busy\":1}"); return; }
+  int n = WiFi.scanComplete();
+  if (n == WIFI_SCAN_RUNNING) { server.send(200, "application/json", "{\"busy\":1}"); return; }
+  String s = "{\"busy\":0,\"nets\":[";
+  bool first = true;
+  for (int i = 0; i < n && i < 20; i++) {
+    if (!WiFi.SSID(i).length()) continue;                // hidden
+    if (!first) s += ',';
+    first = false;
+    s += "{\"s\":\""; s += jsonEsc(WiFi.SSID(i)); s += "\",\"r\":"; s += WiFi.RSSI(i);
+    s += ",\"o\":"; s += (WiFi.encryptionType(i) == WIFI_AUTH_OPEN) ? 1 : 0; s += '}';
+  }
+  s += "]}";
+  WiFi.scanDelete();
+  server.send(200, "application/json", s);
+}
+
+static void joinWifi() {
+  if (!authed()) return;
+  String ss = server.arg("ssid"), pw = server.arg("pass");
+  if (!ss.length() || ss.length() > 32 || pw.length() > 64) { server.send(400, "application/json", "{\"err\":\"bad\"}"); return; }
+  strcpy(pSsid, ss.c_str()); strcpy(pPass, pw.c_str());
+  WiFi.begin(pSsid, pPass);
+  pendAt = millis();
+  server.send(200, "application/json", "{\"ok\":1}");
+}
+
 static void startAp() {
   WiFi.mode(WIFI_AP_STA);                     // STA stays on so it keeps retrying the saved network
   WiFi.softAP(AP_SSID, AP_PASS);
@@ -117,8 +211,25 @@ static void stopAp() {
 
 void webBegin() {
   server.on("/", HTTP_GET, []() { server.send_P(200, "text/html", WEB_PAGE); });
+  server.on("/manifest.json", HTTP_GET, []() {
+    server.send(200, "application/manifest+json",
+      "{\"name\":\"Sleepy\",\"short_name\":\"Sleepy\",\"start_url\":\"/\",\"display\":\"standalone\","
+      "\"background_color\":\"#05070c\",\"theme_color\":\"#05070c\","
+      "\"icons\":[{\"src\":\"/icon.png\",\"sizes\":\"192x192\",\"type\":\"image/png\"}]}");
+  });
+  server.on("/icon.png", HTTP_GET, []() {
+    server.sendHeader("Cache-Control", "max-age=86400");
+    server.send_P(200, "image/png", (const char*)WEB_ICON, WEB_ICON_LEN);
+  });
+  server.on("/favicon.ico", HTTP_GET, []() { server.send(204); });
   server.on("/api/state", HTTP_GET, sendState);
-  server.on("/api/set", HTTP_POST, []() { applySet(); sendState(); });
+  server.on("/api/history", HTTP_GET, sendHistory);
+  server.on("/api/scan", HTTP_GET, sendScan);
+  server.on("/api/wifi", HTTP_POST, joinWifi);
+  server.on("/api/set", HTTP_POST, []() {
+    if (server.arg("pin") != webPin) { sendState(); return; }   // sendState answers 401 / 429
+    applySet(); sendState();
+  });
   server.onNotFound([]() {
     if (apOn) { server.sendHeader("Location", "http://" + WiFi.softAPIP().toString() + "/", true); server.send(302, "text/plain", ""); }
     else server.send(404, "text/plain", "not found");
@@ -136,10 +247,20 @@ void webTick() {
   if (ms - lastChk < 2000) return;
   lastChk = ms;
 
+  if (pendAt) {                                          // a join started from the phone
+    if (WiFi.status() == WL_CONNECTED && WiFi.SSID() == pSsid) {
+      strcpy(wifiSSID, pSsid); strcpy(wifiPass, pPass); saveWifi();   // remember only a network that worked
+      pendAt = 0;
+    } else if (ms - pendAt > 20000) {
+      pendAt = 0;
+      if (wifiSSID[0]) WiFi.begin(wifiSSID, wifiPass);   // back to the saved network
+    }
+  }
+
   if (WiFi.status() == WL_CONNECTED) {
     lostSince = 0;
     if (apOn) stopAp();
-    if (!mdnsOn && MDNS.begin(HOST_NAME)) { MDNS.addService("http", "tcp", 80); mdnsOn = true; }
+    if (!mdnsOn && MDNS.begin(HOST_NAME)) { MDNS.addService("http", "tcp", 80); mdnsOn = true; Serial.printf("online at %s / http://%s.local\n", WiFi.localIP().toString().c_str(), HOST_NAME); }
   } else {
     if (mdnsOn) { MDNS.end(); mdnsOn = false; }
     if (!lostSince) lostSince = ms;

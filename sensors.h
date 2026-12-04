@@ -53,6 +53,7 @@ void pushSample() {
   hHum[histHead]  = sht.readHumidity();
   hAir[histHead]  = readMQ135PPM();
   hLgt[histHead]  = readLightPct();
+  logAdd(hTemp[histHead], hHum[histHead], hAir[histHead], hLgt[histHead]);
   histHead = (histHead + 1) % HIST;
   if (histCount < HIST) histCount++;
 }

@@ -317,6 +317,11 @@ void drawMoreRow(const int* r, const char* label) {
   tft.setTextDatum(MR_DATUM); tft.setTextColor(C_ICE, C_BG);
   tft.drawString(">", r[0] + r[2] - 10, r[1] + r[3] / 2, 2);
 }
+void drawPinRow() {
+  tft.setTextFont(1); tft.setTextDatum(TL_DATUM);
+  tft.setTextColor(C_DIM, C_BG); tft.drawString("PHONE PIN  (tap to change)", 20, 176, 1);
+  tft.setTextColor(C_ICE, C_BG); tft.drawString(webPin, 20, 188, 4);
+}
 void drawMore() {
   tft.fillScreen(C_BG); drawBackArrow("MORE");
   lastBlKx = -1;
@@ -327,6 +332,7 @@ void drawMore() {
   tft.drawString("drag the bar to set it by hand", 164, 88, 1);
   drawMoreRow(MORE_CUST, "CUSTOMIZE");
   drawMoreRow(MORE_WIFI, "WIFI");
+  drawPinRow();
 }
 void blDrag(int x, int y) {
   if (!inRect(x, y, BLBAR)) return;
@@ -462,6 +468,7 @@ void settingsTap(int x, int y) {
     if      (inRect(x, y, TAUTO))     { autoBri = !autoBri; custDirty = true; drawAutoBtn(); }
     else if (inRect(x, y, MORE_CUST)) { settingsView = 5; openView(); }
     else if (inRect(x, y, MORE_WIFI)) { settingsView = 6; openView(); }
+    else if (inRect(x, y, PINR))      { newWebPin(); tft.fillRect(0, 172, 320, 40, C_BG); drawPinRow(); }
   }
 }
 

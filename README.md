@@ -19,7 +19,16 @@ Settings (sleep schedule, pomodoro, light, theme, WiFi) are saved in NVS under t
 Wiring: see `docs/wiring.txt`.
 
 ## Phone control
-Sleepy serves a small control page (readings, light strip, screen brightness, sleep schedule, pomodoro, theme, set clock).
-- On your home WiFi: open `http://sleepy.local` (or the IP on the WIFI screen).
-- No WiFi for 15 s: Sleepy opens a hotspot `Sleepy` (password in `web_server.h`, default `sleepy1234`). Join it and the page pops up, or open `http://192.168.4.1`. It keeps retrying the saved network and closes the hotspot when it connects.
-- Add the page to your phone's home screen to use it like an app.
+Sleepy serves a phone page: live readings, room score, sleep score, 2-hour chart, AI analysis, light strip, screen brightness, sleep schedule, pomodoro, theme, clock sync and WiFi setup.
+- **Home WiFi:** open `http://sleepy.local` (or the IP on the WIFI screen).
+- **No WiFi for 15 s:** Sleepy opens a hotspot `Sleepy` (password in `web_server.h`, default `sleepy1234`). Join it and the page pops up, or open `http://192.168.4.1`. It keeps retrying the saved network and closes the hotspot when it connects. You can pick a network and enter its password from the page.
+- **PIN:** the page asks for the 6-digit PIN shown on Sleepy under Settings > MORE (tap it there to change it). 5 wrong tries lock it for 30 s.
+- **Install:** "Add to Home Screen" gives it an icon and full-screen mode.
+
+## Scores
+- **Room score (now):** temperature 40%, humidity 25%, CO2 35%. Ideal bands: 16-20 C, 40-60 %, under 800 ppm.
+- **Sleep score:** the same, plus darkness (15%), averaged over the hourly log between bedtime and wake time of the latest night. It rates the room, not your sleep. The log keeps 48 hours in NVS.
+- CO2 comes from the MQ135 and is only roughly calibrated.
+
+## AI analysis
+The page sends the readings (no personal info) straight from your phone to the Claude API and shows the answer. Paste an Anthropic API key into the page once; it is stored only in that phone's browser, never on Sleepy. Use a key with a spend limit. Needs internet on the phone, so it won't work while the phone is only on the Sleepy hotspot without mobile data. The model is `MODEL` at the top of the script in `web_ui.h`.

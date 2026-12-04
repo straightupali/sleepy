@@ -33,6 +33,7 @@
 #include "input.h"
 #include "customize.h"
 #include "wifi_page.h"
+#include "scores.h"
 #include "web_server.h"
 #include "calibrate.h"
 
@@ -61,6 +62,9 @@ void setup() {
 #endif
 
   loadSettings();
+  if (!webPin[0]) newWebPin();
+  logLoad();
+  Serial.printf("web pin %s\n", webPin);
   applyTheme(currentTheme);
   applyLight();
 

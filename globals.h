@@ -48,6 +48,7 @@ int  wifiStage = 0;       // 0 = network list, 1 = password keyboard
 int  kbMode = 0;          // 0 lower, 1 upper, 2 symbols
 int  wifiNetCount = 0; bool wifiDirty = false;
 bool autoBri = true; int blDuty = 255; uint8_t manualBri = 255; int lastBlKx = -1;   // auto backlight (LDR)
+char webPin[8] = "";   // phone control PIN (shown on MORE, generated on first boot)
 bool apOn = false;      // fallback hotspot is up (web_server.h)
 bool kbSsid = false;      // keyboard is typing the network name (manual entry)
 int  timeMode = 0;        // set-time screen: 0 = time, 1 = date
@@ -62,6 +63,7 @@ const int TUP_M[4]={172,60,48,32}, TDN_M[4]={172,150,48,32};
 const int TSAVE[4]={110,196,100,30};
 const int TMODE[4]={236,4,78,24};
 const int BLBAR[4]={20,44,280,22};     // MORE: manual brightness slider
+const int PINR[4]={20,182,280,22};       // MORE: phone PIN (tap = new PIN)
 const int TAUTO[4]={20,78,130,26};     // MORE: AUTO brightness toggle
 const int MORE_CUST[4]={20,118,280,24}, MORE_WIFI[4]={20,148,280,24};      // TIME <-> DATE toggle
 // sleep schedule: BED row (y50) + WAKE row (y100), each  [-H] HH [+H]  [-M] MM [+M]
@@ -105,6 +107,9 @@ void hue2rgb(uint8_t pos, uint8_t& r, uint8_t& g, uint8_t& b);
 void fatal(const char* msg);
 bool inRect(int x, int y, const int* r);
 bool backHit(int x, int y);
+
+// scores.h
+void logAdd(float t, float h, float ppm, float lgt);
 
 // sensors.h
 void  pushSample();
@@ -173,6 +178,7 @@ void saveLight();
 void savePresets();
 void saveCustomize();
 void saveWifi();
+void newWebPin();
 void flushStorage();
 
 // calibrate.h

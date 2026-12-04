@@ -32,6 +32,7 @@ void loadSettings() {
   manualBri    = prefs.getUChar("mbri", 255);
   prefs.getString("wssid", "").toCharArray(wifiSSID, 33);
   prefs.getString("wpass", "").toCharArray(wifiPass, 65);
+  prefs.getString("wpin", "").toCharArray(webPin, 8);
   prefs.end();
 }
 
@@ -88,6 +89,14 @@ void saveWifi() {
   prefs.putString("wpass", wifiPass);
   prefs.end();
   wifiDirty = false;
+}
+
+// 6-digit PIN for the phone page; generated on first boot, tap it on MORE to change.
+void newWebPin() {
+  snprintf(webPin, sizeof(webPin), "%06u", (unsigned)(esp_random() % 1000000));
+  prefs.begin(NVS_NS, false);
+  prefs.putString("wpin", webPin);
+  prefs.end();
 }
 
 // Commit any pending changes (called when leaving a settings sub-screen).
