@@ -49,6 +49,7 @@ int  kbMode = 0;          // 0 lower, 1 upper, 2 symbols
 int  wifiNetCount = 0; bool wifiDirty = false;
 bool autoBri = true; int blDuty = 255; uint8_t manualBri = 255; int lastBlKx = -1;   // auto backlight (LDR)
 char webPin[8] = "";   // phone control PIN (shown on MORE, generated on first boot)
+bool alertsOn = true, wakeLight = true, wakeLightOn = false; const char* alertMsg = nullptr;   // automations.h
 bool apOn = false;      // fallback hotspot is up (web_server.h)
 bool kbSsid = false;      // keyboard is typing the network name (manual entry)
 int  timeMode = 0;        // set-time screen: 0 = time, 1 = date
@@ -107,6 +108,10 @@ void hue2rgb(uint8_t pos, uint8_t& r, uint8_t& g, uint8_t& b);
 void fatal(const char* msg);
 bool inRect(int x, int y, const int* r);
 bool backHit(int x, int y);
+
+// automations.h
+void checkAlerts();
+void wakeLightTick(const DateTime& n);
 
 // scores.h
 void logAdd(float t, float h, float ppm, float lgt);

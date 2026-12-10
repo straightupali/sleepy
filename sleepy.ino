@@ -34,6 +34,7 @@
 #include "customize.h"
 #include "wifi_page.h"
 #include "scores.h"
+#include "automations.h"
 #include "web_server.h"
 #include "calibrate.h"
 
@@ -87,7 +88,7 @@ void loop() {
 
   // history sampling (runs on every page)
   if (ms - lastSampleMs >= SAMPLE_MS) {
-    pushSample(); lastSampleMs = ms;
+    pushSample(); lastSampleMs = ms; checkAlerts();
     if (currentPage == 2) drawChartPlot();
   }
 
@@ -95,6 +96,7 @@ void loop() {
   if (ms - lastClkChk >= 1000) {
     lastClkChk = ms;
     DateTime n = rtc.now();
+    wakeLightTick(n);
     if (schedOn && n.hour() == wakeH && n.minute() == wakeM) {
       if (!wakeFired) { playTone(alertTone); wakeFired = true; }
     } else wakeFired = false;

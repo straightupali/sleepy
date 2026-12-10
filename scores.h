@@ -39,7 +39,7 @@ const char* scoreTip(float t, float h, float p, const Score& s) {
 
 // ---- hourly log (last 48 h, kept in NVS so it survives reboots) -----------------
 struct HourRec { uint32_t hr; int16_t t10; uint8_t h; uint16_t ppm; uint8_t lgt; };   // hr = local hours since epoch
-#define LOG_MAX 48
+#define LOG_MAX 168      // 7 days
 HourRec hourLog[LOG_MAX];
 int hourN = 0;
 

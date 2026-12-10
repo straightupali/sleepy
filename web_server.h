@@ -69,7 +69,7 @@ static void sendState() {
   String ssid = jsonEsc(sta ? WiFi.SSID() : String(""));
   String ip = sta ? WiFi.localIP().toString() : String("");
 
-  char b[900];
+  char b[1100];
   snprintf(b, sizeof(b),
     "{\"t\":%s,\"h\":%s,\"ppm\":%d,\"lgt\":%d,"
     "\"time\":\"%02d:%02d:%02d\",\"date\":\"%04d-%02d-%02d\","
@@ -77,14 +77,14 @@ static void sendState() {
     "\"so\":%d,\"bed\":\"%02d:%02d\",\"wake\":\"%02d:%02d\","
     "\"pa\":%d,\"pp\":%d,\"left\":%ld,\"pw\":%d,\"pb\":%d,\"th\":%d,\"dk\":%d,\"ap\":%d,"
     "\"rs\":%d,\"rt\":%d,\"rh\":%d,\"rc\":%d,\"ss\":%d,\"sn\":%d,\"tip\":\"%s\","
-    "\"sta\":%d,\"ssid\":\"%s\",\"ip\":\"%s\"}",
+    "\"sta\":%d,\"ssid\":\"%s\",\"ip\":\"%s\",\"al\":\"%s\",\"ae\":%d,\"wl\":%d}",
     ts, hs, (int)ppm, readLightPct(),
     n.hour(), n.minute(), n.second(), n.year(), n.month(), n.day(),
     lightOn, lightHue, lightBri, autoBri, manualBri,
     schedOn, bedH, bedM, wakeH, wakeM,
     pomoActive, pomoPhase, left, pomoWork, pomoBreak, currentTheme, darkMode, apOn,
     r.total, r.t, r.h, r.c, ss, sh, ok ? scoreTip(t, h, ppm, r) : "Sensor not reading.",
-    sta, ssid.c_str(), ip.c_str());
+    sta, ssid.c_str(), ip.c_str(), alertMsg ? alertMsg : "", alertsOn, wakeLight);
   server.send(200, "application/json", b);
 }
 
@@ -99,6 +99,8 @@ static void applySet() {
 
   if (argInt("ab", 0, 1, v))    { autoBri = v;   custDirty = true; }
   if (argInt("mb", 0, 255, v))  { manualBri = v; custDirty = true; }
+  if (argInt("alr", 0, 1, v))   { alertsOn = v; custDirty = true; if (!v) alertMsg = nullptr; }
+  if (argInt("wl", 0, 1, v))    { wakeLight = v; custDirty = true; }
 
   bool sched = false;
   if (argInt("so", 0, 1, v))    { schedOn = v; sched = true; }
@@ -136,10 +138,10 @@ static void applySet() {
   else if (currentPage == 3 && settingsView > 0 && settingsView != 6) openView();
 }
 
-// 2 h of 30 s samples (temp x10) + the hourly log, for the chart and the AI analysis
+// 2 h of 30 s samples (temp x10) + the 7-day hourly log, for the charts and the AI analysis
 static void sendHistory() {
   if (!authed()) return;
-  String s; s.reserve(7500);
+  String s; s.reserve(11000);
   s += "{\"step\":30,\"n\":"; s += histCount;
   int start = (histHead - histCount + HIST) % HIST;
   auto arr = [&](const char* k, const float* a, float mul) {
@@ -152,10 +154,10 @@ static void sendHistory() {
     s += ']';
   };
   arr("t", hTemp, 10); arr("h", hHum, 1); arr("p", hAir, 1); arr("l", hLgt, 1);
-  s += ",\"log\":[";                                   // [hour of day, temp x10, hum, ppm, light]
+  s += ",\"log\":[";                                   // [hours since epoch, temp x10, hum, ppm, light]
   for (int i = 0; i < hourN; i++) {
     if (i) s += ',';
-    s += '['; s += (int)(hourLog[i].hr % 24); s += ','; s += hourLog[i].t10; s += ','; s += hourLog[i].h;
+    s += '['; s += hourLog[i].hr; s += ','; s += hourLog[i].t10; s += ','; s += hourLog[i].h;
     s += ','; s += hourLog[i].ppm; s += ','; s += hourLog[i].lgt; s += ']';
   }
   s += "]}";

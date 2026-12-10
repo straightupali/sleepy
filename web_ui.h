@@ -39,6 +39,8 @@ input[type=number]{width:70px}
 .bar{height:8px;border-radius:4px;background:#1b2836;margin:4px 0 10px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:4px}
 .sub{font-size:13px;color:#9fb0c2;display:flex;justify-content:space-between}
+.rd{display:flex;justify-content:space-between;align-items:baseline}.rd b{font-size:24px}.rd em{font-style:normal;font-size:11px;color:#6b7c8e;margin-left:4px}
+.al{background:#e2445a;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-weight:600}
 .tip{margin-top:6px;color:#c9d6e3;font-size:15px}
 .tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1;padding:8px 0;font-size:14px}
 canvas{width:100%;height:150px;display:block}
@@ -51,13 +53,13 @@ pre{white-space:pre-wrap;font:15px/1.45 system-ui,sans-serif;margin:10px 0 0;col
 </style></head><body>
 <h1>Sleepy <small><span id="clk">--:--</span> &middot; <span id="st">connecting</span></small></h1>
 
-<div class="c"><h2>Room score</h2>
- <div class="sc"><div class="big" id="rs">--<small>right now</small></div>
-  <div style="flex:1">
-   <div class="sub"><span>Temperature</span><span id="rt">--</span></div><div class="bar"><i id="rtb"></i></div>
-   <div class="sub"><span>Humidity</span><span id="rh">--</span></div><div class="bar"><i id="rhb"></i></div>
-   <div class="sub"><span>Air (CO2)</span><span id="rc">--</span></div><div class="bar"><i id="rcb"></i></div>
-  </div></div>
+<div class="al" id="alb" style="display:none"></div>
+
+<div class="c"><h2>Live readings</h2>
+ <div class="rd"><span>Temperature <em>0-40 &deg;C</em></span><b id="t">--</b></div><div class="bar"><i id="bt"></i></div>
+ <div class="rd"><span>Humidity <em>0-100 %</em></span><b id="h">--</b></div><div class="bar"><i id="bh"></i></div>
+ <div class="rd"><span>Air CO2 <em>400-2000 ppm</em></span><b id="ppm">--</b></div><div class="bar"><i id="bp"></i></div>
+ <div class="rd"><span>Room light <em>0-100 %</em></span><b id="lgt">--</b></div><div class="bar"><i id="bl"></i></div>
  <div class="tip" id="tip"></div>
 </div>
 
@@ -66,23 +68,25 @@ pre{white-space:pre-wrap;font:15px/1.45 system-ui,sans-serif;margin:10px 0 0;col
   <div class="m" style="margin:0">How well the room held up between bedtime and wake time (temperature, humidity, air, darkness). It rates the room, not your sleep.</div></div>
 </div>
 
-<div class="g">
- <div class="t"><span>Temp</span><b id="t">--</b></div>
- <div class="t"><span>Humidity</span><b id="h">--</b></div>
- <div class="t"><span>CO2 ppm</span><b id="ppm">--</b></div>
- <div class="t"><span>Room light</span><b id="lgt">--</b></div>
-</div>
-
-<div class="c"><h2>Last 2 hours</h2>
+<div class="c"><h2>History</h2>
+ <div class="tabs" id="rng"></div>
  <div class="tabs" id="tabs"></div>
  <canvas id="cv"></canvas>
 </div>
 
+<div class="c"><h2>Automations</h2>
+ <div class="r"><span>Air &amp; heat alerts</span><button id="ale">ON</button></div>
+ <div class="m">Warns here when CO2 passes 1200 ppm or the room hits 26 &deg;C. Sleepy also beeps softly, but never between bedtime and wake time.</div>
+ <div class="r"><span>Sunrise wake light</span><button id="wl">ON</button></div>
+ <div class="m">With the sleep schedule on, the light strip fades up warm over the 20 minutes before wake time.</div>
+</div>
+
 <div class="c"><h2>AI analysis</h2>
  <button id="ai" class="on">Analyze my room</button>
- <pre id="aio"></pre>
- <div class="m">Sends the readings above (no personal info) from this phone to Claude. Needs internet on the phone.</div>
- <div class="r"><input type="password" id="key" placeholder="Anthropic API key (stays on this phone)"><button id="keyb">Save</button></div>
+ <pre id="aio"></pre><div class="m" id="aid"></div>
+ <div class="r"><span>Analyze automatically each morning</span><button id="aut">ON</button></div>
+ <div class="m">Sends the readings above (no personal info) from this phone to Groq or Claude. Needs internet on the phone. The morning run happens the first time you open this page after wake time.</div>
+ <div class="r"><input type="password" id="key" placeholder="Groq or Anthropic API key (stays on this phone)"><button id="keyb">Save</button></div>
 </div>
 
 <div class="c"><h2>Light strip</h2>
@@ -136,9 +140,9 @@ pre{white-space:pre-wrap;font:15px/1.45 system-ui,sans-serif;margin:10px 0 0;col
 
 <script>
 const $=id=>document.getElementById(id);
-const MODEL='claude-opus-5-5';
+const MODEL='claude-opus-5-5',GROQ_PREF=['openai/gpt-oss-120b','llama-3.3-70b-versatile','openai/gpt-oss-20b','llama-3.1-8b-instant'];   // gsk_ keys use Groq (first of these your key can use, else any chat model), others Anthropic
 const COL=['5B9BD5','F0A830','E2445A','3FD98A','A77BF0','AEB9C4','00E5FF','FF6E5C','9BE564','FF7EB6','E8C66B','B8D8E8'];
-let S={},H=null,metric='t',last=0,q={},tm,PIN=localStorage.sleepyPin||'',joining=0,joinSsid='';
+let S={},H=null,range=0,lastAl='',aiBusy=0,autoTried='',metric='t',last=0,q={},tm,PIN=localStorage.sleepyPin||'',joining=0,joinSsid='';
 
 // ---- api with PIN ----
 async function api(path,opt){
@@ -158,19 +162,23 @@ function send(o){
 function tog(id,on){const b=$(id);b.className=on?'on':'';b.textContent=on?'ON':'OFF'}
 function hm(v){const a=v.split(':');return {h:+a[0],m:+a[1]}}
 function colr(v){return v>=80?'#3fd98a':v>=60?'#f0a830':'#e2445a'}
-function bar(id,v){const e=$(id+'b');e.style.width=v+'%';e.style.background=colr(v);$(id).textContent=v}
+function rb(id,v,c){const e=$(id);e.style.width=Math.max(0,Math.min(100,v))+'%';e.style.background=c}
 
 function render(s){
   S=s;
   $('clk').textContent=s.time;$('st').textContent=s.ap?'hotspot':'online';
   $('t').textContent=s.t==null?'--':s.t.toFixed(1)+'°C';
   $('h').textContent=s.h==null?'--':Math.round(s.h)+'%';
-  $('ppm').textContent=s.ppm;$('lgt').textContent=s.lgt+'%';
+  $('ppm').textContent=s.ppm+' ppm';$('lgt').textContent=s.lgt+'%';
+  rb('bt',s.t==null?0:s.t/40*100,colr(s.rt));rb('bh',s.h==null?0:s.h,colr(s.rh));
+  rb('bp',(s.ppm-400)/16,colr(s.rc));rb('bl',s.lgt,'#5b9bd5');
   $('dt').textContent=s.date;
   $('pl').textContent=s.pa?(s.pp?'Break ':'Work ')+Math.floor(s.left/60)+':'+String(s.left%60).padStart(2,'0'):'Stopped';
   $('pa').textContent=s.pa?'STOP':'START';$('pa').className=s.pa?'on':'';
-  const rs=$('rs');rs.firstChild.textContent=s.rs<0?'--':s.rs;rs.style.color=s.rs<0?'':colr(s.rs);
-  bar('rt',s.rt);bar('rh',s.rh);bar('rc',s.rc);$('tip').textContent=s.tip;
+  $('tip').textContent=s.tip;
+  const ab=$('alb');ab.style.display=s.al?'block':'none';ab.textContent=s.al||'';
+  if(s.al&&s.al!=lastAl&&window.Notification&&Notification.permission=='granted')try{new Notification('Sleepy',{body:s.al})}catch(e){}
+  lastAl=s.al||'';
   const ss=$('ss');ss.firstChild.textContent=s.ss<0?'--':s.ss;ss.style.color=s.ss<0?'':colr(s.ss);
   $('ssn').textContent=s.ss<0?(s.sn?'need 2+ hours':'no data yet'):'last night, '+s.sn+' h';
   $('ws').textContent=s.sta?'Connected to '+s.ssid+' ('+s.ip+')':(s.ap?'Not connected. Hotspot "Sleepy" is on.':'Not connected');
@@ -179,64 +187,111 @@ function render(s){
     else if(Date.now()-joining>25000){joining=0;$('wm').textContent="Couldn't join. Check the password."}
   }
   if(Date.now()-last<2500)return;           // don't fight the user's finger
-  tog('lon',s.lon);tog('ab',s.ab);tog('so',s.so);tog('dk',s.dk);
+  tog('lon',s.lon);tog('ale',s.ae);tog('wl',s.wl);tog('ab',s.ab);tog('so',s.so);tog('dk',s.dk);
   $('lh').value=s.lh;$('lb').value=s.lb;$('mb').value=s.mb;$('mb').disabled=!!s.ab;
   $('bed').value=s.bed;$('wake').value=s.wake;$('pw').value=s.pw;$('pb').value=s.pb;
   [...$('th').children].forEach((b,i)=>b.className=i==s.th?'sel':'');
 }
 async function poll(){
   if(!PIN)return showPin();
-  try{render(await api('/api/state'))}catch(e){
+  try{render(await api('/api/state'));autoAI()}catch(e){
     if(e!=='pin'&&e!=='lock')$('st').textContent='offline';
     if(joining&&e!=='pin')$('wm').textContent='Hotspot closed: Sleepy probably joined. Reconnect your phone to your WiFi and open http://sleepy.local'}
 }
 
 // ---- chart ----
 const M={t:['Temp','#e26a50',1/10,'°C'],h:['Humidity','#5f9fd7',1,'%'],p:['CO2','#78cd96',1,'ppm'],l:['Light','#ebcd5a',1,'%']};
+['2 hours','7 days'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{range=i;draw()};$('rng').appendChild(b)});
+const IDX={t:1,h:2,p:3,l:4};
+function series(){
+  if(!H)return null;
+  if(!range)return {d:H[metric],lab:'-'+Math.round(H.n*H.step/60)+' min'};
+  const L=H.log;if(L.length<2)return null;
+  const a=L[0][0],b=L[L.length-1][0],d=new Array(b-a+1).fill(null);
+  L.forEach(r=>{d[r[0]-a]=r[IDX[metric]]});
+  return {d,lab:'-'+(b-a>=48?Math.round((b-a)/2.4)/10+' d':(b-a)+' h')};
+}
 Object.keys(M).forEach(k=>{const b=document.createElement('button');b.textContent=M[k][0];b.onclick=()=>{metric=k;draw()};$('tabs').appendChild(b)});
 async function loadHist(){try{H=await api('/api/history');draw()}catch(e){}}
 function draw(){
   [...$('tabs').children].forEach((b,i)=>b.className=Object.keys(M)[i]==metric?'on':'');
+  [...$('rng').children].forEach((b,i)=>b.className=i==range?'on':'');
   const cv=$('cv'),dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;
   const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);
-  if(!H||H[metric].length<2){x.fillStyle='#6b7c8e';x.font='14px system-ui';x.fillText('collecting data...',10,24);return}
-  const d=H[metric].map(v=>v==null?null:v*M[metric][2]),v=d.filter(a=>a!=null);
+  const sr=series();if(!sr||sr.d.length<2){x.fillStyle='#6b7c8e';x.font='14px system-ui';x.fillText('collecting data...',10,24);return}
+  const d=sr.d.map(v=>v==null?null:v*M[metric][2]),v=d.filter(a=>a!=null);
   let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<1){lo-=.5;hi+=.5}
   const pad=(hi-lo)*.1;lo-=pad;hi+=pad;
   x.strokeStyle=M[metric][1];x.lineWidth=2;x.lineJoin='round';x.beginPath();
   let pen=false;d.forEach((a,i)=>{if(a==null){pen=false;return}const X=i/(d.length-1)*(w-4)+2,Y=h-16-(a-lo)/(hi-lo)*(h-24);pen?x.lineTo(X,Y):x.moveTo(X,Y);pen=true});x.stroke();
   x.fillStyle='#6b7c8e';x.font='12px system-ui';
   x.fillText(hi.toFixed(metric=='t'?1:0)+M[metric][3],4,12);x.fillText(lo.toFixed(metric=='t'?1:0),4,h-18);
-  x.fillText('-'+Math.round(H.n*H.step/60)+' min',4,h-2);x.textAlign='right';x.fillText('now',w-4,h-2);
+  x.fillText(sr.lab,4,h-2);x.textAlign='right';x.fillText('now',w-4,h-2);
 }
 
-// ---- AI analysis (phone -> api.anthropic.com, key stays in this phone's localStorage) ----
+// ---- AI analysis (phone -> api.groq.com or api.anthropic.com, key stays in this phone's localStorage) ----
 $('key').value=localStorage.sleepyKey?'saved':'';
 $('keyb').onclick=()=>{const k=$('key').value.trim();if(k&&k!='saved'){localStorage.sleepyKey=k;$('key').value='saved'}};
 function stats(a,f){const v=a.filter(x=>x!=null).map(x=>x*f);if(!v.length)return null;const r=n=>Math.round(n*10)/10;
   return {min:r(Math.min(...v)),max:r(Math.max(...v)),avg:r(v.reduce((p,c)=>p+c,0)/v.length),start:r(v[0]),end:r(v[v.length-1])}}
-const SYS='You are a sleep-environment coach inside the app of a bedside room monitor. You get JSON with current readings, scores, the sleep schedule, 2 hours of history and an hourly log of recent nights. Facts: temp in C; humidity in %; CO2 is an approximate MQ135 estimate; light is the % of the light sensor range; scores are 0-100 and rate the ROOM, not the person\'s sleep. Reply in plain text, max 150 words: one line verdict, then up to 3 specific actions ordered by impact with target numbers, then one thing to watch. Use the hourly log to point out patterns (e.g. temperature drifting up at 3am). No medical advice or diagnoses, no markdown headings.';
-$('ai').onclick=async()=>{
+const SYS='You are a sleep-environment coach inside the app of a bedside room monitor. You get JSON with current readings, scores, the sleep schedule, 2 hours of history and the last 48 hours as an hourly log. Facts: temp in C; humidity in %; CO2 is an approximate MQ135 estimate; light is the % of the light sensor range; scores are 0-100 and rate the ROOM, not the person\'s sleep; daily_summary covers up to 7 days (days_ago 0 = today). Reply in plain text, max 150 words: one line verdict, then up to 3 specific actions ordered by impact with target numbers, then one thing to watch. Use the hourly log to point out patterns (e.g. temperature drifting up at 3am). No medical advice or diagnoses, no markdown headings.';
+async function runAI(auto){
   const o=$('aio'),key=localStorage.sleepyKey;
-  if(!key){o.textContent='Paste your Anthropic API key below and tap Save first.';return}
-  o.textContent='Thinking...';$('ai').disabled=true;
+  if(aiBusy||!S.time)return;
+  if(!key){if(!auto)o.textContent='Paste your Groq (gsk_...) or Anthropic API key below and tap Save first.';return}
+  aiBusy=1;o.textContent=auto?'Good morning. Analyzing last night...':'Thinking...';$('ai').disabled=true;
   try{
     await loadHist();
     const data={now:{temp_c:S.t,humidity_pct:S.h,co2_ppm:S.ppm,light_pct:S.lgt,time:S.time},
       scores:{room:S.rs,temp:S.rt,humidity:S.rh,air:S.rc,last_night:S.ss,last_night_hours:S.sn},
       schedule:{bed:S.bed,wake:S.wake,chimes:!!S.so},
       last_2h:{temp_c:stats(H.t,.1),humidity_pct:stats(H.h,1),co2_ppm:stats(H.p,1),light_pct:stats(H.l,1)},
-      hourly_log:H.log.map(r=>({hour:r[0],temp_c:r[1]/10,humidity_pct:r[2],co2_ppm:r[3],light_pct:r[4]}))};
-    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
-      headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:MODEL,max_tokens:1500,output_config:{effort:'low'},system:SYS,messages:[{role:'user',content:JSON.stringify(data)}]})});
-    const j=await r.json();
-    if(j.error)throw new Error(j.error.message);
-    if(j.stop_reason=='refusal')throw new Error('The model declined this request.');
-    o.textContent=j.content.filter(b=>b.type=='text').map(b=>b.text).join('').trim()||'(empty answer)';
+      daily_summary:daily(),
+      hourly_log:H.log.slice(-48).map(r=>({hour:r[0]%24,temp_c:r[1]/10,humidity_pct:r[2],co2_ppm:r[3],light_pct:r[4]}))};
+    const user=JSON.stringify(data);let txt;
+    if(key.startsWith('gsk_')){
+      const gh={'content-type':'application/json',authorization:'Bearer '+key};
+      const ml=await(await fetch('https://api.groq.com/openai/v1/models',{headers:gh})).json();
+      if(ml.error)throw new Error(ml.error.message);
+      const ids=ml.data.map(m=>m.id),gm=GROQ_PREF.find(m=>ids.includes(m))||ids.find(m=>!/whisper|guard|tts|orpheus|playai|embed|safeguard/i.test(m));
+      if(!gm)throw new Error('No chat model available for this key.');
+      const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',
+        headers:gh,
+        body:JSON.stringify({model:gm,max_tokens:1500,temperature:.4,messages:[{role:'system',content:SYS},{role:'user',content:user}]})});
+      const j=await r.json();
+      if(j.error)throw new Error(j.error.message);
+      txt=j.choices[0].message.content;
+    }else{
+      const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+        headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+        body:JSON.stringify({model:MODEL,max_tokens:1500,output_config:{effort:'low'},system:SYS,messages:[{role:'user',content:user}]})});
+      const j=await r.json();
+      if(j.error)throw new Error(j.error.message);
+      if(j.stop_reason=='refusal')throw new Error('The model declined this request.');
+      txt=j.content.filter(b=>b.type=='text').map(b=>b.text).join('');
+    }
+    txt=txt.trim()||'(empty answer)';o.textContent=txt;
+    localStorage[AIK]=JSON.stringify({t:txt,d:S.date,h:S.time.slice(0,5)});showSaved();
   }catch(e){o.textContent='Could not analyze: '+(e.message||e)+'\n(Is this phone online, and is the key right?)'}
-  $('ai').disabled=false;
-};
+  $('ai').disabled=false;aiBusy=0;
+}
+
+function daily(){const D={},L=H.log;if(!L.length)return[];const last=Math.floor(L[L.length-1][0]/24);
+  L.forEach(r=>{const k=Math.floor(r[0]/24),o=D[k]||(D[k]={n:0,t:0,h:0,p:0,l:0,tm:-99,pm:0});o.n++;o.t+=r[1]/10;o.h+=r[2];o.p+=r[3];o.l+=r[4];o.tm=Math.max(o.tm,r[1]/10);o.pm=Math.max(o.pm,r[3])});
+  return Object.keys(D).sort().map(k=>{const o=D[k],f=x=>Math.round(x/o.n*10)/10;
+    return {days_ago:last-k,hours_logged:o.n,temp_avg:f(o.t),temp_max:o.tm,humidity_avg:f(o.h),co2_avg:f(o.p),co2_max:o.pm,light_avg:f(o.l)}})}
+const AIK='sleepyAi';
+function showSaved(){try{const a=JSON.parse(localStorage[AIK]||'null');if(a){$('aio').textContent=a.t;$('aid').textContent='Saved '+a.d+' '+a.h}}catch(e){}}
+showSaved();
+$('ai').onclick=()=>runAI(0);
+function tga(){const on=localStorage.sleepyAuto!='0';$('aut').className=on?'on':'';$('aut').textContent=on?'ON':'OFF'}
+$('aut').onclick=()=>{localStorage.sleepyAuto=localStorage.sleepyAuto=='0'?'1':'0';tga()};tga();
+// once a day, the first time the page is open after wake time
+function autoAI(){
+  if(localStorage.sleepyAuto=='0'||!localStorage.sleepyKey||!S.time||autoTried==S.date||S.time.slice(0,5)<S.wake)return;
+  try{const a=JSON.parse(localStorage[AIK]||'null');if(a&&a.d==S.date){autoTried=S.date;return}}catch(e){}
+  autoTried=S.date;runAI(1);
+}
 
 // ---- controls ----
 COL.forEach((c,i)=>{const b=document.createElement('button');b.style.background='#'+c;

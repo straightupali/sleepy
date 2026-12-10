@@ -16,6 +16,9 @@
 4. **[2026-12-04] Get the boot log + PIN by pulsing RTS on COM6**
    Do instead: open System.IO.Ports.SerialPort, RtsEnable true 150ms then false, read 14s. Prints `web pin` and `online at <ip>`.
 
+5. **[2026-12-10] Core 4.0.0 needs patched TFT_eSPI (VSPI_HOST/HSPI_HOST -> SPI3_HOST/SPI2_HOST)**
+   Do instead: if the build errors on `VSPI_HOST`, patch `arduino ide/libraries/TFT_eSPI/Processors/TFT_eSPI_ESP32.c` (backup `.bak` beside it); a library update will overwrite it. Flash is now 93%.
+
 ## Shell & Command Reliability
 1. **[2026-12-04] Python heredocs in bash eat backslashes in C++ string edits**
    Do instead: use the Edit tool, or build `\n` with `chr(92)+'n'`; recompile at once to catch it.

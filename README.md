@@ -31,4 +31,4 @@ Sleepy serves a phone page: live readings, room score, sleep score, 2-hour chart
 - CO2 comes from the MQ135 and is only roughly calibrated.
 
 ## AI analysis
-The page sends the readings (no personal info) straight from your phone to the Claude API and shows the answer. Paste an Anthropic API key into the page once; it is stored only in that phone's browser, never on Sleepy. Use a key with a spend limit. Needs internet on the phone, so it won't work while the phone is only on the Sleepy hotspot without mobile data. The model is `MODEL` at the top of the script in `web_ui.h`.
+The page sends the readings (no personal info) straight from your phone to Groq (key starts `gsk_`) or the Claude API (any other key) and shows the answer. Paste the key into the page once; it is stored only in that phone's browser, never on Sleepy. Use a key with a spend limit. Needs internet on the phone, so it won't work while the phone is only on the Sleepy hotspot without mobile data. The models are `GROQ_PREF` (preference list; the page uses the first one your Groq key can access) and `MODEL` at the top of the script in `web_ui.h`.
