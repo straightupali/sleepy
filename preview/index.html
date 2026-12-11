@@ -1,0 +1,1096 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sleepy">
+<meta name="theme-color" content="#05070c">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.png">
+<title>Sleepy Dashboard Preview with Settings and Tabs</title>
+<meta name="claude:search" content="A phone control dashboard for Sleepy, an ESP32 bedside room monitor: live temperature, humidity, CO2 and light readings, room and sleep scores, history charts, light strip, sleep schedule, pomodoro, themes and WiFi setup, regrouped into Home, Insights, Control and Settings tabs, with a proposed Settings page (alert levels, comfort ranges, calibration, PIN). Dark mobile page that runs here against a simulated device with sample data. Also called the Sleepy web app or phone control page.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;padding-bottom:40px;font:16px system-ui,sans-serif;background:#05070c;color:#e8f0f8}
+h1{font-size:22px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline}
+h1 small{font-size:14px;color:#6b7c8e;font-weight:400}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.t,.c{background:#101822;border-radius:14px;padding:14px}
+.t b{display:block;font-size:26px;margin-top:4px}
+.t span,.c h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#6b7c8e}
+.c{margin-bottom:12px}.c h2{margin:0 0 10px;font-weight:600}
+.r{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
+button,input[type=time],input[type=number],input[type=text],input[type=password]{font:inherit;color:#e8f0f8;background:#1b2836;border:0;border-radius:10px;padding:10px 14px}
+input[type=text],input[type=password]{width:100%}
+button.on{background:#5b9bd5;color:#05070c}
+button.sel{outline:3px solid #fff}
+input[type=range]{width:100%;height:28px;accent-color:#5b9bd5}
+input[type=number]{width:70px}
+#lh{-webkit-appearance:none;appearance:none;height:14px;border-radius:7px;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+#lh::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #05070c}
+#th{display:flex;flex-wrap:wrap;gap:8px}
+#th button{width:38px;height:38px;border-radius:50%;padding:0}
+.sc{display:flex;gap:18px;align-items:center}
+.big{font-size:54px;font-weight:700;line-height:1}
+.big{min-width:96px}
+.big small{font-size:13px;font-weight:400;color:#6b7c8e;display:block;margin-top:6px;white-space:nowrap}
+.bar{height:8px;border-radius:4px;background:#1b2836;margin:4px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.sub{font-size:13px;color:#9fb0c2;display:flex;justify-content:space-between}
+.rd{display:flex;justify-content:space-between;align-items:baseline}.rd b{font-size:24px}.rd em{font-style:normal;font-size:11px;color:#6b7c8e;margin-left:4px}
+.al{background:#e2445a;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-weight:600}
+.tip{margin-top:6px;color:#c9d6e3;font-size:15px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1;padding:8px 0;font-size:14px}
+canvas{width:100%;height:150px;display:block}
+pre{white-space:pre-wrap;font:15px/1.45 system-ui,sans-serif;margin:10px 0 0;color:#dbe6f1}
+.m{font-size:13px;color:#6b7c8e;margin:8px 0 0}
+.net{display:flex;justify-content:space-between;width:100%;margin:4px 0;text-align:left}
+#pinbox{position:fixed;inset:0;background:#05070cf2;display:none;align-items:center;justify-content:center;padding:24px;z-index:9}
+#pinbox div{background:#101822;border-radius:16px;padding:20px;width:100%;max-width:340px}
+#pinbox input{font-size:26px;letter-spacing:.3em;text-align:center;margin:12px 0}
+</style><style>
+html{background:#05070c}
+body{max-width:520px;margin:0 auto;padding-top:max(16px,env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:max(64px,calc(env(safe-area-inset-bottom) + 64px))}
+/* spacing scale: 4 8 16 24 32 px */
+h1{margin:0 0 16px}.t,.c{padding:16px}.c{margin-bottom:16px}.c h2{margin:0 0 16px}
+.r{gap:16px;margin:8px 0}.g{gap:8px;margin-bottom:16px}
+button,input[type=time],input[type=number],input[type=text],input[type=password]{padding:8px 16px;min-height:40px}
+#th button,.tabs button,#pv button,#tb button{min-height:0}
+.big small{margin-top:8px}.sc{gap:24px}.bar{margin:4px 0 16px}.al{padding:16px;margin-bottom:16px}.tip{margin-top:8px}pre{margin:16px 0 0}.tabs{gap:8px}
+input[type=range]{margin:8px 0}#pinbox div{padding:24px}#pinbox input{margin:16px 0}
+#pv{position:fixed;left:8px;bottom:8px;z-index:20;font:12px system-ui,sans-serif;color:#9fb0c2;max-width:calc(100vw - 16px)}
+#pv button{padding:8px 16px;font-size:12px;border-radius:999px;margin:0 8px 8px 0}
+#pvt{background:#101822!important;color:#9fb0c2!important;border:1px solid #1b2836!important}
+#pvp{background:#101822;border:1px solid #1b2836;border-radius:14px;padding:16px;margin-bottom:8px;width:300px;max-width:100%;line-height:1.45}
+#pvp[hidden]{display:none}
+#pvp b{color:#e8f0f8}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<h1>Sleepy <small><span id="clk">--:--</span> &middot; <span id="st">connecting</span></small></h1>
+
+<div class="al" id="alb" style="display:none"></div>
+
+<div class="c"><h2>Live readings</h2>
+ <div class="rd"><span>Temperature <em>0-40 &deg;C</em></span><b id="t">--</b></div><div class="bar"><i id="bt"></i></div>
+ <div class="rd"><span>Humidity <em>0-100 %</em></span><b id="h">--</b></div><div class="bar"><i id="bh"></i></div>
+ <div class="rd"><span>Air CO2 <em>400-2000 ppm</em></span><b id="ppm">--</b></div><div class="bar"><i id="bp"></i></div>
+ <div class="rd"><span>Room light <em>0-100 %</em></span><b id="lgt">--</b></div><div class="bar"><i id="bl"></i></div>
+ <div class="tip" id="tip"></div>
+</div>
+
+<div class="c"><h2>Sleep score</h2>
+ <div class="sc"><div class="big" id="ss">--<small id="ssn">no data yet</small></div>
+  <div class="m" style="margin:0">How well the room held up between bedtime and wake time (temperature, humidity, air, darkness). It rates the room, not your sleep.</div></div>
+</div>
+
+<div class="c"><h2>History</h2>
+ <div class="tabs" id="rng"></div>
+ <div class="tabs" id="tabs"></div>
+ <canvas id="cv"></canvas>
+</div>
+
+<div class="c"><h2>Automations</h2>
+ <div class="r"><span>Air &amp; heat alerts</span><button id="ale">ON</button></div>
+ <div class="m">Warns here when CO2 passes 1200 ppm or the room hits 26 &deg;C. Sleepy also beeps softly, but never between bedtime and wake time.</div>
+ <div class="r"><span>Sunrise wake light</span><button id="wl">ON</button></div>
+ <div class="m">With the sleep schedule on, the light strip fades up warm over the 20 minutes before wake time.</div>
+</div>
+
+<div class="c"><h2>AI analysis</h2>
+ <button id="ai" class="on">Analyze my room</button>
+ <pre id="aio"></pre><div class="m" id="aid"></div>
+ <div class="r"><span>Analyze automatically each morning</span><button id="aut">ON</button></div>
+ <div class="m">Sends the readings above (no personal info) from this phone to Groq or Claude. Needs internet on the phone. The morning run happens the first time you open this page after wake time.</div>
+ <div class="r"><input type="password" id="key" placeholder="Groq or Anthropic API key (stays on this phone)"><button id="keyb">Save</button></div>
+</div>
+
+<div class="c"><h2>Light strip</h2>
+ <div class="r"><span>Power</span><button id="lon">OFF</button></div>
+ <input type="range" id="lh" min="0" max="255">
+ <input type="range" id="lb" min="0" max="255">
+</div>
+
+<div class="c"><h2>Screen brightness</h2>
+ <div class="r"><span>Auto (room light)</span><button id="ab">OFF</button></div>
+ <input type="range" id="mb" min="0" max="255">
+</div>
+
+<div class="c"><h2>Sleep schedule</h2>
+ <div class="r"><span>Bedtime</span><input type="time" id="bed"></div>
+ <div class="r"><span>Wake up</span><input type="time" id="wake"></div>
+ <div class="r"><span>Chimes</span><button id="so">OFF</button></div>
+</div>
+
+<div class="c"><h2>Pomodoro</h2>
+ <div class="r"><span>Work min</span><input type="number" id="pw" min="1" max="60"></div>
+ <div class="r"><span>Break min</span><input type="number" id="pb" min="1" max="30"></div>
+ <div class="r"><span id="pl">Stopped</span><button id="pa">START</button></div>
+</div>
+
+<div class="c"><h2>Theme</h2>
+ <div id="th"></div>
+ <div class="r"><span>Dark background</span><button id="dk">OFF</button></div>
+</div>
+
+<div class="c"><h2>Clock</h2>
+ <div class="r"><span id="dt">--</span><button id="sync">Sync from phone</button></div>
+</div>
+
+<div class="c"><h2>WiFi</h2>
+ <div class="m" id="ws" style="margin:0 0 8px">--</div>
+ <button id="scan">Scan networks</button>
+ <div id="nets"></div>
+ <input type="text" id="ssid" placeholder="Network name" style="margin-top:8px">
+ <input type="password" id="pass" placeholder="Password" style="margin-top:8px">
+ <div class="r"><span class="m" id="wm"></span><button id="join">Join</button></div>
+</div>
+
+<div id="pinbox"><div>
+ <b>Enter Sleepy PIN</b>
+ <div class="m">The 6 digits on Sleepy: Settings &gt; MORE</div>
+ <input type="text" id="pinin" inputmode="numeric" maxlength="6" autocomplete="off">
+ <button class="on" id="pinok" style="width:100%">Unlock</button>
+ <div class="m" id="pinmsg"></div>
+</div></div>
+
+<script>
+/* Sleepy dashboard preview: simulated device.
+   Answers the page's /api/* calls the way web_server.h does, with sample data.
+   Scoring functions are ported 1:1 from scores.h, alert thresholds from automations.h.
+   Also stands in for api.groq.com / api.anthropic.com (blocked here), so AI replies are simulated. */
+(function () {
+'use strict';
+
+// ---------- storage guard (page assumes localStorage works) ----------
+try { localStorage.setItem('_pv', '1'); localStorage.removeItem('_pv'); }
+catch (e) {
+  var mem = {};
+  var ls = new Proxy(mem, {
+    get: function (t, k) {
+      if (k === 'getItem') return function (x) { return x in t ? t[x] : null; };
+      if (k === 'setItem') return function (x, v) { t[x] = String(v); };
+      if (k === 'removeItem') return function (x) { delete t[x]; };
+      if (k === 'clear') return function () { for (var x in t) delete t[x]; };
+      return t[k];
+    },
+    set: function (t, k, v) { t[k] = String(v); return true; },
+    deleteProperty: function (t, k) { delete t[k]; return true; }
+  });
+  try { Object.defineProperty(window, 'localStorage', { value: ls, configurable: true }); } catch (e2) {}
+}
+if (!localStorage.sleepyPin && location.hash !== '#pin-screen') localStorage.sleepyPin = '123456';
+if (!localStorage.sleepyKey) localStorage.sleepyKey = 'gsk_preview';
+
+// ---------- device state (firmware defaults, schedule on) ----------
+var dev = {
+  pin: '123456', fails: 0, lockUntil: 0,
+  lon: 1, lh: 0, lb: 128, ab: 1, mb: 255, alr: 1, wl: 1,
+  so: 1, bedH: 23, bedM: 0, wakeH: 7, wakeM: 0,
+  pw: 25, pb: 5, pa: 0, pp: 0, pend: 0, th: 0, dk: 1,
+  ap: 0, sta: 1, ssid: 'HomeWiFi_5G', ip: '192.168.1.42',
+  scn: 'normal', co2Hi: false, hot: false, clock: 0
+};
+
+// ---------- proposed settings (defaults = values hard-coded in the firmware today) ----------
+var DEF = { co2On: 1200, co2Off: 1000, tOn: 26, tOff: 25, tLo: 16, tHi: 20, hLo: 40, hHi: 60,
+            ramp: 20, hold: 10, tAdj: 0, hAdj: 0, pAdj: 0, apPw: 'sleepy1234' };
+var cfg = JSON.parse(JSON.stringify(DEF)), rawP = 450, bootAt = Date.now();
+
+// ---------- scores.h (ported) ----------
+function c100(v) { return v < 0 ? 0 : (v > 100 ? 100 : Math.floor(v + 0.5)); }
+function subTemp(t)  { var d = Math.max(Math.max(0, cfg.tLo - t), t - cfg.tHi); return c100(100 - d * 12); }
+function subHum(h)   { var d = Math.max(Math.max(0, cfg.hLo - h), h - cfg.hHi); return c100(100 - d * 2.5); }
+function subCo2(p)   { return c100(100 - Math.max(0, p - 800) / 8); }
+function subLight(l) { return c100(100 - Math.max(0, l - 3) * 3); }
+function roomScore(t, h, p) {
+  var s = { t: subTemp(t), h: subHum(h), c: subCo2(p), l: 100 };
+  s.total = c100(s.t * 0.40 + s.h * 0.25 + s.c * 0.35); return s;
+}
+function sleepScore(t, h, p, l) {
+  var s = { t: subTemp(t), h: subHum(h), c: subCo2(p), l: subLight(l) };
+  s.total = c100(s.t * 0.35 + s.h * 0.20 + s.c * 0.30 + s.l * 0.15); return s;
+}
+function scoreTip(t, h, p, s) {
+  if (s.total >= 90) return 'Conditions are great. Nothing to fix.';
+  if (s.t <= s.h && s.t <= s.c) var rng = ' (aim for ' + cfg.tLo + '-' + cfg.tHi + ' C).'; return t < cfg.tLo ? 'Too cold. Warm the room a little' + rng : 'Too warm. Cool the room or open a window' + rng;
+  if (s.c <= s.h) return 'CO2 is high. Open a window or door for a few minutes.';
+  return h < cfg.hLo ? 'Air is dry. A humidifier or a bowl of water helps.' : 'Air is humid. Ventilate or use a dehumidifier.';
+}
+
+// ---------- simulated room ----------
+function jit(ms, s) { return Math.sin(ms / 1500000 + s) * Math.sin(ms / 610000 + s * 2); }
+function model(hf, di) {                       // typical bedroom, hf = local hour of day (float)
+  var vt = ((di * 37) % 11) / 11 * 3 - 0.7, vp = ((di * 53) % 9) * 35;
+  var t = 21.8 + vt + 2.4 * Math.sin(2 * Math.PI * (hf - 9) / 24);
+  var h = 51 - 6 * Math.sin(2 * Math.PI * (hf - 9) / 24) + (vp / 280) * 3;
+  var p, l;
+  var inNight = hf >= 23 || hf < 7;
+  if (inNight) { var k = ((hf - 23 + 24) % 24) / 8; p = 470 + (560 + vp) * Math.pow(k, 0.8); }
+  else p = 450 + 70 * Math.sin(hf / 24 * 4 * Math.PI) + vp * 0.2;
+  if (hf >= 23 || hf < 6) l = 0.5; else if (hf < 8) l = (hf - 6) / 2 * 50; else if (hf < 18) l = 50; else l = 35;
+  return { t: t, h: h, p: p, l: l };
+}
+function localHours(ms) { var d = new Date(ms); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; }
+function dayIdx(ms) { return Math.floor((ms - new Date(ms).getTimezoneOffset() * 60000) / 86400000); }
+function sensorAt(ms) {
+  var m = model(localHours(ms), dayIdx(ms));
+  return { t: m.t + 0.12 * jit(ms, 1), h: m.h + 1.2 * jit(ms, 2), p: m.p + 18 * jit(ms, 3), l: Math.max(0, m.l + (m.l > 5 ? 3 : 0) * jit(ms, 4)) };
+}
+function devNow() { return Date.now() + dev.clock; }
+function liveSensors() {
+  var ms = devNow(), s = sensorAt(ms);
+  if (dev.scn === 'stuffy') s.p = 1380 + 20 * jit(ms, 5);
+  if (dev.scn === 'hot') s.t = 27.2 + 0.1 * jit(ms, 6);
+  rawP = s.p;
+  if (dev.scn === 'fault') { s.t = null; s.h = null; return s; }
+  s.t += cfg.tAdj; s.h = Math.min(100, Math.max(0, s.h + cfg.hAdj)); s.p = Math.max(400, s.p + cfg.pAdj);
+  return s;
+}
+function updAlerts(s) {                         // automations.h thresholds + hysteresis
+  if (s.p >= cfg.co2On) dev.co2Hi = true; else if (s.p < cfg.co2Off) dev.co2Hi = false;
+  if (s.t != null) { if (s.t >= cfg.tOn) dev.hot = true; else if (s.t < cfg.tOff) dev.hot = false; }
+}
+
+// ---------- 2 h history (30 s) + 7 day hourly log ----------
+var HIST = 240, hist = { t: [], h: [], p: [], l: [] }, log = [];
+function addSample(s) {
+  hist.t.push(s.t == null ? null : Math.round(s.t * 10));
+  hist.h.push(s.h == null ? null : Math.round(s.h));
+  hist.p.push(Math.round(s.p)); hist.l.push(Math.round(s.l));
+  for (var k in hist) if (hist[k].length > HIST) hist[k].shift();
+}
+(function init() {
+  var now = Date.now();
+  for (var i = HIST - 1; i >= 0; i--) addSample(sensorAt(now - 30000 * i));
+  var localHr = Math.floor((now - new Date().getTimezoneOffset() * 60000) / 3600000);
+  for (var hr = localHr - 168; hr < localHr; hr++) {
+    var m = model(hr % 24 + 0.5, Math.floor(hr / 24));
+    log.push([hr, Math.round(m.t * 10), Math.round(m.h), Math.round(m.p), Math.round(m.l)]);
+  }
+  setInterval(function () { addSample(liveSensors()); }, 30000);
+})();
+
+function sleepNightScore() {                    // scores.h sleepNightScore
+  var inWin = function (hr) { var hod = hr % 24; return dev.bedH <= dev.wakeH ? (hod >= dev.bedH && hod < dev.wakeH) : (hod >= dev.bedH || hod < dev.wakeH); };
+  var night = function (hr) { return Math.floor((hr + 24 - dev.bedH) / 24); };
+  var last = 0, found = false, i;
+  for (i = log.length - 1; i >= 0; i--) if (inWin(log[i][0])) { last = night(log[i][0]); found = true; break; }
+  if (!found) return { score: -1, hours: 0 };
+  var n = 0, sum = 0;
+  for (i = 0; i < log.length; i++) {
+    if (!inWin(log[i][0]) || night(log[i][0]) !== last) continue;
+    sum += sleepScore(log[i][1] / 10, log[i][2], log[i][3], log[i][4]).total; n++;
+  }
+  return { score: n >= 2 ? Math.floor(sum / n + 0.5) : -1, hours: n };
+}
+
+// ---------- /api/state ----------
+function pad(x) { return (x < 10 ? '0' : '') + x; }
+function stateObj() {
+  var n = new Date(devNow()), s = liveSensors(); updAlerts(s);
+  var ok = s.t != null && s.h != null;
+  var r = ok ? roomScore(s.t, s.h, s.p) : { total: -1, t: 0, h: 0, c: 0, l: 0 };
+  var sn = sleepNightScore();
+  var left = dev.pa ? Math.trunc((dev.pend - Date.now()) / 1000) : 0; if (left < 0) left = 0;
+  return {
+    t: ok ? +s.t.toFixed(1) : null, h: ok ? Math.round(s.h) : null, ppm: Math.round(s.p), lgt: Math.round(s.l),
+    time: pad(n.getHours()) + ':' + pad(n.getMinutes()) + ':' + pad(n.getSeconds()),
+    date: n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()),
+    lon: dev.lon, lh: dev.lh, lb: dev.lb, ab: dev.ab, mb: dev.mb,
+    so: dev.so, bed: pad(dev.bedH) + ':' + pad(dev.bedM), wake: pad(dev.wakeH) + ':' + pad(dev.wakeM),
+    pa: dev.pa, pp: dev.pp, left: left, pw: dev.pw, pb: dev.pb, th: dev.th, dk: dev.dk, ap: dev.ap,
+    rs: r.total, rt: r.t, rh: r.h, rc: r.c, ss: sn.score, sn: sn.hours,
+    tip: ok ? scoreTip(s.t, s.h, s.p, r) : 'Sensor not reading.',
+    sta: dev.sta, ssid: dev.sta ? dev.ssid : '', ip: dev.sta ? dev.ip : '',
+    al: !dev.alr ? '' : dev.co2Hi ? 'CO2 is high. Open a window.' : dev.hot ? 'Too hot. Cool the room.' : '',
+    ae: dev.alr, wl: dev.wl
+  };
+}
+
+// ---------- /api/set (applySet ported, same ranges) ----------
+function applySet(p) {
+  function ai(k, lo, hi) { if (!p.has(k)) return null; var n = parseInt(p.get(k), 10); if (isNaN(n)) n = 0; return Math.min(hi, Math.max(lo, n)); }
+  var v;
+  if ((v = ai('lon', 0, 1)) !== null) dev.lon = v;
+  if ((v = ai('lh', 0, 255)) !== null) dev.lh = v;
+  if ((v = ai('lb', 0, 255)) !== null) dev.lb = v;
+  if ((v = ai('ab', 0, 1)) !== null) dev.ab = v;
+  if ((v = ai('mb', 0, 255)) !== null) dev.mb = v;
+  if ((v = ai('alr', 0, 1)) !== null) { dev.alr = v; }
+  if ((v = ai('wl', 0, 1)) !== null) dev.wl = v;
+  if ((v = ai('so', 0, 1)) !== null) dev.so = v;
+  if ((v = ai('bh', 0, 23)) !== null) dev.bedH = v;
+  if ((v = ai('bm', 0, 59)) !== null) dev.bedM = v;
+  if ((v = ai('wh', 0, 23)) !== null) dev.wakeH = v;
+  if ((v = ai('wm', 0, 59)) !== null) dev.wakeM = v;
+  if ((v = ai('pw', 1, 60)) !== null) dev.pw = v;
+  if ((v = ai('pb', 1, 30)) !== null) dev.pb = v;
+  if ((v = ai('pa', 0, 1)) !== null) { dev.pa = v; dev.pp = 0; if (v) dev.pend = Date.now() + dev.pw * 60000; }
+  if ((v = ai('dk', 0, 1)) !== null) dev.dk = v;
+  if ((v = ai('th', 0, 11)) !== null) dev.th = v;
+  if (p.has('y')) {
+    var y = ai('y', 2000, 2099), mo = ai('mo', 1, 12), d = ai('d', 1, 31), h = ai('h', 0, 23), mi = ai('mi', 0, 59), s = ai('s', 0, 59);
+    if (y !== null && mo !== null && d !== null && h !== null && mi !== null && s !== null)
+      dev.clock = new Date(y, mo - 1, d, h, mi, s).getTime() - Date.now();
+  }
+}
+
+// ---------- WiFi (scan + join) ----------
+var scanAt = 0, NETS = [
+  { s: 'HomeWiFi_5G', r: -48, o: 0 }, { s: 'HomeWiFi_2G', r: -55, o: 0 }, { s: 'Neighbour-4G-2F9A', r: -66, o: 0 },
+  { s: 'Cafe-Guest', r: -72, o: 1 }, { s: 'TP-Link_B3C1', r: -79, o: 0 }
+];
+function joinWifi(ss, pw) {
+  var net = NETS.filter(function (n) { return n.s === ss; })[0];
+  setTimeout(function () {                                  // device needs a few seconds to connect
+    if (net && (net.o || pw.length >= 8)) { dev.sta = 1; dev.ap = 0; dev.ssid = ss; dev.ip = '192.168.1.' + (40 + Math.floor(Math.random() * 60)); dev.scn = dev.scn === 'hotspot' ? 'normal' : dev.scn; }
+  }, 4000);
+}
+
+// ---------- settings endpoints ----------
+var LIM = { co2On: [600, 3000], co2Off: [500, 2900], tOn: [20, 40], tOff: [15, 39], tLo: [5, 30], tHi: [6, 35], hLo: [10, 70], hHi: [30, 90],
+            ramp: [5, 60], hold: [0, 30], tAdj: [-5, 5], hAdj: [-15, 15] };
+function settingsObj() {
+  var o = JSON.parse(JSON.stringify(cfg)), s = liveSensors();
+  o.live = { t: s.t == null ? null : +s.t.toFixed(1), h: s.h == null ? null : Math.round(s.h), p: Math.round(s.p) };
+  o.about = { fw: 'master @ 3d77cac', host: 'sleepy.local', ip: dev.sta ? dev.ip : '192.168.4.1', ssid: dev.sta ? dev.ssid : '(hotspot)',
+              rssi: dev.sta ? -52 : 0, up: Math.floor((Date.now() - bootAt) / 1000), heap: 168 + Math.floor(jit(Date.now(), 7) * 6), hist: log.length };
+  return o;
+}
+function saveSettings(p) {
+  var next = JSON.parse(JSON.stringify(cfg)), bad = null;
+  p.forEach(function (v, k) {
+    if (k === 'pin') return;
+    if (k === 'apPw') { if (v.length < 8 || v.length > 63) bad = 'Hotspot password must be 8-63 characters'; else next.apPw = v; return; }
+    if (!LIM[k]) return;
+    var n = parseFloat(v); if (isNaN(n)) { bad = 'Not a number: ' + k; return; }
+    if (n < LIM[k][0] || n > LIM[k][1]) { bad = k + ' must be between ' + LIM[k][0] + ' and ' + LIM[k][1]; return; }
+    next[k] = n;
+  });
+  if (!bad && next.co2Off >= next.co2On) bad = 'CO2 off level must be below the on level';
+  if (!bad && next.tOff >= next.tOn) bad = 'Heat off level must be below the on level';
+  if (!bad && next.tLo >= next.tHi) bad = 'Temperature range: low must be below high';
+  if (!bad && next.hLo >= next.hHi) bad = 'Humidity range: low must be below high';
+  if (bad) return J({ err: bad }, 400);
+  cfg = next; return J(settingsObj());
+}
+
+// ---------- request plumbing ----------
+function J(o, st) { return new Response(JSON.stringify(o), { status: st || 200, headers: { 'content-type': 'application/json' } }); }
+function params(url, init) {
+  var p = new URLSearchParams(url.search), b = init && init.body;
+  if (b) { try { var bp = (b instanceof URLSearchParams) ? b : new URLSearchParams(String(b)); bp.forEach(function (v, k) { if (!p.has(k)) p.set(k, v); }); } catch (e) {} }
+  return p;
+}
+function auth(p) {                                           // authed() in web_server.h
+  if (!p.get('pin')) return J({ err: 'pin' }, 401);
+  if (Date.now() < dev.lockUntil) return J({ err: 'locked' }, 429);
+  if (p.get('pin') === dev.pin) { dev.fails = 0; return null; }
+  if (++dev.fails >= 5) { dev.lockUntil = Date.now() + 30000; dev.fails = 0; }
+  return J({ err: 'pin' }, 401);
+}
+function handleApi(raw, init) {
+  var url = new URL(raw, 'http://sleepy.local/'), p = params(url, init), a = auth(p);
+  if (a) return a;
+  switch (url.pathname) {
+    case '/api/state': return J(stateObj());
+    case '/api/settings':
+      if (init && init.method === 'POST') return saveSettings(p);
+      return J(settingsObj());
+    case '/api/calibrate': cfg.pAdj = Math.round(400 - rawP); return J(settingsObj());
+    case '/api/pin': {
+      var np = p.get('new') || '';
+      if (p.get('old') !== dev.pin) return J({ err: 'Current PIN is wrong' }, 400);
+      if (!/^\d{6}$/.test(np)) return J({ err: 'New PIN must be 6 digits' }, 400);
+      dev.pin = np; return J({ ok: 1 });
+    }
+    case '/api/action': {
+      var w = p.get('do');
+      if (w === 'clearhist') { for (var k in hist) hist[k] = []; log.length = 0; return J({ ok: 1 }); }
+      if (w === 'reboot') { bootAt = Date.now(); return J({ ok: 1 }); }
+      if (w === 'factory') { cfg = JSON.parse(JSON.stringify(DEF)); dev.pin = '123456'; dev.so = 0; dev.lh = 0; dev.lb = 128; dev.pw = 25; dev.pb = 5; dev.th = 0; dev.dk = 1; bootAt = Date.now(); return J({ ok: 1, pin: dev.pin }); }
+      return J({ err: 'bad' }, 400);
+    }
+    case '/api/history': return J({ step: 30, n: hist.t.length, t: hist.t, h: hist.h, p: hist.p, l: hist.l, log: log });
+    case '/api/set': applySet(p); return J(stateObj());
+    case '/api/scan':
+      if (p.has('go')) { scanAt = Date.now(); return J({ busy: 1 }); }
+      if (Date.now() - scanAt < 1800) return J({ busy: 1 });
+      return J({ busy: 0, nets: NETS });
+    case '/api/wifi': {
+      var ss = p.get('ssid') || '', pw = p.get('pass') || '';
+      if (!ss.length || ss.length > 32 || pw.length > 64) return J({ err: 'bad' }, 400);
+      joinWifi(ss, pw); return J({ ok: 1 });
+    }
+  }
+  return new Response('not found', { status: 404 });
+}
+
+// ---------- simulated AI (stands in for Groq / Anthropic) ----------
+function aiText(d) {
+  var L = d.hourly_log || [], bed = parseInt(d.schedule.bed, 10), wake = parseInt(d.schedule.wake, 10), i;
+  var inWin = function (h) { return bed <= wake ? (h >= bed && h < wake) : (h >= bed || h < wake); };
+  var w = [], started = false;
+  for (i = L.length - 1; i >= 0; i--) { if (inWin(L[i].hour)) { w.unshift(L[i]); started = true; } else if (started) break; }
+  var note = '\n\n[Preview: simulated reply. No AI request was made.]';
+  if (w.length < 2) return 'Not enough overnight data yet to judge last night. Check back after a full night with the sleep schedule on.' + note;
+  var sT = 0, sH = 0, sL = 0, mP = 0, mPh = 0;
+  w.forEach(function (r) { sT += r.temp_c; sH += r.humidity_pct; sL += r.light_pct; if (r.co2_ppm > mP) { mP = r.co2_ppm; mPh = r.hour; } });
+  var aT = Math.round(sT / w.length * 10) / 10, aH = Math.round(sH / w.length), aL = Math.round(sL / w.length * 10) / 10;
+  var f = [
+    { s: subTemp(aT), k: 't' }, { s: subCo2(mP), k: 'c' }, { s: subHum(aH), k: 'h' }, { s: subLight(aL), k: 'l' }
+  ].filter(function (x) { return x.s < 90; }).sort(function (a, b) { return a.s - b.s; }).slice(0, 3);
+  var act = { t: aT > 20 ? 'Cool the bedroom to 16-20 C before bed (it averaged ' + aT + ' C overnight).' : 'Warm the room slightly (it averaged ' + aT + ' C, aim for 16-20 C).',
+    c: 'Let fresh air in: open a window or the door a little at bedtime. CO2 climbed to about ' + mP + ' ppm around ' + pad(mPh) + ':00; aim to stay under 800.',
+    h: aH < 40 ? 'Humidity averaged ' + aH + '%. A humidifier or a bowl of water helps (aim for 40-60%).' : 'Humidity averaged ' + aH + '%. Ventilate or use a dehumidifier (aim for 40-60%).',
+    l: 'Cut light overnight (it averaged ' + aL + '%): close the curtains and cover standby LEDs.' };
+  var verdict = d.scores.last_night >= 0 ? 'Last night the room scored ' + d.scores.last_night + '/100' + (f.length ? ', held back by ' + (f[0].k === 't' ? 'temperature' : f[0].k === 'c' ? 'air quality' : f[0].k === 'h' ? 'humidity' : 'light') + '.' : ' and stayed in range.') : 'Overnight data is still thin, but here is what it shows.';
+  var out = verdict + '\n\n';
+  if (!f.length) out += 'Nothing needs fixing. Keep the same bedtime routine.\n\nWatch: temperature if the weather warms up.';
+  else { f.forEach(function (x, n) { out += (n + 1) + '. ' + act[x.k] + '\n'; }); out += '\nWatch: CO2 after about ' + pad(mPh) + ':00 if the door stays closed.'; }
+  return out + note;
+}
+function aiReply(raw, init) {
+  var body = {}; try { body = JSON.parse(init.body); } catch (e) {}
+  var delay = new Promise(function (r) { setTimeout(r, 900 + Math.random() * 500); });
+  if (raw.indexOf('/models') > -1) return J({ data: [{ id: 'openai/gpt-oss-120b' }, { id: 'llama-3.3-70b-versatile' }] });
+  var msgs = body.messages || [], user = msgs[msgs.length - 1] ? msgs[msgs.length - 1].content : '{}', d;
+  try { d = JSON.parse(user); } catch (e) { d = { schedule: { bed: '23:00', wake: '07:00' }, scores: {}, hourly_log: [] }; }
+  var text = aiText(d);
+  return delay.then(function () {
+    return raw.indexOf('anthropic.com') > -1 ? J({ stop_reason: 'end_turn', content: [{ type: 'text', text: text }] })
+                                             : J({ choices: [{ message: { content: text } }] });
+  });
+}
+
+// ---------- fetch shim ----------
+var realFetch = window.fetch.bind(window);
+window.fetch = function (input, init) {
+  var raw = typeof input === 'string' ? input : (input && input.url) || '';
+  if (raw.indexOf('/api/') === 0) return new Promise(function (r) { setTimeout(function () { r(handleApi(raw, init || {})); }, 20 + Math.random() * 60); });
+  if (raw.indexOf('https://api.groq.com/') === 0 || raw.indexOf('https://api.anthropic.com/') === 0) return Promise.resolve(aiReply(raw, init || {}));
+  return realFetch(input, init);
+};
+
+// ---------- hooks for the preview panel ----------
+window.PVDEV = {
+  dev: dev, commit: 'master @ 3d77cac',
+  scenario: function (name) {
+    dev.scn = name;
+    if (name === 'hotspot') { dev.ap = 1; dev.sta = 0; } else { dev.ap = 0; dev.sta = 1; }
+  }
+};
+})();
+
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const MODEL='claude-opus-5-5',GROQ_PREF=['openai/gpt-oss-120b','llama-3.3-70b-versatile','openai/gpt-oss-20b','llama-3.1-8b-instant'];   // gsk_ keys use Groq (first of these your key can use, else any chat model), others Anthropic
+const COL=['5B9BD5','F0A830','E2445A','3FD98A','A77BF0','AEB9C4','00E5FF','FF6E5C','9BE564','FF7EB6','E8C66B','B8D8E8'];
+let S={},H=null,range=0,lastAl='',aiBusy=0,autoTried='',metric='t',last=0,q={},tm,PIN=localStorage.sleepyPin||'',joining=0,joinSsid='';
+
+// ---- api with PIN ----
+async function api(path,opt){
+  if(!PIN){showPin();throw 'pin'}
+  const r=await fetch(path+(path.includes('?')?'&':'?')+'pin='+encodeURIComponent(PIN),opt);
+  if(r.status==401){PIN='';localStorage.removeItem('sleepyPin');showPin('Wrong PIN');throw 'pin'}
+  if(r.status==429){showPin('Too many tries, wait 30 s');throw 'lock'}
+  return r.json();
+}
+function showPin(m){$('pinbox').style.display='flex';$('pinmsg').textContent=m||''}
+$('pinok').onclick=()=>{PIN=$('pinin').value.trim();localStorage.sleepyPin=PIN;$('pinbox').style.display='none';poll()};
+
+function send(o){
+  last=Date.now();Object.assign(q,o);clearTimeout(tm);
+  tm=setTimeout(()=>{const p=new URLSearchParams(q);q={};api('/api/set?'+p,{method:'POST'}).catch(()=>{})},120);
+}
+function tog(id,on){const b=$(id);b.className=on?'on':'';b.textContent=on?'ON':'OFF'}
+function hm(v){const a=v.split(':');return {h:+a[0],m:+a[1]}}
+function colr(v){return v>=80?'#3fd98a':v>=60?'#f0a830':'#e2445a'}
+function rb(id,v,c){const e=$(id);e.style.width=Math.max(0,Math.min(100,v))+'%';e.style.background=c}
+
+function render(s){
+  S=s;
+  $('clk').textContent=s.time;$('st').textContent=s.ap?'hotspot':'online';
+  $('t').textContent=s.t==null?'--':s.t.toFixed(1)+'°C';
+  $('h').textContent=s.h==null?'--':Math.round(s.h)+'%';
+  $('ppm').textContent=s.ppm+' ppm';$('lgt').textContent=s.lgt+'%';
+  rb('bt',s.t==null?0:s.t/40*100,colr(s.rt));rb('bh',s.h==null?0:s.h,colr(s.rh));
+  rb('bp',(s.ppm-400)/16,colr(s.rc));rb('bl',s.lgt,'#5b9bd5');
+  $('dt').textContent=s.date;
+  $('pl').textContent=s.pa?(s.pp?'Break ':'Work ')+Math.floor(s.left/60)+':'+String(s.left%60).padStart(2,'0'):'Stopped';
+  $('pa').textContent=s.pa?'STOP':'START';$('pa').className=s.pa?'on':'';
+  $('tip').textContent=s.tip;
+  const ab=$('alb');ab.style.display=s.al?'block':'none';ab.textContent=s.al||'';
+  if(s.al&&s.al!=lastAl&&window.Notification&&Notification.permission=='granted')try{new Notification('Sleepy',{body:s.al})}catch(e){}
+  lastAl=s.al||'';
+  const ss=$('ss');ss.firstChild.textContent=s.ss<0?'--':s.ss;ss.style.color=s.ss<0?'':colr(s.ss);
+  $('ssn').textContent=s.ss<0?(s.sn?'need 2+ hours':'no data yet'):'last night, '+s.sn+' h';
+  $('ws').textContent=s.sta?'Connected to '+s.ssid+' ('+s.ip+')':(s.ap?'Not connected. Hotspot "Sleepy" is on.':'Not connected');
+  if(joining){
+    if(s.sta&&s.ssid==joinSsid){joining=0;$('wm').textContent='Joined! Open http://sleepy.local'}
+    else if(Date.now()-joining>25000){joining=0;$('wm').textContent="Couldn't join. Check the password."}
+  }
+  if(Date.now()-last<2500)return;           // don't fight the user's finger
+  tog('lon',s.lon);tog('ale',s.ae);tog('wl',s.wl);tog('ab',s.ab);tog('so',s.so);tog('dk',s.dk);
+  $('lh').value=s.lh;$('lb').value=s.lb;$('mb').value=s.mb;$('mb').disabled=!!s.ab;
+  $('bed').value=s.bed;$('wake').value=s.wake;$('pw').value=s.pw;$('pb').value=s.pb;
+  [...$('th').children].forEach((b,i)=>b.className=i==s.th?'sel':'');
+}
+async function poll(){
+  if(!PIN)return showPin();
+  try{render(await api('/api/state'));autoAI()}catch(e){
+    if(e!=='pin'&&e!=='lock')$('st').textContent='offline';
+    if(joining&&e!=='pin')$('wm').textContent='Hotspot closed: Sleepy probably joined. Reconnect your phone to your WiFi and open http://sleepy.local'}
+}
+
+// ---- chart ----
+const M={t:['Temp','#e26a50',1/10,'°C'],h:['Humidity','#5f9fd7',1,'%'],p:['CO2','#78cd96',1,'ppm'],l:['Light','#ebcd5a',1,'%']};
+['2 hours','7 days'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{range=i;draw()};$('rng').appendChild(b)});
+const IDX={t:1,h:2,p:3,l:4};
+function series(){
+  if(!H)return null;
+  if(!range)return {d:H[metric],lab:'-'+Math.round(H.n*H.step/60)+' min'};
+  const L=H.log;if(L.length<2)return null;
+  const a=L[0][0],b=L[L.length-1][0],d=new Array(b-a+1).fill(null);
+  L.forEach(r=>{d[r[0]-a]=r[IDX[metric]]});
+  return {d,lab:'-'+(b-a>=48?Math.round((b-a)/2.4)/10+' d':(b-a)+' h')};
+}
+Object.keys(M).forEach(k=>{const b=document.createElement('button');b.textContent=M[k][0];b.onclick=()=>{metric=k;draw()};$('tabs').appendChild(b)});
+async function loadHist(){try{H=await api('/api/history');draw()}catch(e){}}
+function draw(){
+  [...$('tabs').children].forEach((b,i)=>b.className=Object.keys(M)[i]==metric?'on':'');
+  [...$('rng').children].forEach((b,i)=>b.className=i==range?'on':'');
+  const cv=$('cv'),dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;
+  const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);
+  const sr=series();if(!sr||sr.d.length<2){x.fillStyle='#6b7c8e';x.font='14px system-ui';x.fillText('collecting data...',10,24);return}
+  const d=sr.d.map(v=>v==null?null:v*M[metric][2]),v=d.filter(a=>a!=null);
+  let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<1){lo-=.5;hi+=.5}
+  const pad=(hi-lo)*.1;lo-=pad;hi+=pad;
+  x.strokeStyle=M[metric][1];x.lineWidth=2;x.lineJoin='round';x.beginPath();
+  let pen=false;d.forEach((a,i)=>{if(a==null){pen=false;return}const X=i/(d.length-1)*(w-4)+2,Y=h-16-(a-lo)/(hi-lo)*(h-24);pen?x.lineTo(X,Y):x.moveTo(X,Y);pen=true});x.stroke();
+  x.fillStyle='#6b7c8e';x.font='12px system-ui';
+  x.fillText(hi.toFixed(metric=='t'?1:0)+M[metric][3],4,12);x.fillText(lo.toFixed(metric=='t'?1:0),4,h-18);
+  x.fillText(sr.lab,4,h-2);x.textAlign='right';x.fillText('now',w-4,h-2);
+}
+
+// ---- AI analysis (phone -> api.groq.com or api.anthropic.com, key stays in this phone's localStorage) ----
+$('key').value=localStorage.sleepyKey?'saved':'';
+$('keyb').onclick=()=>{const k=$('key').value.trim();if(k&&k!='saved'){localStorage.sleepyKey=k;$('key').value='saved'}};
+function stats(a,f){const v=a.filter(x=>x!=null).map(x=>x*f);if(!v.length)return null;const r=n=>Math.round(n*10)/10;
+  return {min:r(Math.min(...v)),max:r(Math.max(...v)),avg:r(v.reduce((p,c)=>p+c,0)/v.length),start:r(v[0]),end:r(v[v.length-1])}}
+const SYS='You are a sleep-environment coach inside the app of a bedside room monitor. You get JSON with current readings, scores, the sleep schedule, 2 hours of history and the last 48 hours as an hourly log. Facts: temp in C; humidity in %; CO2 is an approximate MQ135 estimate; light is the % of the light sensor range; scores are 0-100 and rate the ROOM, not the person\'s sleep; daily_summary covers up to 7 days (days_ago 0 = today). Reply in plain text, max 150 words: one line verdict, then up to 3 specific actions ordered by impact with target numbers, then one thing to watch. Use the hourly log to point out patterns (e.g. temperature drifting up at 3am). No medical advice or diagnoses, no markdown headings.';
+async function runAI(auto){
+  const o=$('aio'),key=localStorage.sleepyKey;
+  if(aiBusy||!S.time)return;
+  if(!key){if(!auto)o.textContent='Paste your Groq (gsk_...) or Anthropic API key below and tap Save first.';return}
+  aiBusy=1;o.textContent=auto?'Good morning. Analyzing last night...':'Thinking...';$('ai').disabled=true;
+  try{
+    await loadHist();
+    const data={now:{temp_c:S.t,humidity_pct:S.h,co2_ppm:S.ppm,light_pct:S.lgt,time:S.time},
+      scores:{room:S.rs,temp:S.rt,humidity:S.rh,air:S.rc,last_night:S.ss,last_night_hours:S.sn},
+      schedule:{bed:S.bed,wake:S.wake,chimes:!!S.so},
+      last_2h:{temp_c:stats(H.t,.1),humidity_pct:stats(H.h,1),co2_ppm:stats(H.p,1),light_pct:stats(H.l,1)},
+      daily_summary:daily(),
+      hourly_log:H.log.slice(-48).map(r=>({hour:r[0]%24,temp_c:r[1]/10,humidity_pct:r[2],co2_ppm:r[3],light_pct:r[4]}))};
+    const user=JSON.stringify(data);let txt;
+    if(key.startsWith('gsk_')){
+      const gh={'content-type':'application/json',authorization:'Bearer '+key};
+      const ml=await(await fetch('https://api.groq.com/openai/v1/models',{headers:gh})).json();
+      if(ml.error)throw new Error(ml.error.message);
+      const ids=ml.data.map(m=>m.id),gm=GROQ_PREF.find(m=>ids.includes(m))||ids.find(m=>!/whisper|guard|tts|orpheus|playai|embed|safeguard/i.test(m));
+      if(!gm)throw new Error('No chat model available for this key.');
+      const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',
+        headers:gh,
+        body:JSON.stringify({model:gm,max_tokens:1500,temperature:.4,messages:[{role:'system',content:SYS},{role:'user',content:user}]})});
+      const j=await r.json();
+      if(j.error)throw new Error(j.error.message);
+      txt=j.choices[0].message.content;
+    }else{
+      const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+        headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+        body:JSON.stringify({model:MODEL,max_tokens:1500,output_config:{effort:'low'},system:SYS,messages:[{role:'user',content:user}]})});
+      const j=await r.json();
+      if(j.error)throw new Error(j.error.message);
+      if(j.stop_reason=='refusal')throw new Error('The model declined this request.');
+      txt=j.content.filter(b=>b.type=='text').map(b=>b.text).join('');
+    }
+    txt=txt.trim()||'(empty answer)';o.textContent=txt;
+    localStorage[AIK]=JSON.stringify({t:txt,d:S.date,h:S.time.slice(0,5)});showSaved();
+  }catch(e){o.textContent='Could not analyze: '+(e.message||e)+'\n(Is this phone online, and is the key right?)'}
+  $('ai').disabled=false;aiBusy=0;
+}
+
+function daily(){const D={},L=H.log;if(!L.length)return[];const last=Math.floor(L[L.length-1][0]/24);
+  L.forEach(r=>{const k=Math.floor(r[0]/24),o=D[k]||(D[k]={n:0,t:0,h:0,p:0,l:0,tm:-99,pm:0});o.n++;o.t+=r[1]/10;o.h+=r[2];o.p+=r[3];o.l+=r[4];o.tm=Math.max(o.tm,r[1]/10);o.pm=Math.max(o.pm,r[3])});
+  return Object.keys(D).sort().map(k=>{const o=D[k],f=x=>Math.round(x/o.n*10)/10;
+    return {days_ago:last-k,hours_logged:o.n,temp_avg:f(o.t),temp_max:o.tm,humidity_avg:f(o.h),co2_avg:f(o.p),co2_max:o.pm,light_avg:f(o.l)}})}
+const AIK='sleepyAi';
+function showSaved(){try{const a=JSON.parse(localStorage[AIK]||'null');if(a){$('aio').textContent=a.t;$('aid').textContent='Saved '+a.d+' '+a.h}}catch(e){}}
+showSaved();
+$('ai').onclick=()=>runAI(0);
+function tga(){const on=localStorage.sleepyAuto!='0';$('aut').className=on?'on':'';$('aut').textContent=on?'ON':'OFF'}
+$('aut').onclick=()=>{localStorage.sleepyAuto=localStorage.sleepyAuto=='0'?'1':'0';tga()};tga();
+// once a day, the first time the page is open after wake time
+function autoAI(){
+  if(localStorage.sleepyAuto=='0'||!localStorage.sleepyKey||!S.time||autoTried==S.date||S.time.slice(0,5)<S.wake)return;
+  try{const a=JSON.parse(localStorage[AIK]||'null');if(a&&a.d==S.date){autoTried=S.date;return}}catch(e){}
+  autoTried=S.date;runAI(1);
+}
+
+// ---- controls ----
+COL.forEach((c,i)=>{const b=document.createElement('button');b.style.background='#'+c;
+  b.onclick=()=>{send({th:i});[...$('th').children].forEach((x,j)=>x.className=i==j?'sel':'')};$('th').appendChild(b)});
+$('lon').onclick=()=>{S.lon=!S.lon;tog('lon',S.lon);send({lon:+S.lon})};
+$('ab').onclick=()=>{S.ab=!S.ab;tog('ab',S.ab);$('mb').disabled=!!S.ab;send({ab:+S.ab})};
+$('so').onclick=()=>{S.so=!S.so;tog('so',S.so);send({so:+S.so})};
+$('dk').onclick=()=>{S.dk=!S.dk;tog('dk',S.dk);send({dk:+S.dk})};
+$('lh').oninput=e=>send({lh:e.target.value});
+$('lb').oninput=e=>send({lb:e.target.value});
+$('mb').oninput=e=>send({mb:e.target.value});
+$('bed').onchange=e=>{const t=hm(e.target.value);send({bh:t.h,bm:t.m})};
+$('wake').onchange=e=>{const t=hm(e.target.value);send({wh:t.h,wm:t.m})};
+$('pw').onchange=e=>send({pw:e.target.value});
+$('pb').onchange=e=>send({pb:e.target.value});
+$('pa').onclick=()=>{S.pa=!S.pa;send({pa:+S.pa})};
+$('sync').onclick=()=>{const d=new Date();
+  send({y:d.getFullYear(),mo:d.getMonth()+1,d:d.getDate(),h:d.getHours(),mi:d.getMinutes(),s:d.getSeconds()})};
+
+// ---- WiFi setup ----
+$('scan').onclick=async()=>{
+  const n=$('nets');n.textContent='Scanning...';
+  try{
+    await api('/api/scan?go=1');
+    for(let i=0;i<12;i++){
+      await new Promise(r=>setTimeout(r,1000));
+      const j=await api('/api/scan');if(j.busy)continue;
+      n.textContent='';
+      j.nets.sort((a,b)=>b.r-a.r).forEach(w=>{const b=document.createElement('button');b.className='net';
+        b.textContent=w.s+(w.o?'':' \u{1F512}');const s=document.createElement('span');s.textContent=w.r+' dBm';s.style.color='#6b7c8e';b.appendChild(s);
+        b.onclick=()=>{$('ssid').value=w.s;$('pass').focus()};n.appendChild(b)});
+      if(!j.nets.length)n.textContent='No networks found';return}
+    n.textContent='Scan timed out';
+  }catch(e){n.textContent='Scan failed'}
+};
+$('join').onclick=async()=>{
+  const ss=$('ssid').value;if(!ss)return;
+  joinSsid=ss;joining=Date.now();$('wm').textContent='Joining...';
+  try{await api('/api/wifi',{method:'POST',body:new URLSearchParams({ssid:ss,pass:$('pass').value})})}catch(e){joining=0;$('wm').textContent='Failed to send'}
+};
+
+poll();loadHist();setInterval(poll,2000);setInterval(loadHist,30000);addEventListener('resize',draw);
+</script>
+<script>
+/* PROPOSED Settings page for the Sleepy phone dashboard (preview only).
+   Reuses the page's own api() (adds the PIN, handles 401/429) and its card/button styles. */
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var C = {};                                       // last settings from the device
+var DEF = { co2On: 1200, co2Off: 1000, tOn: 26, tOff: 25, tLo: 16, tHi: 20, hLo: 40, hHi: 60, ramp: 20, hold: 10, tAdj: 0, hAdj: 0 };
+
+var cards = [
+  { id: 'al', title: 'Alerts', note: 'Turns on at the first level, off below the second.',
+    f: [['co2On', 'CO2 alert on', 'ppm', 50], ['co2Off', 'CO2 alert off below', 'ppm', 50], ['tOn', 'Heat alert on', '°C', 0.5], ['tOff', 'Heat alert off below', '°C', 0.5]] },
+  { id: 'cf', title: 'Comfort ranges', note: 'Scores lose points outside these ranges.',
+    f: [['tLo', 'Temperature from', '°C', 0.5], ['tHi', 'Temperature to', '°C', 0.5], ['hLo', 'Humidity from', '%', 5], ['hHi', 'Humidity to', '%', 5]] },
+  { id: 'wk', title: 'Sunrise wake light', note: 'Fades up before wake time, then stays on.',
+    f: [['ramp', 'Fade-up before wake time', 'min', 5], ['hold', 'Stay on after wake time', 'min', 5]] },
+  { id: 'sn', title: 'Sensors', note: 'Added to every reading.',
+    f: [['tAdj', 'Temperature offset', '°C', 0.1], ['hAdj', 'Humidity offset', '%', 1]], extra: 'cal' }
+];
+
+var css = '.c .row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:8px 0}.c .row label{flex:1;font-size:15px}' +
+  '.c .row input[type=number]{width:96px;text-align:right}.c .row u{text-decoration:none;color:#6b7c8e;font-size:13px;width:30px}' +
+  '.c .acts{display:flex;gap:8px;margin-top:16px}.c .acts button{flex:1}' +
+  '.c .ok{color:#3ecf8e}.c .bad{color:#ff6b7d}' +
+  '.c button.danger{background:#3a1a22;color:#ff8a98}.c button.danger.arm{background:#e2445a;color:#fff}' +
+  '.c .kv{display:flex;justify-content:space-between;font-size:14px;margin:8px 0;color:#c9d6e3}.c .kv span:first-child{color:#6b7c8e}';
+var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+var sv = document.createElement('div'); sv.id = 'sv';
+var h = '';
+function sec() {}
+cards.forEach(function (c, i) {
+  h += '<div class="c" id="c_' + c.id + '"><h2>' + c.title + '</h2><div class="m" style="margin:-8px 0 16px">' + c.note + '</div>';
+  c.f.forEach(function (f) {
+    h += '<div class="row"><label for="s_' + f[0] + '">' + f[1] + '</label><input type="number" id="s_' + f[0] + '" data-k="' + f[0] + '" step="' + f[3] + '" inputmode="decimal"><u>' + f[2] + '</u></div>';
+  });
+  if (c.extra === 'cal') h += '<div class="row"><label>CO2 reading now<div class="m" style="margin:4px 0 0" id="calnow"></div></label><button id="cal">Set air to 400 ppm</button></div><div class="m">Run after airing the room for 10 minutes.</div>';
+  h += '<div class="acts"><button class="on" data-save="' + c.id + '">Save</button><button data-reset="' + c.id + '">Defaults</button></div><div class="m" id="m_' + c.id + '"></div></div>';
+});
+h += '<div class="c" id="c_pin"><h2>Change PIN</h2><div class="row"><label for="p_old">Current PIN</label><input type="password" id="p_old" inputmode="numeric" maxlength="6" style="width:110px;text-align:center"></div>' +
+  '<div class="row"><label for="p_new">New PIN (6 digits)</label><input type="password" id="p_new" inputmode="numeric" maxlength="6" style="width:110px;text-align:center"></div>' +
+  '<div class="acts"><button class="on" id="pinsave">Change PIN</button></div><div class="m" id="m_pin"></div></div>' +
+  '<div class="c" id="c_ap"><h2>Hotspot password</h2><div class="m" style="margin:-8px 0 16px">Used when Sleepy cannot find your WiFi.</div>' +
+  '<input type="text" id="s_apPw" data-k="apPw" maxlength="63" autocomplete="off"><div class="acts"><button class="on" id="appw">Save</button></div><div class="m" id="m_ap"></div></div>';
+h += '<div class="c" id="c_about"><h2>About</h2><div id="about"></div></div>' +
+  '<div class="c" id="c_maint"><h2>Maintenance</h2><div class="acts" style="flex-direction:column;margin-top:0">' +
+  '<button data-act="reboot">Reboot Sleepy</button><button class="danger" data-act="clearhist">Clear history</button><button class="danger" data-act="factory">Factory reset</button></div>' +
+  '<div class="m" id="m_act">Red buttons need a second tap.</div></div>';
+sv.innerHTML = h; sv.style.display = 'none'; document.body.appendChild(sv);
+
+function msg(id, text, ok) { var e = $(id); e.textContent = text; e.className = 'm ' + (ok ? 'ok' : 'bad'); if (ok) setTimeout(function () { if (e.textContent === text) e.textContent = ''; }, 2500); }
+function fill(c) {
+  C = c;
+  var ac = [].filter.call(document.querySelectorAll('.c'), function (x) { var h = x.querySelector(':scope > h2'); return h && h.textContent.trim() === 'Automations'; })[0];
+  if (ac) { var ms = ac.querySelectorAll('.m'); if (ms[0]) ms[0].innerHTML = 'CO2 above ' + c.co2On + ' ppm or heat above ' + c.tOn + ' &deg;C. No beeps between bedtime and wake time.'; if (ms[1]) ms[1].textContent = 'Fades up ' + c.ramp + ' min before wake time.'; }
+  [].forEach.call(document.querySelectorAll('#c_al [data-k],#c_cf [data-k],#c_wk [data-k],#c_sn [data-k],#s_apPw'), function (i) { if (document.activeElement !== i) i.value = c[i.dataset.k]; });
+  $('calnow').textContent = c.live.p + ' ppm' + (c.pAdj ? ' (offset ' + (c.pAdj > 0 ? '+' : '') + c.pAdj + ')' : '');
+  var a = c.about, u = a.up, up = Math.floor(u / 3600) + ' h ' + Math.floor(u % 3600 / 60) + ' min';
+  $('about').innerHTML = [['Firmware', a.fw], ['Address', a.host + ' · ' + a.ip], ['WiFi', a.ssid + (a.rssi ? ' (' + a.rssi + ' dBm)' : '')], ['Uptime', up], ['Free memory', a.heap + ' KB'], ['History stored', a.hist + ' hours']]
+    .map(function (r) { return '<div class="kv"><span>' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join('');
+}
+function load() { return api('/api/settings').then(fill).catch(function () {}); }
+function post(params) { return api('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(params).toString() }); }
+
+window.PVLoadSettings = load;
+load();
+setInterval(function () { if ($('c_al').offsetParent !== null) load(); }, 3000);
+
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('button'); if (!b || !b.closest('.c[id^="c_"]')) return;
+  if (b.dataset.save) {
+    var c = cards.filter(function (x) { return x.id === b.dataset.save; })[0], p = {};
+    c.f.forEach(function (f) { p[f[0]] = $('s_' + f[0]).value; });
+    post(p).then(function (r) { if (r.err) msg('m_' + c.id, r.err, 0); else { fill(r); msg('m_' + c.id, 'Saved', 1); } }).catch(function () {});
+  } else if (b.dataset.reset) {
+    var c2 = cards.filter(function (x) { return x.id === b.dataset.reset; })[0], p2 = {};
+    c2.f.forEach(function (f) { p2[f[0]] = DEF[f[0]]; });
+    post(p2).then(function (r) { if (r.err) msg('m_' + c2.id, r.err, 0); else { fill(r); msg('m_' + c2.id, 'Back to defaults', 1); } }).catch(function () {});
+  } else if (b.id === 'cal') {
+    api('/api/calibrate').then(function (r) { fill(r); msg('m_sn', 'Calibrated: the current air now reads 400 ppm', 1); }).catch(function () {});
+  } else if (b.id === 'appw') {
+    post({ apPw: $('s_apPw').value }).then(function (r) { if (r.err) msg('m_ap', r.err, 0); else { fill(r); msg('m_ap', 'Saved. Takes effect the next time the hotspot starts.', 1); } }).catch(function () {});
+  } else if (b.id === 'pinsave') {
+    api('/api/pin?old=' + encodeURIComponent($('p_old').value) + '&new=' + encodeURIComponent($('p_new').value)).then(function (r) {
+      if (r.err) return msg('m_pin', r.err, 0);
+      PIN = $('p_new').value; localStorage.sleepyPin = PIN; $('p_old').value = ''; $('p_new').value = ''; msg('m_pin', 'PIN changed', 1);
+    }).catch(function () {});
+  } else if (b.dataset.act) {
+    var a = b.dataset.act;
+    if (a !== 'reboot' && !b.classList.contains('arm')) {            // red buttons need a second tap
+      b.classList.add('arm'); b.dataset.t = b.textContent; b.textContent = 'Tap again to confirm';
+      setTimeout(function () { b.classList.remove('arm'); if (b.dataset.t) b.textContent = b.dataset.t; }, 3000); return;
+    }
+    api('/api/action?do=' + a).then(function (r) {
+      b.classList.remove('arm'); if (b.dataset.t) b.textContent = b.dataset.t;
+      if (a === 'factory') { PIN = r.pin; localStorage.sleepyPin = PIN; }
+      msg('m_act', a === 'reboot' ? 'Rebooting… Sleepy is back in a few seconds.' : a === 'clearhist' ? 'History cleared.' : 'Factory reset done. PIN is 123456 again.', 1);
+      load();
+    }).catch(function () {});
+  }
+});
+})();
+
+</script>
+<script>
+/* PROPOSED layout: the same cards, regrouped by job into four tabs.
+   Home = what is the room like now. Insights = how has it been and what to change.
+   Control = things you operate. Settings = things you configure once, in collapsible groups.
+   Cards are moved, never rewritten, so the page's own script keeps working by element id. */
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+function card(t) {
+  var all = document.querySelectorAll('.c');
+  for (var i = 0; i < all.length; i++) { var h = all[i].querySelector(':scope > h2'); if (h && h.textContent.trim() === t) return all[i]; }
+  return null;
+}
+function byId(id) { return $(id); }
+
+var css = 'body{padding-bottom:calc(72px + 32px + env(safe-area-inset-bottom))!important}' +
+  '#pv{bottom:calc(72px + 8px + env(safe-area-inset-bottom))!important}' +
+  '.pane[hidden]{display:none}' +
+  '#tb{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,100%);z-index:10;display:flex;background:#0a0f16f2;border-top:1px solid #1b2836;padding:8px 8px max(8px,env(safe-area-inset-bottom));backdrop-filter:blur(8px)}' +
+  '#tb button{flex:1;background:none;border-radius:12px;padding:8px 0;font-size:11px;letter-spacing:.04em;color:#6b7c8e;display:flex;flex-direction:column;align-items:center;gap:4px}' +
+  '#tb button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}' +
+  '#tb button[aria-selected=true]{color:#5b9bd5}' +
+  'details.grp{background:#101822;border-radius:14px;margin-bottom:16px;overflow:hidden}' +
+  'details.grp>summary{list-style:none;cursor:pointer;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:16px}' +
+  'details.grp>summary::-webkit-details-marker{display:none}' +
+  'details.grp>summary b{display:block;font-size:16px;font-weight:600}details.grp>summary span{display:block;font-size:13px;color:#6b7c8e;margin-top:4px}' +
+  'details.grp>summary::after{content:"";width:9px;height:9px;border-right:2px solid #6b7c8e;border-bottom:2px solid #6b7c8e;transform:rotate(45deg);margin:0 4px 4px 0;flex:none;transition:transform .15s}' +
+  'details.grp[open]>summary::after{transform:rotate(225deg);margin:4px 4px 0 0}' +
+  'details.grp .c{background:transparent;border-radius:0;margin:0;border-top:1px solid #1b2836}' +
+  '.pane>.hint{color:#6b7c8e;font-size:13px;margin:0 0 16px}' +
+  '@media (prefers-reduced-motion:reduce){details.grp>summary::after{transition:none}}';
+var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+var P = {
+  home: { label: 'Home', icon: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>', cards: ['Sleep score', 'Live readings'] },
+  insights: { label: 'Insights', icon: '<path d="M5 20V10M12 20V4M19 20v-7"/>', cards: ['History', 'AI analysis'] },
+  control: { label: 'Control', icon: '<path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#0a0f16"/><circle cx="15" cy="12" r="2" fill="#0a0f16"/><circle cx="8" cy="18" r="2" fill="#0a0f16"/>', cards: ['Light strip', 'Sleep schedule', 'Pomodoro', 'Screen brightness'] },
+  settings: { label: 'Settings', icon: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>' }
+};
+var GROUPS = [
+  ['Automations and alerts', 'What Sleepy does on its own', [['Automations'], ['c_al'], ['c_wk']]],
+  ['Comfort and sensors', 'Score ranges and calibration', [['c_cf'], ['c_sn']]],
+  ['Appearance and time', 'Theme, clock', [['Theme'], ['Clock']]],
+  ['Network and security', 'WiFi, PIN, hotspot', [['WiFi'], ['c_pin'], ['c_ap']]],
+  ['Device', 'Firmware info, reboot, reset', [['c_about'], ['c_maint']]]
+];
+
+var alb = $('alb'), host = document.createElement('div'), nav = document.createElement('nav');
+nav.id = 'tb'; nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Sections');
+alb.after(host);
+var order = ['home', 'insights', 'control', 'settings'], panes = {};
+order.forEach(function (k) {
+  var d = document.createElement('section'); d.className = 'pane'; d.id = 'pane-' + k; d.hidden = true; d.setAttribute('role', 'tabpanel'); host.appendChild(d); panes[k] = d;
+  if (P[k].cards) P[k].cards.forEach(function (t) { var c = card(t); if (c) d.appendChild(c); });
+  var b = document.createElement('button'); b.id = 'tab-' + k; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'pane-' + k);
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + P[k].icon + '</svg>' + P[k].label;
+  b.onclick = function () { show(k); }; nav.appendChild(b);
+});
+var hint = document.createElement('p'); hint.className = 'hint'; hint.textContent = 'Set once. Daily controls are on Control.'; panes.settings.appendChild(hint);
+GROUPS.forEach(function (g) {
+  var d = document.createElement('details'); d.className = 'grp';
+  d.innerHTML = '<summary><div><b>' + g[0] + '</b><span>' + g[1] + '</span></div></summary>';
+  g[2].forEach(function (x) { var c = x[0].indexOf('c_') === 0 ? byId(x[0]) : card(x[0]); if (c) d.appendChild(c); });
+  panes.settings.appendChild(d);
+});
+var sv = $('sv'); if (sv) sv.remove();
+document.body.appendChild(nav);
+
+function show(k) {
+  order.forEach(function (o) { panes[o].hidden = o !== k; $('tab-' + o).setAttribute('aria-selected', o === k ? 'true' : 'false'); });
+  try { sessionStorage.sleepyTab = k; } catch (e) {}
+  window.scrollTo(0, 0);
+  if (k === 'insights' && window.draw) draw();
+  if (k === 'settings' && window.PVLoadSettings) PVLoadSettings();
+}
+var start = 'home'; try { if (panes[sessionStorage.sleepyTab]) start = sessionStorage.sleepyTab; } catch (e) {}
+show(start);
+})();
+
+</script>
+<script>
+/* PROPOSED icons: small drawn line icons instead of emoji / bare text.
+   Icons are CSS masks on ::before, so the page's own script can keep rewriting text without removing them. */
+(function () {
+'use strict';
+var S = {
+  gauge: '<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/>',
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+  chart: '<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>',
+  bolt: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  bed: '<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.5"/>',
+  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.5-1-2.6 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.8 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10.5 10.5 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>',
+  bell: '<path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4z"/><path d="M10 21h4"/>',
+  thermo: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>',
+  drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+  wind: '<path d="M3 9h11a3 3 0 1 0-3-3M3 15h14a3 3 0 1 1-3 3M3 12h7"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
+  sunrise: '<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v5M8.5 7.5L12 4l3.5 3.5"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  tool: '<path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.7 2.7-2.3-.7-.7-2.3z"/>',
+  power: '<path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>',
+  coffee: '<path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M7 3v2M11 3v2"/>',
+  chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+  refresh: '<path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'
+};
+function url(n) {
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + S[n] + '</svg>';
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+}
+function mark(el, n) { if (!el || !S[n]) return; el.classList.add('ico'); el.style.setProperty('--i', url(n)); }
+
+var css = '.ico::before{content:"";display:inline-block;width:1.2em;height:1.2em;margin-right:8px;vertical-align:-.22em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}' +
+  'h2.ico::before{width:16px;height:16px;margin-right:8px;vertical-align:-3px;background:#5b9bd5}' +
+  '.rd>span.ico::before,.r>span.ico::before{color:#6b7c8e;width:18px;height:18px;margin-right:8px;vertical-align:-4px}' +
+  'details.grp>summary b.ico::before{width:20px;height:20px;margin-right:16px;vertical-align:-4px;background:#5b9bd5}' +
+  'button.ico::before{width:16px;height:16px;margin-right:8px;vertical-align:-3px}' +
+  '#alb::before{content:"";display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:-4px;background:currentColor;-webkit-mask:' + url('alert') + ' center/contain no-repeat;mask:' + url('alert') + ' center/contain no-repeat}' +
+  /* drawn switches instead of ON / OFF words */
+  '#lon,#ab,#so,#dk,#ale,#wl,#aut{font-size:0!important;width:56px;height:32px;min-height:0!important;padding:0!important;border-radius:15px;background:#2a3a4c;position:relative;flex:none;transition:background .15s}' +
+  '#lon::after,#ab::after,#so::after,#dk::after,#ale::after,#wl::after,#aut::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#8a9bad;transition:transform .15s,background .15s}' +
+  '#lon.on,#ab.on,#so.on,#dk.on,#ale.on,#wl.on,#aut.on{background:#5b9bd5}' +
+  '#lon.on::after,#ab.on::after,#so.on::after,#dk.on::after,#ale.on::after,#wl.on::after,#aut.on::after{transform:translateX(24px);background:#fff}' +
+  /* connection dot and signal bars */
+  '#st::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:#6b7c8e;vertical-align:1px}' +
+  '#st[data-s=online]::before{background:#3ecf8e}#st[data-s=hotspot]::before{background:#f0b429}#st[data-s=offline]::before{background:#e2445a}' +
+  '.net svg{width:16px;height:16px;vertical-align:-3px;margin-left:8px}.net .sig{display:inline-flex;align-items:flex-end;gap:4px;height:14px;margin-right:8px;vertical-align:-2px}.net .sig i{width:4px;background:#2a3a4c;border-radius:1px}.net .sig i.f{background:#5b9bd5}' +
+  '@media (prefers-reduced-motion:reduce){#lon,#ab,#so,#dk,#ale,#wl,#aut,#lon::after,#ab::after,#so::after,#dk::after,#ale::after,#wl::after,#aut::after{transition:none}}';
+var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+var H2 = { 'Live readings': 'gauge', 'Sleep score': 'moon', 'History': 'chart', 'Automations': 'bolt', 'AI analysis': 'sparkle', 'Light strip': 'bulb', 'Screen brightness': 'monitor',
+  'Sleep schedule': 'bed', 'Pomodoro': 'timer', 'Theme': 'palette', 'Clock': 'clock', 'WiFi': 'wifi', 'Alerts': 'bell', 'Comfort ranges': 'thermo', 'Sunrise wake light': 'sunrise',
+  'Sensors': 'chip', 'Change PIN': 'key', 'Hotspot password': 'shield', 'About': 'info', 'Maintenance': 'tool' };
+var ROW = { 'Temperature': 'thermo', 'Humidity': 'drop', 'Air CO2': 'wind', 'Room light': 'sun', 'Power': 'power', 'Auto (room light)': 'sun', 'Bedtime': 'moon', 'Wake up': 'sunrise',
+  'Chimes': 'bell', 'Work min': 'timer', 'Break min': 'coffee', 'Dark background': 'moon', 'Air & heat alerts': 'bell', 'Sunrise wake light': 'sunrise', 'Analyze automatically each morning': 'sparkle' };
+var GRP = { 'Automations and alerts': 'bolt', 'Comfort and sensors': 'thermo', 'Appearance and time': 'palette', 'Network and security': 'shield', 'Device': 'chip' };
+
+[].forEach.call(document.querySelectorAll('h2'), function (e) { mark(e, H2[e.textContent.trim()]); });
+[].forEach.call(document.querySelectorAll('.rd>span,.r>span'), function (e) { var t = e.firstChild && e.firstChild.nodeType === 3 ? e.firstChild.nodeValue.trim() : e.textContent.trim(); mark(e, ROW[t]); });
+[].forEach.call(document.querySelectorAll('details.grp>summary b'), function (e) { mark(e, GRP[e.textContent.trim()]); });
+mark(document.getElementById('scan'), 'wifi'); mark(document.getElementById('join'), 'wifi'); mark(document.getElementById('sync'), 'refresh'); mark(document.getElementById('cal'), 'target');
+
+// accessibility for the drawn switches
+['lon', 'ab', 'so', 'dk', 'ale', 'wl', 'aut'].forEach(function (id) {
+  var b = document.getElementById(id); if (!b) return;
+  var lab = b.previousElementSibling; b.setAttribute('role', 'switch'); b.setAttribute('aria-label', lab ? lab.textContent.trim() : id);
+  var sync = function () { b.setAttribute('aria-checked', b.classList.contains('on') ? 'true' : 'false'); };
+  sync(); new MutationObserver(sync).observe(b, { attributes: true, attributeFilter: ['class'] });
+});
+
+// header connection dot
+var stEl = document.getElementById('st');
+function stSync() { var t = stEl.textContent.toLowerCase(); stEl.dataset.s = /online/.test(t) ? 'online' : /hotspot/.test(t) ? 'hotspot' : /offline|lost|error/.test(t) ? 'offline' : ''; }
+stSync(); new MutationObserver(stSync).observe(stEl, { childList: true, characterData: true, subtree: true });
+
+// WiFi list: padlock drawing instead of the emoji, plus signal bars
+var LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="secured">' + S.lock + '</svg>';
+function fixNets() {
+  [].forEach.call(document.querySelectorAll('#nets button.net'), function (b) {
+    if (b.dataset.done) return; b.dataset.done = 1;
+    var t = b.firstChild; if (t && t.nodeType === 3 && t.nodeValue.indexOf('\u{1F512}') > -1) { t.nodeValue = t.nodeValue.replace(/\s*\u{1F512}/u, ''); var l = document.createElement('span'); l.innerHTML = LOCK; l.style.color = '#9fb0c2'; b.insertBefore(l, b.children[0]); }
+    var sp = b.querySelector('span:last-child'), db = sp ? parseInt(sp.textContent, 10) : NaN;
+    if (!isNaN(db)) { var n = db >= -55 ? 4 : db >= -65 ? 3 : db >= -75 ? 2 : 1, g = document.createElement('span'); g.className = 'sig'; g.setAttribute('aria-label', 'signal ' + n + ' of 4');
+      for (var i = 1; i <= 4; i++) { var bar = document.createElement('i'); bar.style.height = (3 + i * 3) + 'px'; if (i <= n) bar.className = 'f'; g.appendChild(bar); } sp.insertBefore(g, sp.firstChild); }
+  });
+}
+new MutationObserver(fixNets).observe(document.getElementById('nets'), { childList: true }); fixNets();
+})();
+
+</script>
+<script>
+/* PROPOSED chart: all four readings on one chart at the same time, each in its own colour.
+   Replaces the page's one-metric-at-a-time draw(). Each line is scaled to its own range so the shapes compare;
+   the legend chips show the real values and drag/tap on the chart reads all four at one moment. */
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var KEYS = ['t', 'h', 'p', 'l'], vis = { t: 1, h: 1, p: 1, l: 1 }, cur = null;
+var NAME = { t: 'Temp', h: 'Humidity', p: 'CO2', l: 'Light' };
+var FMT = { t: function (v) { return v.toFixed(1) + '<small>°C</small>'; }, h: function (v) { return Math.round(v) + '<small>%</small>'; },
+            p: function (v) { return Math.round(v) + '<small>ppm</small>'; }, l: function (v) { return Math.round(v) + '<small>%</small>'; } };
+
+var css = '#cv{height:200px;touch-action:pan-y;cursor:crosshair}' +
+  '#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}' +
+  '#tabs button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px;text-align:left;font-size:12px;min-width:0;border:1px solid transparent;background:#1b2836;color:#e8f0f8}' +
+  '#tabs button .nm{display:flex;align-items:center;gap:8px;color:#9fb0c2;white-space:nowrap}' +
+  '#tabs button .nm i{width:8px;height:8px;border-radius:50%;flex:none}' +
+  '#tabs button b{font-size:16px;white-space:nowrap}#tabs button b small{font-size:11px;font-weight:400;color:#9fb0c2;margin-left:4px}' +
+  '#tabs button.off{background:transparent;border-color:#1b2836;opacity:.55}#tabs button.off b{color:#6b7c8e}' +
+  '#cr{display:flex;justify-content:space-between;margin:0 0 8px}';
+var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+var cv = $('cv'), cr = document.createElement('div'); cr.className = 'm'; cr.id = 'cr'; cr.style.margin = '0 0 8px';
+cv.before(cr);
+var cn = document.createElement('div'); cn.className = 'm'; cn.textContent = 'Lines use separate scales. Drag to read values. Tap a name to hide it.';
+cv.after(cn);
+
+// build the legend chips once (replaces the page's one-at-a-time tabs)
+var tabs = $('tabs'); tabs.innerHTML = '';
+var chip = {};
+KEYS.forEach(function (k) {
+  var b = document.createElement('button'); b.setAttribute('aria-pressed', 'true');
+  b.innerHTML = '<span class="nm"><i style="background:' + M[k][1] + '"></i>' + NAME[k] + '</span><b>--</b>';
+  b.onclick = function () { var n = KEYS.filter(function (x) { return vis[x]; }).length; if (vis[k] && n === 1) return; vis[k] = vis[k] ? 0 : 1; window.draw(); };
+  tabs.appendChild(b); chip[k] = b;
+});
+
+function ser(k) {                              // same data the page's series() builds, for any metric
+  if (!H) return null;
+  if (!range) return { d: H[k], unit: H.step, kind: 'm' };
+  var L = H.log; if (!L || L.length < 2) return null;
+  var a = L[0][0], b = L[L.length - 1][0], d = new Array(b - a + 1).fill(null);
+  L.forEach(function (r) { d[r[0] - a] = r[IDX[k]]; });
+  return { d: d, unit: 3600, kind: 'h' };
+}
+function ago(i, n, s) {
+  var sec = (n - 1 - i) * s.unit;
+  if (sec < 45) return 'Now';
+  if (s.kind === 'm') return Math.round(sec / 60) + ' min ago';
+  var h = Math.round(sec / 3600); return h >= 48 ? (Math.round(h / 2.4) / 10) + ' days ago' : h + ' h ago';
+}
+
+window.draw = function () {
+  [].forEach.call($('rng').children, function (b, i) { b.className = i === range ? 'on' : ''; });
+  var w = cv.clientWidth, h = cv.clientHeight, dpr = devicePixelRatio || 1; if (!w) return;
+  cv.width = w * dpr; cv.height = h * dpr;
+  var x = cv.getContext('2d'); x.scale(dpr, dpr); x.clearRect(0, 0, w, h);
+  var data = {}, any = null;
+  KEYS.forEach(function (k) { var s = ser(k); if (s && s.d.length >= 2) { data[k] = s; any = any || s; } });
+  KEYS.forEach(function (k) { chip[k].className = vis[k] ? '' : 'off'; chip[k].setAttribute('aria-pressed', vis[k] ? 'true' : 'false'); });
+  if (!any) { x.fillStyle = '#6b7c8e'; x.font = '14px system-ui'; x.fillText('collecting data...', 8, 24); cr.textContent = ''; return; }
+
+  var top = 8, bot = h - 24, left = 4, right = w - 4;
+  x.strokeStyle = '#1b2836'; x.lineWidth = 1;
+  for (var g = 0; g < 4; g++) { var gy = Math.round(top + (bot - top) * g / 3) + .5; x.beginPath(); x.moveTo(left, gy); x.lineTo(right, gy); x.stroke(); }
+
+  var fi = cur == null ? null : Math.min(1, Math.max(0, cur));
+  var vals = {};
+  KEYS.forEach(function (k) {
+    var s = data[k]; if (!s) return;
+    var sc = M[k][2], d = s.d.map(function (v) { return v == null ? null : v * sc; }), v = d.filter(function (a) { return a != null; });
+    if (!v.length) return;
+    var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v); if (hi - lo < 1e-9) { lo -= .5; hi += .5; } var pad = (hi - lo) * .1; lo -= pad; hi += pad;
+    var idx = fi == null ? d.length - 1 : Math.round(fi * (d.length - 1)); vals[k] = d[idx];
+    if (!vis[k]) return;
+    var X = function (i) { return left + i / (d.length - 1) * (right - left); }, Y = function (a) { return bot - (a - lo) / (hi - lo) * (bot - top); };
+    x.strokeStyle = M[k][1]; x.lineWidth = 2; x.lineJoin = 'round'; x.lineCap = 'round'; x.beginPath();
+    var pen = false; d.forEach(function (a, i) { if (a == null) { pen = false; return; } pen ? x.lineTo(X(i), Y(a)) : x.moveTo(X(i), Y(a)); pen = true; }); x.stroke();
+    if (vals[k] != null) { x.fillStyle = M[k][1]; x.beginPath(); x.arc(X(idx), Y(vals[k]), 4, 0, 6.2832); x.fill(); x.strokeStyle = '#101822'; x.lineWidth = 2; x.stroke(); }
+  });
+  if (fi != null) { var cx = left + fi * (right - left); x.strokeStyle = '#9fb0c2'; x.lineWidth = 1; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(cx, top); x.lineTo(cx, bot); x.stroke(); x.setLineDash([]); }
+
+  x.fillStyle = '#6b7c8e'; x.font = '12px system-ui'; x.textAlign = 'left';
+  var lab = !range ? '-' + Math.round(H.n * H.step / 60) + ' min' : ago(0, any.d.length, any).replace(' ago', '');
+  x.fillText(!range ? lab : '-' + lab, 4, h - 4); x.textAlign = 'right'; x.fillText('now', w - 4, h - 4);
+
+  KEYS.forEach(function (k) { chip[k].lastChild.innerHTML = vals[k] == null ? '--' : FMT[k](vals[k]); });
+  var ix = fi == null ? any.d.length - 1 : Math.round(fi * (any.d.length - 1));
+  cr.textContent = fi == null ? 'Latest values' : ago(ix, any.d.length, any);
+};
+
+function at(e) { var r = cv.getBoundingClientRect(); cur = (e.clientX - r.left - 4) / (r.width - 8); window.draw(); }
+cv.addEventListener('pointerdown', at); cv.addEventListener('pointermove', at);
+['pointerleave', 'pointercancel'].forEach(function (n) { cv.addEventListener(n, function () { cur = null; window.draw(); }); });
+cv.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') { cur = null; window.draw(); } });
+window.draw();
+})();
+
+</script>
+<script>
+/* PROPOSED shorter copy: replaces the long help paragraphs of the original page. */
+(function () {
+'use strict';
+var MAP = [
+  ['How well the room held up', 'Room conditions between bedtime and wake time.'],
+  ['Sends the readings above', 'Sends readings (no personal info) to Groq or Claude. Runs on your first visit after wake time.'],
+  ['Warns here when CO2', 'CO2 above 1200 ppm or heat above 26 \u00b0C. No beeps between bedtime and wake time.'],
+  ['With the sleep schedule on', 'Fades up 20 min before wake time.']
+];
+[].forEach.call(document.querySelectorAll('.m'), function (e) {
+  var t = e.textContent.trim();
+  for (var i = 0; i < MAP.length; i++) if (t.indexOf(MAP[i][0]) === 0) { e.textContent = MAP[i][1]; break; }
+});
+})();
+
+</script>
+<div id="pv"><div id="pvp" hidden><b>Simulated device</b><br>Sample data, no real Sleepy is connected, and AI replies are simulated.<br>Built from straightupali/sleepy <span id="pvc"></span><br>PIN: 123456
+<div style="margin:8px 0 4px">Try a scenario</div><div id="pvs"></div><button id="pvpin">Show PIN screen</button></div><button id="pvt">PREVIEW &middot; sample data</button></div>
+<script>
+(function(){
+var D=window.PVDEV,$=function(i){return document.getElementById(i)};
+var scn=[['normal','Normal'],['stuffy','Stuffy air'],['hot','Hot room'],['hotspot','Hotspot'],['fault','Sensor fault']];
+var box=$('pvs');
+function mark(){[].forEach.call(box.children,function(b){b.className=b.dataset.s===D.dev.scn?'on':''})}
+scn.forEach(function(s){var b=document.createElement('button');b.textContent=s[1];b.dataset.s=s[0];b.onclick=function(){D.scenario(s[0]);mark()};box.appendChild(b)});
+mark();
+$('pvt').onclick=function(){$('pvp').hidden=!$('pvp').hidden};
+$('pvpin').onclick=function(){try{localStorage.removeItem('sleepyPin')}catch(e){}location.hash='pin-screen';location.reload()};
+$('pvc').textContent=D.commit;
+})();
+</script></body></html>
