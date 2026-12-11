@@ -13,7 +13,8 @@ float readMQ135PPM() {
   float vOut = (adc / 4095.0f * 3.3f) / MQ_DIVIDER;
 
   static float simPpm = 400.0f;
-  if (vOut <= 0.05f) {
+  co2Sim = vOut <= 0.05f;
+  if (co2Sim) {
     simPpm += random(-15, 16);
     if (simPpm < 400) simPpm = 400;
     if (simPpm > 650) simPpm = 650;

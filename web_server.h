@@ -18,7 +18,6 @@ using fs::FS;                 // TFT_eSPI pulls FS.h in first; WebServer.h needs
 // Every /api call needs the 6-digit PIN shown on the MORE screen (5 wrong tries = 30 s lockout).
 #define HOST_NAME      "sleepy"
 #define AP_SSID        "Sleepy"
-#define AP_PASS        "sleepy1234"     // 8+ chars, change it
 #define AP_FALLBACK_MS 15000UL
 
 WebServer server(80);
@@ -69,7 +68,7 @@ static void sendState() {
   String ssid = jsonEsc(sta ? WiFi.SSID() : String(""));
   String ip = sta ? WiFi.localIP().toString() : String("");
 
-  char b[1100];
+  char b[1300];
   snprintf(b, sizeof(b),
     "{\"t\":%s,\"h\":%s,\"ppm\":%d,\"lgt\":%d,"
     "\"time\":\"%02d:%02d:%02d\",\"date\":\"%04d-%02d-%02d\","
@@ -77,14 +76,15 @@ static void sendState() {
     "\"so\":%d,\"bed\":\"%02d:%02d\",\"wake\":\"%02d:%02d\","
     "\"pa\":%d,\"pp\":%d,\"left\":%ld,\"pw\":%d,\"pb\":%d,\"th\":%d,\"dk\":%d,\"ap\":%d,"
     "\"rs\":%d,\"rt\":%d,\"rh\":%d,\"rc\":%d,\"ss\":%d,\"sn\":%d,\"tip\":\"%s\","
-    "\"sta\":%d,\"ssid\":\"%s\",\"ip\":\"%s\",\"al\":\"%s\",\"ae\":%d,\"wl\":%d}",
+    "\"sta\":%d,\"ssid\":\"%s\",\"ip\":\"%s\",\"al\":\"%s\",\"ae\":%d,\"wl\":%d,\"ac\":%d,\"at\":%d,\"aq\":%d,\"wr\":%d,\"wk\":%d,\"wc\":%d}",
     ts, hs, (int)ppm, readLightPct(),
     n.hour(), n.minute(), n.second(), n.year(), n.month(), n.day(),
     lightOn, lightHue, lightBri, autoBri, manualBri,
     schedOn, bedH, bedM, wakeH, wakeM,
     pomoActive, pomoPhase, left, pomoWork, pomoBreak, currentTheme, darkMode, apOn,
     r.total, r.t, r.h, r.c, ss, sh, ok ? scoreTip(t, h, ppm, r) : "Sensor not reading.",
-    sta, ssid.c_str(), ip.c_str(), alertMsg ? alertMsg : "", alertsOn, wakeLight);
+    sta, ssid.c_str(), ip.c_str(), alertMsg ? alertMsg : "", alertsOn, wakeLight,
+    alertCo2, alertTemp, alertQuiet, wakeRamp, wakeHold, wakeCol);
   server.send(200, "application/json", b);
 }
 
@@ -101,6 +101,21 @@ static void applySet() {
   if (argInt("mb", 0, 255, v))  { manualBri = v; custDirty = true; }
   if (argInt("alr", 0, 1, v))   { alertsOn = v; custDirty = true; if (!v) alertMsg = nullptr; }
   if (argInt("wl", 0, 1, v))    { wakeLight = v; custDirty = true; }
+  if (argInt("ac", 600, 3000, v)) { alertCo2 = v;  custDirty = true; }
+  if (argInt("at", 20, 35, v))  { alertTemp = v;  custDirty = true; }
+  if (argInt("aq", 0, 1, v))    { alertQuiet = v; custDirty = true; }
+  if (argInt("wr", 5, 60, v))   { wakeRamp = v;   custDirty = true; }
+  if (argInt("wk", 0, 60, v))   { wakeHold = v;   custDirty = true; }
+  if (argInt("wc", 0, 3, v))    { wakeCol = v;    custDirty = true; }
+  if (server.hasArg("np")) {                                  // new phone PIN: exactly 6 digits
+    String n = server.arg("np"); bool ok = n.length() == 6;
+    for (int i = 0; ok && i < 6; i++) ok = isDigit(n[i]);
+    if (ok) { n.toCharArray(webPin, 8); savePin(); }
+  }
+  if (server.hasArg("apw")) {                                 // new hotspot password: 8-63 chars
+    String n = server.arg("apw");
+    if (n.length() >= 8 && n.length() <= 63) { n.toCharArray(apPass, 64); custDirty = true; }
+  }
 
   bool sched = false;
   if (argInt("so", 0, 1, v))    { schedOn = v; sched = true; }
@@ -164,6 +179,24 @@ static void sendHistory() {
   server.send(200, "application/json", s);
 }
 
+// device facts for the Settings tab
+static void sendInfo() {
+  if (!authed()) return;
+  char b[240];
+  snprintf(b, sizeof(b), "{\"up\":%lu,\"rssi\":%d,\"heap\":%u,\"fw\":\"%s %s\",\"sim\":%d,\"logn\":%d}",
+    millis() / 1000UL, WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0, (unsigned)ESP.getFreeHeap(), __DATE__, __TIME__, co2Sim, hourN);
+  server.send(200, "application/json", b);
+}
+
+// erase every saved setting, the WiFi login and the history, then reboot (needs confirm=1)
+static void doReset() {
+  if (!authed()) return;
+  if (server.arg("confirm") != "1") { server.send(400, "application/json", "{\"err\":\"confirm\"}"); return; }
+  prefs.begin(NVS_NS, false); prefs.clear(); prefs.end();
+  server.send(200, "application/json", "{\"ok\":1}");
+  delay(400); ESP.restart();
+}
+
 // WiFi setup from the phone: /api/scan?go=1 starts a scan, /api/scan returns it, POST /api/wifi joins
 static char pSsid[33], pPass[65]; static unsigned long pendAt = 0;   // join in progress
 
@@ -198,7 +231,7 @@ static void joinWifi() {
 
 static void startAp() {
   WiFi.mode(WIFI_AP_STA);                     // STA stays on so it keeps retrying the saved network
-  WiFi.softAP(AP_SSID, AP_PASS);
+  WiFi.softAP(AP_SSID, apPass);
   dns.start(53, "*", WiFi.softAPIP());        // captive portal: any hostname lands on the page
   apOn = true;
   Serial.printf("hotspot %s up at %s\n", AP_SSID, WiFi.softAPIP().toString().c_str());
@@ -226,6 +259,8 @@ void webBegin() {
   server.on("/favicon.ico", HTTP_GET, []() { server.send(204); });
   server.on("/api/state", HTTP_GET, sendState);
   server.on("/api/history", HTTP_GET, sendHistory);
+  server.on("/api/info", HTTP_GET, sendInfo);
+  server.on("/api/reset", HTTP_POST, doReset);
   server.on("/api/scan", HTTP_GET, sendScan);
   server.on("/api/wifi", HTTP_POST, joinWifi);
   server.on("/api/set", HTTP_POST, []() {

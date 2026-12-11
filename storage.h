@@ -31,6 +31,9 @@ void loadSettings() {
   autoBri      = prefs.getBool ("abri", true);
   manualBri    = prefs.getUChar("mbri", 255);
   alertsOn     = prefs.getBool ("alr", true);
+  alertCo2  = prefs.getUShort("ac", 1200);  alertTemp = prefs.getUChar("at", 26);  alertQuiet = prefs.getBool("aq", true);
+  wakeRamp  = prefs.getUChar("wr", 20);     wakeHold  = prefs.getUChar("wk", 10);  wakeCol = prefs.getUChar("wc", 0);
+  prefs.getString("appass", AP_PASS_DEFAULT).toCharArray(apPass, 64);
   wakeLight    = prefs.getBool ("wl", true);
   prefs.getString("wssid", "").toCharArray(wifiSSID, 33);
   prefs.getString("wpass", "").toCharArray(wifiPass, 65);
@@ -82,6 +85,9 @@ void saveCustomize() {
   prefs.putBool ("abri", autoBri);
   prefs.putUChar("mbri", manualBri);
   prefs.putBool ("alr", alertsOn);
+  prefs.putUShort("ac", alertCo2); prefs.putUChar("at", alertTemp); prefs.putBool("aq", alertQuiet);
+  prefs.putUChar("wr", wakeRamp);  prefs.putUChar("wk", wakeHold);  prefs.putUChar("wc", wakeCol);
+  prefs.putString("appass", apPass);
   prefs.putBool ("wl", wakeLight);
   prefs.end();
   custDirty = false;
@@ -96,11 +102,14 @@ void saveWifi() {
 }
 
 // 6-digit PIN for the phone page; generated on first boot, tap it on MORE to change.
-void newWebPin() {
-  snprintf(webPin, sizeof(webPin), "%06u", (unsigned)(esp_random() % 1000000));
+void savePin() {
   prefs.begin(NVS_NS, false);
   prefs.putString("wpin", webPin);
   prefs.end();
+}
+void newWebPin() {
+  snprintf(webPin, sizeof(webPin), "%06u", (unsigned)(esp_random() % 1000000));
+  savePin();
 }
 
 // Commit any pending changes (called when leaving a settings sub-screen).

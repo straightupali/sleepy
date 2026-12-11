@@ -50,6 +50,8 @@ int  wifiNetCount = 0; bool wifiDirty = false;
 bool autoBri = true; int blDuty = 255; uint8_t manualBri = 255; int lastBlKx = -1;   // auto backlight (LDR)
 char webPin[8] = "";   // phone control PIN (shown on MORE, generated on first boot)
 bool alertsOn = true, wakeLight = true, wakeLightOn = false; const char* alertMsg = nullptr;   // automations.h
+uint16_t alertCo2 = 1200; uint8_t alertTemp = 26, wakeRamp = 20, wakeHold = 10, wakeCol = 0; bool alertQuiet = true;   // phone Settings tab
+char apPass[64] = ""; bool co2Sim = false;   // hotspot password; MQ135 has no signal (values are simulated)
 bool apOn = false;      // fallback hotspot is up (web_server.h)
 bool kbSsid = false;      // keyboard is typing the network name (manual entry)
 int  timeMode = 0;        // set-time screen: 0 = time, 1 = date
@@ -184,6 +186,7 @@ void savePresets();
 void saveCustomize();
 void saveWifi();
 void newWebPin();
+void savePin();
 void flushStorage();
 
 // calibrate.h

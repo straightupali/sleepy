@@ -8,6 +8,7 @@
 #define BUZZER   17
 #define TONE_SOFT 4          // tone index used for the gentle bedtime cue
 #define NEO_PIN   4
+#define AP_PASS_DEFAULT "sleepy1234"   // fallback hotspot password (change it on the phone page > Settings)
 #define NUM_LEDS  8          // <-- set to your pixel count
 
 // ===== auto backlight (LDR -> TFT_BL PWM) =====

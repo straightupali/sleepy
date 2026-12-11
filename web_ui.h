@@ -40,6 +40,8 @@ input[type=number]{width:70px}
 .bar i{display:block;height:100%;border-radius:4px}
 .sub{font-size:13px;color:#9fb0c2;display:flex;justify-content:space-between}
 .rd{display:flex;justify-content:space-between;align-items:baseline}.rd b{font-size:24px}.rd em{font-style:normal;font-size:11px;color:#6b7c8e;margin-left:4px}
+.tab{display:none}.tab.on{display:block}
+select{font:inherit;color:#e8f0f8;background:#1b2836;border:0;border-radius:10px;padding:10px 14px}
 .al{background:#e2445a;color:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-weight:600}
 .tip{margin-top:6px;color:#c9d6e3;font-size:15px}
 .tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button{flex:1;padding:8px 0;font-size:14px}
@@ -55,6 +57,9 @@ pre{white-space:pre-wrap;font:15px/1.45 system-ui,sans-serif;margin:10px 0 0;col
 
 <div class="al" id="alb" style="display:none"></div>
 
+<div class="tabs" id="nav" style="margin-bottom:12px"></div>
+
+<div class="tab" id="tab0">
 <div class="c"><h2>Live readings</h2>
  <div class="rd"><span>Temperature <em>0-40 &deg;C</em></span><b id="t">--</b></div><div class="bar"><i id="bt"></i></div>
  <div class="rd"><span>Humidity <em>0-100 %</em></span><b id="h">--</b></div><div class="bar"><i id="bh"></i></div>
@@ -74,21 +79,14 @@ pre{white-space:pre-wrap;font:15px/1.45 system-ui,sans-serif;margin:10px 0 0;col
  <canvas id="cv"></canvas>
 </div>
 
-<div class="c"><h2>Automations</h2>
- <div class="r"><span>Air &amp; heat alerts</span><button id="ale">ON</button></div>
- <div class="m">Warns here when CO2 passes 1200 ppm or the room hits 26 &deg;C. Sleepy also beeps softly, but never between bedtime and wake time.</div>
- <div class="r"><span>Sunrise wake light</span><button id="wl">ON</button></div>
- <div class="m">With the sleep schedule on, the light strip fades up warm over the 20 minutes before wake time.</div>
-</div>
-
 <div class="c"><h2>AI analysis</h2>
  <button id="ai" class="on">Analyze my room</button>
  <pre id="aio"></pre><div class="m" id="aid"></div>
- <div class="r"><span>Analyze automatically each morning</span><button id="aut">ON</button></div>
- <div class="m">Sends the readings above (no personal info) from this phone to Groq or Claude. Needs internet on the phone. The morning run happens the first time you open this page after wake time.</div>
- <div class="r"><input type="password" id="key" placeholder="Groq or Anthropic API key (stays on this phone)"><button id="keyb">Save</button></div>
+ <div class="m">Sends the readings above (no personal info) from this phone to Groq or Claude. Needs internet on the phone.</div>
+</div>
 </div>
 
+<div class="tab" id="tab1">
 <div class="c"><h2>Light strip</h2>
  <div class="r"><span>Power</span><button id="lon">OFF</button></div>
  <input type="range" id="lh" min="0" max="255">
@@ -116,6 +114,44 @@ pre{white-space:pre-wrap;font:15px/1.45 system-ui,sans-serif;margin:10px 0 0;col
  <div id="th"></div>
  <div class="r"><span>Dark background</span><button id="dk">OFF</button></div>
 </div>
+</div>
+
+<div class="tab" id="tab2">
+<div class="c"><h2>Alerts</h2>
+ <div class="r"><span>Air &amp; heat alerts</span><button id="ale">ON</button></div>
+ <div class="r"><span>CO2 limit (ppm)</span><input type="number" id="ac" min="600" max="3000" step="50"></div>
+ <div class="r"><span>Temperature limit (&deg;C)</span><input type="number" id="at" min="20" max="35"></div>
+ <div class="r"><span>No beep in sleep hours</span><button id="aq">ON</button></div>
+ <div class="m">A red banner shows here when a limit is passed. Sleepy also beeps softly; with the switch above on, it stays silent between bedtime and wake time.</div>
+</div>
+
+<div class="c"><h2>Wake light</h2>
+ <div class="r"><span>Sunrise wake light</span><button id="wl">ON</button></div>
+ <div class="r"><span>Fade-in (min)</span><input type="number" id="wr" min="5" max="60"></div>
+ <div class="r"><span>Stay lit after (min)</span><input type="number" id="wk" min="0" max="60"></div>
+ <div class="r"><span>Colour</span><select id="wc"><option value="0">Sunrise</option><option value="1">Warm white</option><option value="2">Soft pink</option><option value="3">Cool white</option></select></div>
+ <div class="m">Needs the sleep schedule on. The strip fades up before wake time, then goes back to your own light setting.</div>
+</div>
+
+<div class="c"><h2>AI</h2>
+ <div class="r"><input type="password" id="key" placeholder="Groq or Anthropic API key (stays on this phone)"><button id="keyb">Save</button></div>
+ <div class="r"><input type="text" id="gmod" placeholder="Groq model (blank = automatic)"></div>
+ <div class="r"><span>Analyze each morning</span><button id="aut">ON</button></div>
+ <div class="r"><span class="m" id="keym" style="margin:0"></span><button id="keyx">Clear key</button></div>
+ <div class="m">The morning run happens the first time you open this page after wake time.</div>
+</div>
+
+<div class="c"><h2>Display</h2>
+ <div class="r"><span>Temperature unit</span><button id="unit">&deg;C</button></div>
+ <div class="r"><span>Clock format</span><button id="hfmt">24 h</button></div>
+ <div class="m">These only change this page, not the Sleepy screen.</div>
+</div>
+
+<div class="c"><h2>Security</h2>
+ <div class="r"><input type="text" id="npin" inputmode="numeric" maxlength="6" placeholder="New 6-digit PIN"><button id="npb">Change</button></div>
+ <div class="r"><input type="text" id="hpw" placeholder="New hotspot password (8+ characters)"><button id="hpb">Change</button></div>
+ <div class="m" id="secm">The hotspot password applies the next time the hotspot opens.</div>
+</div>
 
 <div class="c"><h2>Clock</h2>
  <div class="r"><span id="dt">--</span><button id="sync">Sync from phone</button></div>
@@ -130,6 +166,18 @@ pre{white-space:pre-wrap;font:15px/1.45 system-ui,sans-serif;margin:10px 0 0;col
  <div class="r"><span class="m" id="wm"></span><button id="join">Join</button></div>
 </div>
 
+<div class="c"><h2>Device</h2>
+ <pre id="info" class="m" style="margin:0">loading...</pre>
+</div>
+
+<div class="c"><h2>Backup &amp; reset</h2>
+ <div class="r"><button id="bk">Download backup</button><button id="rs">Restore backup</button></div>
+ <input type="file" id="rsf" accept=".json" style="display:none">
+ <div class="r"><span class="m" id="bkm" style="margin:0">Saves your settings as a file.</span><button id="rst" style="background:#e2445a;color:#fff">Reset device</button></div>
+ <div class="m">Reset erases all settings, the WiFi login and the history, then restarts Sleepy.</div>
+</div>
+</div>
+
 <div id="pinbox"><div>
  <b>Enter Sleepy PIN</b>
  <div class="m">The 6 digits on Sleepy: Settings &gt; MORE</div>
@@ -142,7 +190,7 @@ pre{white-space:pre-wrap;font:15px/1.45 system-ui,sans-serif;margin:10px 0 0;col
 const $=id=>document.getElementById(id);
 const MODEL='claude-opus-5-5',GROQ_PREF=['openai/gpt-oss-120b','llama-3.3-70b-versatile','openai/gpt-oss-20b','llama-3.1-8b-instant'];   // gsk_ keys use Groq (first of these your key can use, else any chat model), others Anthropic
 const COL=['5B9BD5','F0A830','E2445A','3FD98A','A77BF0','AEB9C4','00E5FF','FF6E5C','9BE564','FF7EB6','E8C66B','B8D8E8'];
-let S={},H=null,range=0,lastAl='',aiBusy=0,autoTried='',metric='t',last=0,q={},tm,PIN=localStorage.sleepyPin||'',joining=0,joinSsid='';
+let F=localStorage.sleepyF=='1',H12=localStorage.sleepyH12=='1',tab=+localStorage.sleepyTab||0,S={},H=null,range=0,lastAl='',aiBusy=0,autoTried='',metric='t',last=0,q={},tm,PIN=localStorage.sleepyPin||'',joining=0,joinSsid='';
 
 // ---- api with PIN ----
 async function api(path,opt){
@@ -164,10 +212,13 @@ function hm(v){const a=v.split(':');return {h:+a[0],m:+a[1]}}
 function colr(v){return v>=80?'#3fd98a':v>=60?'#f0a830':'#e2445a'}
 function rb(id,v,c){const e=$(id);e.style.width=Math.max(0,Math.min(100,v))+'%';e.style.background=c}
 
+function fT(t){return F?(t*9/5+32).toFixed(1)+'°F':t.toFixed(1)+'°C'}
+function ft(t){if(!H12)return t;const h=+t.slice(0,2);return ((h+11)%12+1)+t.slice(2)+(h<12?' am':' pm')}
+function sv(id,v){const e=$(id);if(document.activeElement!==e)e.value=v}
 function render(s){
   S=s;
-  $('clk').textContent=s.time;$('st').textContent=s.ap?'hotspot':'online';
-  $('t').textContent=s.t==null?'--':s.t.toFixed(1)+'°C';
+  $('clk').textContent=ft(s.time);$('st').textContent=s.ap?'hotspot':'online';
+  $('t').textContent=s.t==null?'--':fT(s.t);
   $('h').textContent=s.h==null?'--':Math.round(s.h)+'%';
   $('ppm').textContent=s.ppm+' ppm';$('lgt').textContent=s.lgt+'%';
   rb('bt',s.t==null?0:s.t/40*100,colr(s.rt));rb('bh',s.h==null?0:s.h,colr(s.rh));
@@ -187,7 +238,8 @@ function render(s){
     else if(Date.now()-joining>25000){joining=0;$('wm').textContent="Couldn't join. Check the password."}
   }
   if(Date.now()-last<2500)return;           // don't fight the user's finger
-  tog('lon',s.lon);tog('ale',s.ae);tog('wl',s.wl);tog('ab',s.ab);tog('so',s.so);tog('dk',s.dk);
+  tog('lon',s.lon);tog('ale',s.ae);tog('wl',s.wl);tog('aq',s.aq);
+  sv('ac',s.ac);sv('at',s.at);sv('wr',s.wr);sv('wk',s.wk);sv('wc',s.wc);tog('ab',s.ab);tog('so',s.so);tog('dk',s.dk);
   $('lh').value=s.lh;$('lb').value=s.lb;$('mb').value=s.mb;$('mb').disabled=!!s.ab;
   $('bed').value=s.bed;$('wake').value=s.wake;$('pw').value=s.pw;$('pb').value=s.pb;
   [...$('th').children].forEach((b,i)=>b.className=i==s.th?'sel':'');
@@ -219,13 +271,13 @@ function draw(){
   const cv=$('cv'),dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;
   const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);
   const sr=series();if(!sr||sr.d.length<2){x.fillStyle='#6b7c8e';x.font='14px system-ui';x.fillText('collecting data...',10,24);return}
-  const d=sr.d.map(v=>v==null?null:v*M[metric][2]),v=d.filter(a=>a!=null);
+  const cv2=a=>a==null?null:(metric=='t'&&F?a*M[metric][2]*9/5+32:a*M[metric][2]),d=sr.d.map(cv2),v=d.filter(a=>a!=null);
   let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<1){lo-=.5;hi+=.5}
   const pad=(hi-lo)*.1;lo-=pad;hi+=pad;
   x.strokeStyle=M[metric][1];x.lineWidth=2;x.lineJoin='round';x.beginPath();
   let pen=false;d.forEach((a,i)=>{if(a==null){pen=false;return}const X=i/(d.length-1)*(w-4)+2,Y=h-16-(a-lo)/(hi-lo)*(h-24);pen?x.lineTo(X,Y):x.moveTo(X,Y);pen=true});x.stroke();
   x.fillStyle='#6b7c8e';x.font='12px system-ui';
-  x.fillText(hi.toFixed(metric=='t'?1:0)+M[metric][3],4,12);x.fillText(lo.toFixed(metric=='t'?1:0),4,h-18);
+  x.fillText(hi.toFixed(metric=='t'?1:0)+(metric=='t'&&F?'°F':M[metric][3]),4,12);x.fillText(lo.toFixed(metric=='t'?1:0),4,h-18);
   x.fillText(sr.lab,4,h-2);x.textAlign='right';x.fillText('now',w-4,h-2);
 }
 
@@ -253,7 +305,7 @@ async function runAI(auto){
       const gh={'content-type':'application/json',authorization:'Bearer '+key};
       const ml=await(await fetch('https://api.groq.com/openai/v1/models',{headers:gh})).json();
       if(ml.error)throw new Error(ml.error.message);
-      const ids=ml.data.map(m=>m.id),gm=GROQ_PREF.find(m=>ids.includes(m))||ids.find(m=>!/whisper|guard|tts|orpheus|playai|embed|safeguard/i.test(m));
+      const ids=ml.data.map(m=>m.id),gm=(localStorage.sleepyModel||'').trim()||GROQ_PREF.find(m=>ids.includes(m))||ids.find(m=>!/whisper|guard|tts|orpheus|playai|embed|safeguard/i.test(m));
       if(!gm)throw new Error('No chat model available for this key.');
       const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',
         headers:gh,
@@ -332,6 +384,53 @@ $('join').onclick=async()=>{
   joinSsid=ss;joining=Date.now();$('wm').textContent='Joining...';
   try{await api('/api/wifi',{method:'POST',body:new URLSearchParams({ssid:ss,pass:$('pass').value})})}catch(e){joining=0;$('wm').textContent='Failed to send'}
 };
+
+
+// ---- tabs ----
+['Dashboard','Controls','Settings'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>showTab(i);$('nav').appendChild(b)});
+function showTab(i){tab=i;localStorage.sleepyTab=i;
+  [0,1,2].forEach(j=>{$('tab'+j).className='tab'+(j==i?' on':'');$('nav').children[j].className=j==i?'on':''});
+  if(i==0)draw();if(i==2)loadInfo()}
+showTab(tab);
+
+// ---- settings ----
+const num=(id,k,lo,hi)=>$(id).onchange=e=>{const v=Math.max(lo,Math.min(hi,+e.target.value||lo));e.target.value=v;send({[k]:v})};
+num('ac','ac',600,3000);num('at','at',20,35);num('wr','wr',5,60);num('wk','wk',0,60);
+$('wc').onchange=e=>send({wc:e.target.value});
+$('ale').onclick=()=>{S.ae=!S.ae;tog('ale',S.ae);send({alr:+S.ae});if(S.ae&&window.Notification&&Notification.permission=='default')Notification.requestPermission()};
+$('aq').onclick=()=>{S.aq=!S.aq;tog('aq',S.aq);send({aq:+S.aq})};
+$('unit').textContent=F?'°F':'°C';$('hfmt').textContent=H12?'12 h':'24 h';
+$('unit').onclick=()=>{F=!F;localStorage.sleepyF=F?1:0;$('unit').textContent=F?'°F':'°C';render(S);draw()};
+$('hfmt').onclick=()=>{H12=!H12;localStorage.sleepyH12=H12?1:0;$('hfmt').textContent=H12?'12 h':'24 h';render(S)};
+$('gmod').value=localStorage.sleepyModel||'';$('gmod').onchange=e=>{localStorage.sleepyModel=e.target.value.trim()};
+function keym(){$('keym').textContent=localStorage.sleepyKey?(localStorage.sleepyKey.startsWith('gsk_')?'Groq key saved':'Claude key saved'):'No key saved'}
+keym();$('keyb').addEventListener('click',keym);
+$('keyx').onclick=()=>{localStorage.removeItem('sleepyKey');$('key').value='';keym()};
+$('npb').onclick=async()=>{const n=$('npin').value.trim();
+  if(!/^\d{6}$/.test(n)){$('secm').textContent='The PIN must be exactly 6 digits.';return}
+  try{await fetch('/api/set?np='+n+'&pin='+encodeURIComponent(PIN),{method:'POST'});PIN=n;localStorage.sleepyPin=n;$('npin').value='';$('secm').textContent='PIN changed. It is also shown on Sleepy under Settings > MORE.'}
+  catch(e){$('secm').textContent='Could not change the PIN.'}};
+$('hpb').onclick=()=>{const n=$('hpw').value;
+  if(n.length<8||n.length>63){$('secm').textContent='Use 8 to 63 characters.';return}
+  api('/api/set?apw='+encodeURIComponent(n),{method:'POST'}).then(()=>{$('hpw').value='';$('secm').textContent='Hotspot password changed. It applies the next time the hotspot opens.'}).catch(()=>{})};
+async function loadInfo(){try{const i=await api('/api/info'),u=i.up,d=Math.floor(u/86400),h=Math.floor(u%86400/3600),m=Math.floor(u%3600/60);
+  $('info').textContent=['Address   '+(S.ip||'hotspot'),'WiFi      '+(i.rssi?i.rssi+' dBm':'not connected'),'Uptime    '+(d?d+' d ':'')+h+' h '+m+' min',
+   'Free RAM  '+Math.round(i.heap/1024)+' KB','History   '+i.logn+' h logged','CO2       '+(i.sim?'NO SENSOR SIGNAL: values are simulated':'real MQ135 reading'),'Firmware  '+i.fw].join('\n')}catch(e){}}
+setInterval(()=>{if(tab==2)loadInfo()},10000);
+const BK=['lon','lh','lb','ab','mb','so','pw','pb','th','dk','wl','ac','at','aq','wr','wk','wc'];
+$('bk').onclick=()=>{const o={};BK.forEach(k=>o[k]=+S[k]);o.alr=+S.ae;o.bed=S.bed;o.wake=S.wake;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));
+  a.download='sleepy-backup-'+S.date+'.json';a.click();$('bkm').textContent='Backup downloaded.'};
+$('rs').onclick=()=>$('rsf').click();
+$('rsf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const o=JSON.parse(await f.text()),q={};
+    BK.concat(['alr']).forEach(k=>{if(k in o&&isFinite(o[k]))q[k]=+o[k]});
+    if(/^\d\d:\d\d$/.test(o.bed)){const t=hm(o.bed);q.bh=t.h;q.bm=t.m}
+    if(/^\d\d:\d\d$/.test(o.wake)){const t=hm(o.wake);q.wh=t.h;q.wm=t.m}
+    send(q);$('bkm').textContent='Settings restored.'}catch(x){$('bkm').textContent='That file is not a Sleepy backup.'}
+  e.target.value=''};
+$('rst').onclick=async()=>{if(!confirm('Erase ALL settings, the WiFi login and the history, then restart Sleepy?'))return;
+  try{await api('/api/reset?confirm=1',{method:'POST'});localStorage.removeItem('sleepyPin');$('bkm').textContent='Resetting. Sleepy will open its Sleepy hotspot; join it and open 192.168.4.1.'}catch(x){}};
 
 poll();loadHist();setInterval(poll,2000);setInterval(loadHist,30000);addEventListener('resize',draw);
 </script></body></html>)HTML";

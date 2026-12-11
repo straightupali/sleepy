@@ -21,7 +21,7 @@ Wiring: see `docs/wiring.txt`.
 ## Phone control
 Sleepy serves a phone page: live readings, room score, sleep score, 2-hour chart, AI analysis, light strip, screen brightness, sleep schedule, pomodoro, theme, clock sync and WiFi setup.
 - **Home WiFi:** open `http://sleepy.local` (or the IP on the WIFI screen).
-- **No WiFi for 15 s:** Sleepy opens a hotspot `Sleepy` (password in `web_server.h`, default `sleepy1234`). Join it and the page pops up, or open `http://192.168.4.1`. It keeps retrying the saved network and closes the hotspot when it connects. You can pick a network and enter its password from the page.
+- **No WiFi for 15 s:** Sleepy opens a hotspot `Sleepy` (default password `sleepy1234`, change it on the page under Settings). Join it and the page pops up, or open `http://192.168.4.1`. It keeps retrying the saved network and closes the hotspot when it connects. You can pick a network and enter its password from the page.
 - **PIN:** the page asks for the 6-digit PIN shown on Sleepy under Settings > MORE (tap it there to change it). 5 wrong tries lock it for 30 s.
 - **Install:** "Add to Home Screen" gives it an icon and full-screen mode.
 
