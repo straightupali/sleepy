@@ -245,7 +245,7 @@ static void stopAp() {
 }
 
 void webBegin() {
-  server.on("/", HTTP_GET, []() { server.send_P(200, "text/html", WEB_PAGE); });
+  server.on("/", HTTP_GET, []() { server.send_P(200, "text/html; charset=utf-8", WEB_PAGE); });
   server.on("/manifest.json", HTTP_GET, []() {
     server.send(200, "application/manifest+json",
       "{\"name\":\"Sleepy\",\"short_name\":\"Sleepy\",\"start_url\":\"/\",\"display\":\"standalone\","

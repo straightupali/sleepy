@@ -31,4 +31,16 @@ Sleepy serves a phone page: live readings, room score, sleep score, 2-hour chart
 - CO2 comes from the MQ135 and is only roughly calibrated.
 
 ## AI analysis
-The page sends the readings (no personal info) straight from your phone to Groq (key starts `gsk_`) or the Claude API (any other key) and shows the answer. Paste the key into the page once; it is stored only in that phone's browser, never on Sleepy. Use a key with a spend limit. Needs internet on the phone, so it won't work while the phone is only on the Sleepy hotspot without mobile data. The models are `GROQ_PREF` (preference list; the page uses the first one your Groq key can access) and `MODEL` at the top of the script in `web_ui.h`.
+The page sends the readings (no personal info) straight from your phone to Groq (key starts `gsk_`) or the Claude API (any other key) and shows the answer. Paste the key into the page once; it is stored only in that phone's browser, never on Sleepy. Use a key with a spend limit. Needs internet on the phone, so it won't work while the phone is only on the Sleepy hotspot without mobile data. The models are `GROQ_PREF` (preference list; the page uses the first one your Groq key can access) and `MODEL` at the top of the script in `dashboard/base.html`.
+
+
+## Phone dashboard source
+
+`web_ui.h` is generated. The page lives in `dashboard/`: `base.html` (markup, CSS, the page's own script and its `/api` calls) plus small layer scripts (tabs, icons, chart, plain wording, night light, light mode, Arabic). Edit those, then run:
+
+```
+python3 dashboard/build.py          # rewrites web_ui.h
+python3 dashboard/build.py --html   # also writes dashboard/out.html to open in a browser
+```
+
+Tabs: Home, Trends, Controls, Settings. Language (English/Arabic), light/dark mode, °C/°F and 12/24 h are per phone (stored in the browser).
