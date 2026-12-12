@@ -1,6 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sleepy">
 <meta name="theme-color" content="#05070c">
@@ -47,9 +47,41 @@ pre{white-space:pre-wrap;font:15px/1.45 system-ui,sans-serif;margin:10px 0 0;col
 .net{display:flex;justify-content:space-between;width:100%;margin:4px 0;text-align:left}
 #pinbox{position:fixed;inset:0;background:#05070cf2;display:none;align-items:center;justify-content:center;padding:24px;z-index:9}
 #pinbox div{background:#101822;border-radius:16px;padding:20px;width:100%;max-width:340px}
+#alb{display:none!important}
+.hc{display:inline-flex;align-items:center;gap:6px;min-height:0!important;padding:4px 10px!important;border-radius:999px;font-size:13px;font-weight:600;margin-inline-end:8px;vertical-align:1px;max-width:150px}.hc[hidden]{display:none}
+.hc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hc.open{max-width:230px}.hc.open span{white-space:normal;text-align:start}
+#ind{background:#3d1820;color:#ff7b8c}#ind i{width:8px;height:8px;border-radius:50%;background:#ff5468;flex:none}
+#rmc{background:#5b9bd5;color:#05070c}#rmc b{font-weight:700}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
+body.chat{overflow:hidden}
+#pane-assistant:not([hidden]){position:fixed;z-index:5;left:50%;transform:translateX(-50%);width:min(520px,100%);top:var(--hdr,56px);bottom:calc(72px + env(safe-area-inset-bottom));display:flex;flex-direction:column;padding:0 16px}
+body.typing #pane-assistant:not([hidden]){bottom:var(--kb,0px)}body.typing #tb{display:none!important}
+#cc{flex:1;min-height:0;display:flex;flex-direction:column;background:none;box-shadow:none;padding:0;margin:0;position:relative}
+#cc>h2{display:none}#csub{margin:4px 0 4px;padding-inline-end:110px;min-height:36px}#cclr{position:absolute;top:0;inset-inline-end:0;font-size:14px;padding:8px 12px;min-height:0}
+#chat{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding:8px 0}
+#composer{display:flex;gap:8px;padding:8px 0 12px}#composer input{flex:1;border-radius:22px;padding:10px 18px}#cs{border-radius:22px;flex:none}
+#cempty{margin:auto 0;text-align:center;padding:16px 8px;color:#9fb0c2}#cempty b{display:block;font-size:22px;color:#e8f0f8;margin:12px 0 4px}#cempty p{margin:4px 0 16px}
+#cempty .av{width:56px;height:56px;margin:0 auto;border-radius:50%;background:#1b2836;display:grid;place-items:center}#cempty .av svg{width:28px;height:28px;fill:none;stroke:#5b9bd5;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#chips button{font-size:14px;padding:8px 14px;border-radius:999px;min-height:0}
+.who{font-size:12px;color:#6b7c8e;margin:8px 0 0 4px}
+.msg{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;line-height:1.45;unicode-bidi:plaintext;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:#5b9bd5;color:#05070c;border-end-end-radius:4px;margin-top:8px}.msg.bot{align-self:flex-start;background:#1b2836;color:#dbe6f1;border-end-start-radius:4px}
+.msg.err{background:#3d1820;color:#ff9aa8}
+.typing i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8a9bad;margin:0 2px;animation:tp 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,60%,100%{opacity:.25}30%{opacity:1}}@media (prefers-reduced-motion:reduce){.typing i{animation:none;opacity:.6}}
+.act{align-self:flex-start;max-width:85%;border:1px solid #2a3a4c;border-radius:16px;padding:12px 14px;background:#0d141d}
+.acth{font-size:13px;color:#9fb0c2;margin-bottom:4px}.act ul{margin:0;padding:0;list-style:none}.act li{margin:4px 0}.act em{font-style:normal;color:#ff7b8c;font-size:13px}
+.actb{display:flex;gap:8px;margin-top:10px}.actb button{flex:1}
+#lsb{flex:1}
+.rem{border-top:1px solid #1b2836;padding-top:10px}.rem>span{display:flex;flex-direction:column;gap:2px;min-width:0}.rem b{overflow-wrap:anywhere}.rem small{font-size:13px;color:#6b7c8e}
+#rmd,#rmt,#rmr,#rmp{flex:1;min-width:0}input[type=date]{font:inherit;color:#e8f0f8;background:#1b2836;border:0;border-radius:10px;padding:10px 14px;min-height:44px}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#chips[hidden]{display:none}#chips button{font-size:14px;padding:8px 12px;border-radius:999px}
+#chat{display:flex;flex-direction:column;gap:8px}.msg{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;line-height:1.45;unicode-bidi:plaintext;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:#5b9bd5;color:#05070c;border-end-end-radius:4px}.msg.bot{align-self:flex-start;background:#1b2836;color:#dbe6f1;border-end-start-radius:4px}
+#cs,#cclr{flex:none;white-space:nowrap}
 #pinbox input{font-size:26px;letter-spacing:.3em;text-align:center;margin:12px 0}
 </style></head><body>
-<h1>Sleepy <small><span id="clk">--:--</span> &middot; <span id="st">connecting</span></small></h1>
+<h1>Sleepy <small><button id="rmc" class="hc" hidden aria-label="Dismiss reminder"><span id="rmct"></span><b aria-hidden="true">×</b></button><button id="ind" class="hc" hidden aria-label="Warning"><i></i><span id="indt"></span></button><span id="clk">--:--</span> &middot; <span id="st">connecting</span></small></h1>
 
 <div class="al" id="alb" style="display:none"></div>
 
@@ -78,7 +110,31 @@ pre{white-space:pre-wrap;font:15px/1.45 system-ui,sans-serif;margin:10px 0 0;col
 <div class="c"><h2>AI analysis</h2>
  <button id="ai" class="on">Analyze my room</button>
  <pre id="aio"></pre><div class="m" id="aid"></div>
+ <button id="aip" style="margin-top:12px">Predict tonight's score</button>
+ <pre id="aipo"></pre>
  <div class="m">Sends the readings above (no personal info) from this phone to Groq or Claude. Needs internet on the phone.</div>
+</div>
+
+<div class="c"><h2>Reminders</h2>
+ <div id="rml"></div>
+ <input type="text" id="rmn" maxlength="40" placeholder="What? (e.g. Mom's birthday)" style="margin-top:8px">
+ <div class="r"><input type="date" id="rmd"><input type="time" id="rmt"></div>
+ <div class="r"><select id="rmr"><option value="0">Once</option><option value="1">Every day</option><option value="2">Every week</option><option value="3">Every month</option><option value="4">Every year</option></select>
+  <select id="rmp"><option value="0">At the time</option><option value="10">10 min before</option><option value="60">1 hour before</option><option value="1440">1 day before</option><option value="10080">1 week before</option></select></div>
+ <div class="r"><span class="m" id="rmm" style="margin:0"></span><button id="rma" class="on">Add</button></div>
+ <button id="rms" style="margin-top:4px">Summarize my schedule</button>
+ <pre id="rmo"></pre>
+ <div class="m">The summary sends your reminder texts from this phone to Groq or Claude.</div>
+ <div class="m">Sleepy rings and shows a reminder on its screen. Text in other languages shows there as "Reminder (see phone)".</div>
+</div>
+</div>
+
+<div class="tab" id="tab3">
+<div class="c" id="cc"><h2>Sleepy</h2>
+ <div class="m" id="csub">Knows your room right now. Changes things only after you tap Do it.</div>
+ <button id="cclr">New chat</button>
+ <div id="chat"></div>
+ <div id="composer"><input type="text" id="cq" placeholder="Message Sleepy" enterkeyhint="send" autocomplete="off"><button id="cs" class="on">Send</button></div>
 </div>
 </div>
 
@@ -87,6 +143,15 @@ pre{white-space:pre-wrap;font:15px/1.45 system-ui,sans-serif;margin:10px 0 0;col
  <div class="r"><span>Power</span><button id="lon">OFF</button></div>
  <input type="range" id="lh" min="0" max="255">
  <input type="range" id="lb" min="0" max="255">
+</div>
+
+<div class="c"><h2>Light schedule</h2>
+ <div id="lsl"></div>
+ <div class="r"><input type="time" id="lst" style="flex:1"><select id="lsd" style="flex:1"><option value="127">Every day</option><option value="62">Mon to Fri</option><option value="65">Sat and Sun</option><option value="31">Sun to Thu</option><option value="96">Fri and Sat</option><option value="1">Sundays</option><option value="2">Mondays</option><option value="4">Tuesdays</option><option value="8">Wednesdays</option><option value="16">Thursdays</option><option value="32">Fridays</option><option value="64">Saturdays</option></select></div>
+ <div class="r"><select id="lso" style="flex:1"><option value="1">Turn on</option><option value="0">Turn off</option></select><select id="lsc" style="flex:1"><option value="20">Amber</option><option value="8">Sunset</option><option value="85">Forest</option><option value="150">Ocean</option><option value="205">Lavender</option><option value="235">Rose</option></select></div>
+ <div class="r"><span>Brightness</span><input type="range" id="lsb" min="5" max="100" value="40"><span id="lsbv">40%</span></div>
+ <div class="r"><span class="m" id="lsm" style="margin:0"></span><button id="lsa" class="on">Add</button></div>
+ <div class="m">Sleepy switches the night light at these times. You can also ask Sleepy in the chat.</div>
 </div>
 
 <div class="c"><h2>Screen brightness</h2>
@@ -117,8 +182,7 @@ pre{white-space:pre-wrap;font:15px/1.45 system-ui,sans-serif;margin:10px 0 0;col
  <div class="r"><span>Air &amp; heat alerts</span><button id="ale">ON</button></div>
  <div class="r"><span>CO2 limit (ppm)</span><input type="number" id="ac" min="600" max="3000" step="50"></div>
  <div class="r"><span>Temperature limit (&deg;C)</span><input type="number" id="at" min="20" max="35"></div>
- <div class="r"><span>No beep in sleep hours</span><button id="aq">ON</button></div>
- <div class="m">A red banner shows here when a limit is passed. Sleepy also beeps softly; with the switch above on, it stays silent between bedtime and wake time.</div>
+ <div class="m">A small red sign shows at the top when a limit is passed. Sleepy does not beep for these.</div>
 </div>
 
 <div class="c"><h2>Wake light</h2>
@@ -197,7 +261,7 @@ async function api(path,opt){
   return r.json();
 }
 function showPin(m){$('pinbox').style.display='flex';$('pinmsg').textContent=m||''}
-$('pinok').onclick=()=>{PIN=$('pinin').value.trim();localStorage.sleepyPin=PIN;$('pinbox').style.display='none';poll();loadHist()};
+$('pinok').onclick=()=>{PIN=$('pinin').value.trim();localStorage.sleepyPin=PIN;$('pinbox').style.display='none';poll();loadHist();loadRem();loadLs()};
 
 function send(o){
   last=Date.now();Object.assign(q,o);clearTimeout(tm);
@@ -223,9 +287,11 @@ function render(s){
   $('pl').textContent=s.pa?(s.pp?'Break ':'Work ')+Math.floor(s.left/60)+':'+String(s.left%60).padStart(2,'0'):'Stopped';
   $('pa').textContent=s.pa?'STOP':'START';$('pa').className=s.pa?'on':'';
   $('tip').textContent=s.tip;
-  const ab=$('alb');ab.style.display=s.al?'block':'none';ab.textContent=s.al||'';
-  if(s.al&&s.al!=lastAl&&window.Notification&&Notification.permission=='granted')try{new Notification('Sleepy',{body:s.al})}catch(e){}
-  lastAl=s.al||'';
+  const ind=$('ind');ind.hidden=!s.al;ind.title=s.al||'';
+  if(s.al)$('indt').textContent=ind.classList.contains('open')?s.al:/air|co2/i.test(s.al)?'Stuffy air':'Too warm';
+  $('rmc').hidden=!s.rm;$('rmct').textContent=s.rm||'';
+  if(s.rm&&s.rm!=lastRm){if(window.Notification&&Notification.permission=='granted')try{new Notification('Sleepy',{body:s.rm})}catch(e){}loadRem()}
+  lastRm=s.rm||'';
   const ss=$('ss');ss.firstChild.textContent=s.ss<0?'--':s.ss;ss.style.color=s.ss<0?'':colr(s.ss);
   $('ssn').textContent=s.ss<0?(s.sn?'need 2+ hours':'no data yet'):'last night, '+s.sn+' h';
   $('ws').textContent=s.sta?'Connected to '+s.ssid+' ('+s.ip+')':(s.ap?'Not connected. Hotspot "Sleepy" is on.':'Not connected');
@@ -234,7 +300,7 @@ function render(s){
     else if(Date.now()-joining>25000){joining=0;$('wm').textContent="Couldn't join. Check the password."}
   }
   if(Date.now()-last<2500)return;           // don't fight the user's finger
-  tog('lon',s.lon);tog('ale',s.ae);tog('wl',s.wl);tog('aq',s.aq);
+  tog('lon',s.lon);tog('ale',s.ae);tog('wl',s.wl);
   sv('ac',s.ac);sv('at',s.at);sv('wr',s.wr);sv('wk',s.wk);sv('wc',s.wc);tog('ab',s.ab);tog('so',s.so);tog('dk',s.dk);
   $('lh').value=s.lh;$('lb').value=s.lb;$('mb').value=s.mb;$('mb').disabled=!!s.ab;
   $('bed').value=s.bed;$('wake').value=s.wake;$('pw').value=s.pw;$('pb').value=s.pb;
@@ -296,7 +362,14 @@ async function runAI(auto){
       last_2h:{temp_c:stats(H.t,.1),humidity_pct:stats(H.h,1),co2_ppm:stats(H.p,1),light_pct:stats(H.l,1)},
       daily_summary:daily(),
       hourly_log:H.log.slice(-48).map(r=>({hour:r[0]%24,temp_c:r[1]/10,humidity_pct:r[2],co2_ppm:r[3],light_pct:r[4]}))};
-    const user=JSON.stringify(data);let txt;
+    const txt=await ask(SYS,data);o.textContent=txt;
+    localStorage[AIK]=JSON.stringify({t:txt,d:S.date,h:S.time.slice(0,5)});showSaved();
+  }catch(e){o.textContent='Could not analyze: '+(e.message||e)+'\n(Is this phone online, and is the key right?)'}
+  $('ai').disabled=false;aiBusy=0;
+}
+// one AI request with this phone's key; SYS = instructions, data = JSON for the user turn
+async function ask(SYS,data){   // data: JSON for one user turn, or an array of {role,content} turns
+    const key=localStorage.sleepyKey,msgs=Array.isArray(data)?data:[{role:'user',content:JSON.stringify(data)}];let txt;
     if(key.startsWith('gsk_')){
       const gh={'content-type':'application/json',authorization:'Bearer '+key};
       const ml=await(await fetch('https://api.groq.com/openai/v1/models',{headers:gh})).json();
@@ -305,24 +378,237 @@ async function runAI(auto){
       if(!gm)throw new Error('No chat model available for this key.');
       const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',
         headers:gh,
-        body:JSON.stringify({model:gm,max_tokens:1500,temperature:.4,messages:[{role:'system',content:SYS},{role:'user',content:user}]})});
+        body:JSON.stringify({model:gm,max_tokens:1500,temperature:.4,messages:[{role:'system',content:SYS},...msgs]})});
       const j=await r.json();
       if(j.error)throw new Error(j.error.message);
       txt=j.choices[0].message.content;
     }else{
       const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
         headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-        body:JSON.stringify({model:MODEL,max_tokens:1500,output_config:{effort:'low'},system:SYS,messages:[{role:'user',content:user}]})});
+        body:JSON.stringify({model:MODEL,max_tokens:1500,output_config:{effort:'low'},system:SYS,messages:msgs})});
       const j=await r.json();
       if(j.error)throw new Error(j.error.message);
       if(j.stop_reason=='refusal')throw new Error('The model declined this request.');
       txt=j.content.filter(b=>b.type=='text').map(b=>b.text).join('');
     }
-    txt=txt.trim()||'(empty answer)';o.textContent=txt;
-    localStorage[AIK]=JSON.stringify({t:txt,d:S.date,h:S.time.slice(0,5)});showSaved();
-  }catch(e){o.textContent='Could not analyze: '+(e.message||e)+'\n(Is this phone online, and is the key right?)'}
-  $('ai').disabled=false;aiBusy=0;
+    return txt.trim()||'(empty answer)';
 }
+// the other AI buttons: show a busy line, ask, put the answer in `out`
+async function aiDo(btn,out,busy,sys,mk){
+  if(aiBusy||!S.time)return;
+  if(!localStorage.sleepyKey){out.textContent='Paste your Groq (gsk_...) or Anthropic API key below and tap Save first.';return}
+  aiBusy=1;btn.disabled=true;out.textContent=busy;
+  try{out.textContent=await ask(sys,await mk())}catch(e){out.textContent='Could not analyze: '+(e.message||e)+'\n(Is this phone online, and is the key right?)'}
+  btn.disabled=false;aiBusy=0;
+}
+
+// ---- tonight's sleep score prediction (same formulas as scores.h) ----
+const c100=v=>Math.max(0,Math.min(100,Math.round(v)));
+function nightScore(t,h,p,l){const a=c100(100-Math.max(0,16-t,t-20)*12),b=c100(100-Math.max(0,40-h,h-60)*2.5),c=c100(100-Math.max(0,p-800)/8),d=c100(100-Math.max(0,l-3)*3);
+  return {total:c100(a*.35+b*.2+c*.3+d*.15),temp:a,humidity:b,air:c,darkness:d}}
+function pastNights(){const b=hm(S.bed).h,w=hm(S.wake).h,N={};
+  H.log.forEach(r=>{const o=r[0]%24;if(!(b<=w?o>=b&&o<w:o>=b||o<w))return;const k=Math.floor((r[0]+24-b)/24);(N[k]=N[k]||[]).push(nightScore(r[1]/10,r[2],r[3],r[4]).total)});
+  return Object.keys(N).sort().filter(k=>N[k].length>=2).map(k=>({night_starting:new Date((k*24-24+b)*3600e3).toISOString().slice(0,10),score:c100(N[k].reduce((p,c)=>p+c,0)/N[k].length),hours:N[k].length}))}
+const PRED='You predict tonight\'s sleep-environment score for a bedside room monitor. The score rates the ROOM, not the person\'s sleep. Rules: each hour between bedtime and wake time scores temperature 35% + humidity 20% + CO2 30% + darkness 15%, and the night score is the average of those hours. Sub-scores (0-100): temperature 100 inside 16-20 C, minus 12 per C outside; humidity 100 inside 40-60 %, minus 2.5 per % outside; CO2 100 at or below 800 ppm, minus 1 per 8 ppm above (0 at 1600); darkness 100 at or below 3 % light, minus 3 per % above. CO2 is a rough MQ135 estimate. You get JSON: current readings and time, bedtime, wake time, minutes until bedtime, the score the night would get if the room stayed exactly like now and dark, past nights\' scores, the last 2 hours and the hourly log of the last 24 hours (it can have gaps). Use the past nights and how the readings drift (CO2 builds up overnight with a closed door, temperature falls after midnight) to predict. Reply in plain text, max 150 words: line 1 "Tonight: about NN/100 (likely NN-NN)"; line 2 the main reason; then "To reach 90-100:" with up to 3 concrete steps, each with a target number and how long it takes (e.g. "open the window 15-20 min: CO2 under 850 ppm"), then the total time counted from now. If 90+ is already likely, say what keeps it there instead. No medical advice, no markdown headings.';
+$('aip').onclick=()=>aiDo($('aip'),$('aipo'),'Predicting tonight...',PRED,async()=>{
+  await loadHist();const now=hm(S.time.slice(0,5)),bed=hm(S.bed);
+  return {now:{date:S.date,time:S.time.slice(0,5),temp_c:S.t,humidity_pct:S.h,co2_ppm:S.ppm,light_pct:S.lgt},
+    bedtime:S.bed,wake:S.wake,minutes_until_bedtime:((bed.h*60+bed.m)-(now.h*60+now.m)+1440)%1440,
+    score_if_room_stays_like_now_and_dark:S.t==null?null:nightScore(S.t,S.h,S.ppm,0),
+    past_nights:pastNights(),
+    last_2h:last2h(),last_24h_hourly:h24()}});
+function last2h(){return {temp_c:stats(H.t,.1),humidity_pct:stats(H.h,1),co2_ppm:stats(H.p,1),light_pct:stats(H.l,1)}}
+function h24(){return H.log.filter(r=>r[0]>Date.parse(S.date+'T'+S.time+'Z')/3600e3-25).map(r=>({hour:r[0]%24,temp_c:r[1]/10,humidity_pct:r[2],co2_ppm:r[3],light_pct:r[4]}))}
+
+// ---- reminders (kept on Sleepy: it rings and shows them on its screen) ----
+const RP=['Once','Every day','Every week','Every month','Every year'],RPRE={10:'10 min before',60:'1 hour before',1440:'1 day before',10080:'1 week before'};
+let REM=[],lastRm='';
+function rdate(u){   // Sleepy's local time, stored as if UTC
+  return new Date(u*1000).toLocaleString(document.documentElement.lang=='ar'?'ar':'en-GB',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:H12,timeZone:'UTC'})}
+function remList(j){if(!j||!j.r)return;REM=j.r;const L=$('rml');L.textContent='';
+  if(!REM.length){const m=document.createElement('div');m.className='m';m.textContent='No reminders yet.';L.appendChild(m);return}
+  REM.map((r,i)=>({r,i})).sort((a,b)=>(a.r.nx||9e9)-(b.r.nx||9e9)).forEach(({r,i})=>{
+    const row=document.createElement('div'),t=document.createElement('span'),b=document.createElement('b'),x=document.createElement('button');
+    row.className='r rem';b.textContent=r.n;t.appendChild(b);
+    [r.nx?rdate(r.nx):'',RP[r.rp],RPRE[r.pre]||''].filter(Boolean).forEach(v=>{const s=document.createElement('small');s.textContent=v;t.appendChild(s)});
+    x.textContent='Delete';x.onclick=()=>api('/api/rem',{method:'POST',body:new URLSearchParams({del:i,n:r.n})}).then(remList).catch(()=>{});
+    row.append(t,x);L.appendChild(row)})}
+async function loadRem(){try{remList(await api('/api/rem'))}catch(e){}}
+$('rma').onclick=async()=>{const n=$('rmn').value.trim(),dv=$('rmd').value,tv=$('rmt').value,m=$('rmm'),rp=+$('rmr').value;
+  if(!n){m.textContent='Type what to remind you about.';return}
+  if(window.Notification&&Notification.permission=='default')Notification.requestPermission();
+  if(!dv||!tv){m.textContent='Pick a date and time.';return}
+  const a=dv.split('-').map(Number),t=hm(tv),pre=+$('rmp').value;
+  if(!rp&&S.date){const now=Date.parse(S.date+'T'+S.time.slice(0,5)+'Z'),at=Date.UTC(a[0],a[1]-1,a[2],t.h,t.m);
+    if(at<=now){m.textContent='That time has already passed.';return}
+    if(at-pre*6e4<=now){m.textContent='Too late to alert that early. Pick a shorter alert time.';return}}
+  try{const j=await api('/api/rem',{method:'POST',body:new URLSearchParams({add:1,n,y:Math.max(2000,a[0]),mo:a[1],d:a[2],h:t.h,mi:t.m,rp,pre})});
+    remList(j);if(j.err){m.textContent='Sleepy holds up to 16 reminders.';return}
+    $('rmn').value='';m.textContent='Saved'}catch(e){}};
+$('rmc').onclick=()=>{$('rmc').hidden=true;api('/api/rem?ok=1',{method:'POST'}).catch(()=>{})};
+$('ind').onclick=()=>{$('ind').classList.toggle('open');render(S)};
+$('rmd').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);   // today, local
+const SCHED='You are a friendly assistant in the app of a bedside clock. You get JSON with the current date, weekday and time, the user\'s reminders (text, the next time it happens, how it repeats, how early Sleepy alerts) and their bedtime and wake time. Summarize the schedule in plain text, max 130 words: first what is left today, then the next 7 days in date order, then important occasions further out (birthdays, anniversaries). Add one useful nudge when it fits (buy a gift before a birthday, an early event that clashes with the wake time, a packed day). If there are no reminders, say so in one line. No markdown headings.';
+$('rms').onclick=()=>aiDo($('rms'),$('rmo'),'Reading your schedule...',SCHED,async()=>{
+  await loadRem();
+  return {today:S.date,weekday:wd(Date.parse(S.date)/1000),time:S.time.slice(0,5),bedtime:S.bed,wake:S.wake,reminders:REM.map(remJ)}});
+const wd=u=>new Date(u*1000).toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'});
+const remJ=r=>({text:r.n,next:r.nx?wd(r.nx)+' '+new Date(r.nx*1000).toISOString().slice(0,16).replace('T',' '):'no more',repeats:RP[r.rp].toLowerCase(),alert:RPRE[r.pre]||'at the time'});
+
+// ---- Sleepy chat: every message carries a fresh snapshot of Sleepy's data; changes need a tap on "Do it" ----
+const CHAT='You are Sleepy, the assistant that lives in Sleepy, a bedside room monitor (ESP32 with a temperature and humidity sensor, a rough MQ135 CO2 estimate, a light sensor, an LED night light strip, a buzzer, a clock and a touch screen). Speak as Sleepy: first person, warm, brief. Answer questions about the user\'s room, sleep environment, reminders, light schedule and Sleepy itself from the live data below. It is refreshed with every message; times are Sleepy\'s local time. Scores (0-100) rate the ROOM, not the person\'s sleep. Room score: temperature 40% + humidity 25% + CO2 35%. Sleep score: average over the hours between bedtime and wake time of temperature 35% + humidity 20% + CO2 30% + darkness 15%. Sub-scores: temperature 100 inside 16-20 C, minus 12 per C outside; humidity 100 inside 40-60 %, minus 2.5 per % outside; CO2 100 at or below 800 ppm, minus 1 per 8 ppm above; darkness 100 at or below 3 % light, minus 3 per % above. If data is missing, say so; never invent readings.\n\n'+
+'CHANGING THINGS: you can propose changes. When the user asks for a change (or clearly wants one), say in one short sentence what you will change, then end your reply with exactly one block:\n```actions\n[{"do":"light","on":true,"hue":20,"brightness":30}]\n```\nThe app shows the change and applies it only when the user taps Do it, so never say it is already done. No block when the user only asks a question. Past proposals show their outcome in [brackets]. Resolve relative dates ("Friday", "tomorrow", "tonight") from now.date and now.weekday. Actions (* = required):\n'+
+'- light: on* (true/false), hue (0-255 colour wheel: 0 red, 8 sunset, 20 amber, 42 yellow, 85 green, 150 ocean, 170 blue, 205 lavender, 235 rose), brightness (0-100 %)\n'+
+'- light_schedule_add: time* "HH:MM", days* ("daily", "weekdays" = Mon-Fri, "weekends" = Sat-Sun, or a list like ["sun","mon"]), on* (true/false), hue, brightness. A window (on 21:00, off 23:30) is two entries. Max 8 entries.\n'+
+'- light_schedule_delete: id* (from light_schedule)\n'+
+'- reminder_add: text* (max 40 characters), date* "YYYY-MM-DD" (the first time it happens), time* "HH:MM", repeat ("once", "daily", "weekly", "monthly", "yearly"; default once), alert_min (0, 10, 60, 1440 or 10080; default 0). Max 16.\n'+
+'- reminder_delete: id* (from reminders)\n'+
+'- sleep_schedule: bedtime "HH:MM", wake "HH:MM", chimes (true/false)\n'+
+'- focus_timer: start (true starts, false stops), focus_min (1-60), break_min (1-30)\n'+
+'- screen: auto_brightness (true/false), brightness (0-100), dark (true/false)\n'+
+'- wake_light: on (true/false), fade_min (5-60), stay_min (0-60), color (0 sunrise, 1 warm white, 2 soft pink, 3 cool white)\n'+
+'- warnings: on (true/false), co2_limit (600-3000 ppm), temp_limit (20-35 C)\n'+
+'You cannot change the PIN, WiFi, hotspot password or clock, or reset Sleepy: say where in the app to do it (Settings tab). App tabs: Home (room score, readings, reminders, focus timer), Trends (charts, sleep advice), Sleepy (this chat), Controls (night light, light schedule, bedtime and wake-up, screen brightness), Settings (warnings, wake-up light, units, WiFi, PIN, AI key, backup).\n'+
+'Answer in plain text, short (under 120 words unless asked for more), no markdown headings, no medical diagnoses.\n\nSleepy data now (JSON):\n';
+const T=s=>window.PVT?PVT(s):s;
+const L=(en,ar)=>document.documentElement.lang=='ar'?ar:en;
+const PREH=[['Amber','كهرماني',20],['Sunset','غروب',8],['Forest','غابة',85],['Ocean','محيط',150],['Lavender','لافندر',205],['Rose','وردي',235]];
+const DAYE=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DAYA=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const DAYSETS={127:['Every day','كل يوم'],62:['Mon to Fri','الاثنين إلى الجمعة'],65:['Sat and Sun','السبت والأحد'],31:['Sun to Thu','الأحد إلى الخميس'],96:['Fri and Sat','الجمعة والسبت']};
+function hueName(h){let b=PREH[0],d=999;PREH.forEach(p=>{const x=Math.min(Math.abs(p[2]-h),256-Math.abs(p[2]-h));if(x<d){d=x;b=p}});return L(b[0],b[1])}
+function sw(h){return '<i class="sw" style="background:hsl('+Math.round(h*360/255)+',100%,50%)"></i>'}
+function daysLabel(m){if(DAYSETS[m])return L(...DAYSETS[m]);const n=L(DAYE,DAYA);return n.filter((_,i)=>m>>i&1).join(', ')}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---- light schedule card ----
+let LS=[];
+function lsList(j){if(!j||!j.l)return;LS=j.l;const box=$('lsl');box.textContent='';
+  if(!LS.length){const m=document.createElement('div');m.className='m';m.textContent='No light times yet.';box.appendChild(m);return}
+  LS.map((e,i)=>({e,i})).sort((a,b)=>a.e.h*60+a.e.mi-b.e.h*60-b.e.mi).forEach(({e,i})=>{
+    const row=document.createElement('div'),t=document.createElement('span'),x=document.createElement('button');row.className='r rem';
+    t.innerHTML='<b>'+esc(ft(p2(e.h)+':'+p2(e.mi)))+'</b><small>'+esc(daysLabel(e.days))+'</small><small>'+(e.on?sw(e.hue)+esc(L('On','تشغيل')+' · '+hueName(e.hue)+' · '+Math.round(e.bri/2.55)+'%'):esc(L('Off','إطفاء')))+'</small>';
+    x.textContent='Delete';x.onclick=()=>api('/api/lsch',{method:'POST',body:new URLSearchParams({del:i,t:p2(e.h)+':'+p2(e.mi)})}).then(lsList).catch(()=>{});
+    row.append(t,x);box.appendChild(row)})}
+async function loadLs(){try{lsList(await api('/api/lsch'))}catch(e){}}
+$('lso').onchange=()=>{$('lsc').disabled=$('lsb').disabled=$('lso').value=='0'};
+$('lsb').oninput=()=>{$('lsbv').textContent=$('lsb').value+'%'};
+$('lsa').onclick=async()=>{const tv=$('lst').value,m=$('lsm');if(!tv){m.textContent='Pick a time.';return}const t=hm(tv);
+  try{const j=await api('/api/lsch',{method:'POST',body:new URLSearchParams({add:1,h:t.h,mi:t.m,days:$('lsd').value,on:$('lso').value,hue:$('lsc').value,bri:Math.round($('lsb').value*2.55)})});
+    lsList(j);m.textContent=j.err?'Sleepy holds up to 8 light times.':'Saved'}catch(e){}};
+
+// ---- what Sleepy may change: each action is checked and turned into exact settings before it is shown ----
+const p2=n=>String(n).padStart(2,'0');
+const nm=(v,lo,hi)=>v==null||v===''||isNaN(+v)?null:Math.max(lo,Math.min(hi,Math.round(+v)));
+const yes=v=>v==null?null:typeof v=='boolean'?v:/^(1|true|on|yes)$/i.test(String(v));
+const hhmm=v=>{const m=/^([01]?\d|2[0-3]):([0-5]\d)$/.exec(String(v||'').trim());return m?{h:+m[1],m:+m[2]}:null};
+const onoff=b=>b?L('on','تشغيل'):L('off','إيقاف');
+const nowMs=()=>Date.parse(S.date+'T'+S.time.slice(0,5)+'Z');
+function need(c,msg){if(!c)throw new Error(msg)}
+function daysMask(d){if(d==null)return 127;if(typeof d=='number')return d&127;
+  if(typeof d=='string'){const s=d.toLowerCase();if(/daily|every|all/.test(s))return 127;if(/weekday/.test(s))return 62;if(/weekend/.test(s))return 65;d=s.split(/[\s,]+/)}
+  let m=0;(Array.isArray(d)?d:[]).forEach(x=>{const i=DAYE.findIndex(n=>String(x).toLowerCase().startsWith(n.toLowerCase()));if(i>=0)m|=1<<i});return m}
+const setRun=p=>api('/api/set?'+new URLSearchParams(p),{method:'POST'}).then(render);
+const ACT={
+  light:{v:a=>{const on=yes(a.on);need(on!=null,'on is missing');const p={lon:+on};if(on){const h=nm(a.hue,0,255),b=nm(a.brightness,0,100);if(h!=null)p.lh=h;if(b!=null)p.lb=Math.round(b*2.55)}return p},
+    say:p=>p.lon?L('Night light on','تشغيل ضوء الليل')+(p.lh!=null?': '+sw(p.lh)+hueName(p.lh):'')+(p.lb!=null?', '+Math.round(p.lb/2.55)+'%':''):L('Night light off','إطفاء ضوء الليل'),run:setRun},
+  screen:{v:a=>{const p={},au=yes(a.auto_brightness),b=nm(a.brightness,0,100),dk=yes(a.dark);if(au!=null)p.ab=+au;if(b!=null){p.mb=Math.round(b*2.55);if(au==null)p.ab=0}if(dk!=null)p.dk=+dk;need(Object.keys(p).length,'nothing to change');return p},
+    say:p=>[p.ab!=null?L('Auto screen brightness ','السطوع التلقائي للشاشة: ')+onoff(p.ab):'',p.mb!=null?L('Screen brightness ','سطوع الشاشة ')+Math.round(p.mb/2.55)+'%':'',p.dk!=null?L('Dark screen ','الشاشة الداكنة: ')+onoff(p.dk):''].filter(Boolean).join(', '),run:setRun},
+  sleep_schedule:{v:a=>{const p={},b=hhmm(a.bedtime),w=hhmm(a.wake),c=yes(a.chimes);if(b){p.bh=b.h;p.bm=b.m}if(w){p.wh=w.h;p.wm=w.m}if(c!=null)p.so=+c;need(Object.keys(p).length,'nothing to change');return p},
+    say:p=>[p.bh!=null?L('Bedtime ','وقت النوم ')+ft(p2(p.bh)+':'+p2(p.bm)):'',p.wh!=null?L('Wake-up ','الاستيقاظ ')+ft(p2(p.wh)+':'+p2(p.wm)):'',p.so!=null?L('Chimes ','نغمات التنبيه: ')+onoff(p.so):''].filter(Boolean).join(', '),run:setRun},
+  focus_timer:{v:a=>{const p={},f=nm(a.focus_min,1,60),b=nm(a.break_min,1,30),s=yes(a.start);if(f!=null)p.pw=f;if(b!=null)p.pb=b;if(s!=null)p.pa=+s;need(Object.keys(p).length,'nothing to change');return p},
+    say:p=>[p.pw!=null?L('Focus ','التركيز ')+p.pw+L(' min',' دقيقة'):'',p.pb!=null?L('Break ','الاستراحة ')+p.pb+L(' min',' دقيقة'):'',p.pa!=null?(p.pa?L('Start the focus timer','بدء مؤقت التركيز'):L('Stop the focus timer','إيقاف مؤقت التركيز')):''].filter(Boolean).join(', '),run:setRun},
+  wake_light:{v:a=>{const p={},o=yes(a.on),f=nm(a.fade_min,5,60),s=nm(a.stay_min,0,60),c=nm(a.color,0,3);if(o!=null)p.wl=+o;if(f!=null)p.wr=f;if(s!=null)p.wk=s;if(c!=null)p.wc=c;need(Object.keys(p).length,'nothing to change');return p},
+    say:p=>[p.wl!=null?L('Wake-up light ','ضوء الاستيقاظ: ')+onoff(p.wl):'',p.wr!=null?L('fade in ','التدرج ')+p.wr+L(' min',' دقيقة'):'',p.wk!=null?L('stay on ','يبقى ')+p.wk+L(' min',' دقيقة'):'',p.wc!=null?L(['Sunrise','Warm white','Soft pink','Cool white'],['شروق الشمس','أبيض دافئ','وردي هادئ','أبيض بارد'])[p.wc]:''].filter(Boolean).join(', '),run:setRun},
+  warnings:{v:a=>{const p={},o=yes(a.on),c=nm(a.co2_limit,600,3000),t=nm(a.temp_limit,20,35);if(o!=null)p.alr=+o;if(c!=null)p.ac=c;if(t!=null)p.at=t;need(Object.keys(p).length,'nothing to change');return p},
+    say:p=>[p.alr!=null?L('Warnings ','التحذيرات: ')+onoff(p.alr):'',p.ac!=null?L('Air warning at ','تحذير الهواء عند ')+p.ac+' ppm':'',p.at!=null?L('Heat warning at ','تحذير الحرارة عند ')+p.at+' °C':''].filter(Boolean).join(', '),run:setRun},
+  reminder_add:{v:a=>{const n=String(a.text||'').trim().slice(0,40),d=/^(\d{4})-(\d\d)-(\d\d)$/.exec(a.date||''),t=hhmm(a.time),rp=Math.max(0,['once','daily','weekly','monthly','yearly'].indexOf(String(a.repeat||'once').toLowerCase())),pre=[0,10,60,1440,10080].includes(+a.alert_min)?+a.alert_min:0;
+      need(n,'text is missing');need(d&&t,'date or time is missing');const p={add:1,n,y:Math.max(2000,+d[1]),mo:+d[2],d:+d[3],h:t.h,mi:t.m,rp,pre};
+      if(!rp){const at=Date.UTC(+d[1],+d[2]-1,+d[3],t.h,t.m);need(at-pre*6e4>nowMs(),'that time has already passed')}need(REM.length<16,'Sleepy already holds 16 reminders');return p},
+    say:p=>L('Reminder: ','تذكير: ')+'"'+esc(p.n)+'", '+esc(rdate(Date.UTC(p.y,p.mo-1,p.d,p.h,p.mi)/1000))+', '+esc(T(RP[p.rp]))+(p.pre?', '+esc(T(RPRE[p.pre])):''),
+    run:p=>api('/api/rem',{method:'POST',body:new URLSearchParams(p)}).then(j=>{remList(j);if(j.err)throw new Error('Sleepy is full')})},
+  reminder_delete:{v:a=>{const r=REM[a.id];need(r,'no such reminder');return {del:+a.id,n:r.n}},say:p=>L('Delete reminder "','حذف التذكير "')+esc(p.n)+'"',
+    run:p=>api('/api/rem',{method:'POST',body:new URLSearchParams(p)}).then(remList)},
+  light_schedule_add:{v:a=>{const t=hhmm(a.time),on=yes(a.on),m=daysMask(a.days);need(t,'time is missing');need(on!=null,'on is missing');need(m,'no days');need(LS.length<8,'Sleepy already holds 8 light times');
+      const p={add:1,h:t.h,mi:t.m,days:m,on:+on};if(on){p.hue=nm(a.hue,0,255)??S.lh;const b=nm(a.brightness,0,100);p.bri=b==null?S.lb:Math.round(b*2.55)}return p},
+    say:p=>L('Light schedule: ','جدول الإضاءة: ')+esc(ft(p2(p.h)+':'+p2(p.mi)))+' '+esc(daysLabel(p.days))+', '+(p.on?L('on ','تشغيل ')+sw(p.hue)+hueName(p.hue)+' '+Math.round(p.bri/2.55)+'%':L('off','إطفاء')),
+    run:p=>api('/api/lsch',{method:'POST',body:new URLSearchParams(p)}).then(j=>{lsList(j);if(j.err)throw new Error('Sleepy is full')})},
+  light_schedule_delete:{v:a=>{const e=LS[a.id];need(e,'no such light time');return {del:+a.id,t:p2(e.h)+':'+p2(e.mi),days:e.days,on:e.on}},
+    say:p=>L('Delete light time ','حذف وقت الإضاءة ')+esc(ft(p.t))+' '+esc(daysLabel(p.days)),run:p=>api('/api/lsch',{method:'POST',body:new URLSearchParams({del:p.del,t:p.t})}).then(lsList)}
+};
+// pull the ```actions block out of a reply; returns the text to show and the checked actions
+function parseActs(t){
+  const m=/```\s*actions?\s*([\s\S]*?)```/i.exec(t)||/<actions>([\s\S]*?)<\/actions>/i.exec(t);
+  if(!m)return {text:t.trim()};
+  let raw=[];try{raw=JSON.parse(m[1].trim())}catch(e){}if(!Array.isArray(raw))raw=[raw];
+  const ok=[],bad=[];
+  raw.forEach(a=>{const k=a&&ACT[a.do];if(!k){bad.push(L('not something I can change','ليس شيئًا يمكنني تغييره')+(a&&a.do?' ('+a.do+')':''));return}
+    try{const p=k.v(a);ok.push({do:a.do,p})}catch(e){bad.push(a.do+': '+e.message)}});
+  return {text:t.replace(m[0],'').trim(),raw,acts:ok,bad}}
+
+// ---- chat ----
+let CH=[];try{CH=JSON.parse(localStorage.sleepyChat||'[]');CH.forEach(m=>{if(m.acts&&!m.st)m.st='exp'})}catch(e){CH=[]}
+const CHIPS=['How was my room last night?','Turn the night light on, warm and dim','Light on at 9 pm every evening, off at 11:30 pm',"What's on my schedule this week?"];
+function saveChat(){localStorage.sleepyChat=JSON.stringify(CH.slice(-40))}
+async function sleepyNow(){
+  await Promise.all([loadHist(),loadRem(),loadLs()]);let i={};try{i=await api('/api/info')}catch(e){}
+  return {now:{date:S.date,weekday:wd(Date.parse(S.date)/1000),time:S.time.slice(0,5),temp_c:S.t,humidity_pct:S.h,co2_ppm:S.ppm,light_pct:S.lgt},
+    scores:{room:S.rs,temp:S.rt,humidity:S.rh,air:S.rc,last_night_sleep:S.ss<0?null:S.ss,last_night_hours:S.sn,device_tip:S.tip},
+    active_warning:S.al||null,reminder_ringing:S.rm||null,
+    sleep_schedule:{bedtime:S.bed,wake:S.wake,chimes:!!S.so},wake_light:{on:!!S.wl,fade_min:S.wr,stay_on_min:S.wk,color:S.wc},
+    warnings:{on:!!S.ae,co2_limit_ppm:S.ac,temp_limit_c:S.at,beeps:false},
+    night_light:{on:!!S.lon,hue:S.lh,colour:hueName(S.lh),brightness_pct:Math.round(S.lb/2.55)},screen:{auto_brightness:!!S.ab,brightness_pct:Math.round(S.mb/2.55),dark:!!S.dk},
+    focus_timer:{running:!!S.pa,phase:S.pa?(S.pp?'break':'focus'):null,seconds_left:S.left,focus_min:S.pw,break_min:S.pb},
+    wifi:{connected:!!S.sta,network:S.ssid||null,setup_hotspot_on:!!S.ap},
+    device:{uptime_min:i.up==null?null:Math.round(i.up/60),co2_values_simulated:!!i.sim,hours_logged:i.logn},
+    reminders:REM.map((r,id)=>({id,...remJ(r)})),
+    light_schedule:LS.map((e,id)=>({id,time:p2(e.h)+':'+p2(e.mi),days:DAYE.filter((_,k)=>e.days>>k&1).join(','),on:!!e.on,hue:e.hue,brightness_pct:Math.round(e.bri/2.55)})),
+    past_nights:pastNights(),daily_summary:daily(),last_2h:last2h(),last_24h_hourly:h24()}}
+function turnText(m){
+  if(m.role!='assistant'||!m.raw)return m.content;
+  const st=m.st=='done'?'The user tapped Do it. Result: '+m.res.join('; '):m.st=='no'?'The user tapped Not now; nothing changed.':'Not applied.';
+  return m.content+'\n```actions\n'+JSON.stringify(m.raw)+'\n```\n['+st+']'}
+function bubble(cls,txt){const d=document.createElement('div');d.className='msg '+cls;d.textContent=txt;return d}
+function actCard(m){
+  const c=document.createElement('div');c.className='act';
+  let h='<div class="acth">'+esc(L('Sleepy suggests:','سليبي يقترح:'))+'</div><ul>'+m.acts.map((a,i)=>'<li>'+(m.res&&m.res[i]?(m.ok[i]?'✓ ':'✗ '):'• ')+ACT[a.do].say(a.p)+(m.res&&m.res[i]&&!m.ok[i]?' <em>'+esc(m.res[i])+'</em>':'')+'</li>').join('')+'</ul>';
+  if(m.bad&&m.bad.length)h+='<div class="m">'+esc(L('Skipped: ','تم تجاهل: ')+m.bad.join('; '))+'</div>';
+  if(!m.st)h+='<div class="actb"><button class="on">'+esc(L('Do it','نفّذ'))+'</button><button>'+esc(L('Not now','ليس الآن'))+'</button></div>';
+  else h+='<div class="m">'+esc(m.st=='busy'?L('Working...','جارٍ التنفيذ...'):m.st=='done'?L('Done.','تم.'):m.st=='no'?L('You said not now.','اخترت «ليس الآن».'):L('This suggestion expired. Ask again.','انتهت صلاحية هذا الاقتراح. اسأل مرة أخرى.'))+'</div>';
+  c.innerHTML=h;
+  if(!m.st){const b=c.querySelectorAll('.actb button');b[0].onclick=()=>runActs(m);b[1].onclick=()=>{m.st='no';saveChat();chatShow()}}
+  return c}
+async function runActs(m){
+  m.st='busy';chatShow();m.res=[];m.ok=[];
+  for(const a of m.acts){try{await ACT[a.do].run(a.p);m.res.push('ok');m.ok.push(1)}catch(e){m.res.push(String(e.message||e));m.ok.push(0)}}
+  m.st='done';saveChat();chatShow();poll()}
+function chatShow(){const c=$('chat');c.textContent='';
+  if(!CH.length){const e=document.createElement('div');e.id='cempty';
+    e.innerHTML='<div class="av"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></div><b>'+esc(T("Hi, I'm Sleepy."))+'</b><p>'+esc(T('Ask me about your room or your sleep, or tell me what to change: lights, reminders, bedtime.'))+'</p><div id="chips"></div><p class="m">'+esc(T("Your messages and Sleepy's data go from this phone to Groq or Claude."))+'</p>';
+    CHIPS.forEach(q=>{const b=document.createElement('button');b.textContent=T(q);b.onclick=()=>chatSend(b.textContent);e.querySelector('#chips').appendChild(b)});
+    c.appendChild(e);return}
+  CH.forEach(m=>{if(m.role=='user'){c.appendChild(bubble('me',m.content));return}
+    const w=document.createElement('div');w.className='who';w.textContent='Sleepy';c.appendChild(w);
+    if(m.content)c.appendChild(bubble('bot',m.content));if(m.acts&&m.acts.length)c.appendChild(actCard(m));else if(m.bad&&m.bad.length)c.appendChild(bubble('bot err',L('Skipped: ','تم تجاهل: ')+m.bad.join('; ')))});
+  c.scrollTop=c.scrollHeight}
+async function chatSend(q){
+  q=(q||'').trim();if(!q||aiBusy||!S.time)return;
+  const c=$('chat');
+  if(!localStorage.sleepyKey){chatShow();c.appendChild(bubble('bot err',T('Add your Groq or Anthropic key first: Settings > Advanced > Sleep advice setup.')));c.scrollTop=c.scrollHeight;return}
+  $('cq').value='';CH.push({role:'user',content:q});chatShow();
+  const w=document.createElement('div');w.className='msg bot typing';w.innerHTML='<i></i><i></i><i></i>';c.appendChild(w);c.scrollTop=c.scrollHeight;
+  aiBusy=1;$('cs').disabled=true;
+  try{const turns=CH.slice(-12).map(m=>({role:m.role,content:turnText(m)}));while(turns.length&&turns[0].role!='user')turns.shift();
+    const r=parseActs(await ask(CHAT+JSON.stringify(await sleepyNow()),turns));
+    CH.push({role:'assistant',content:r.text,raw:r.raw,acts:r.acts,bad:r.bad});saveChat();chatShow()}
+  catch(e){CH.pop();chatShow();$('cq').value=q;c.appendChild(bubble('bot err','Could not analyze: '+(e.message||e)+'\n(Is this phone online, and is the key right?)'));c.scrollTop=c.scrollHeight}
+  aiBusy=0;$('cs').disabled=false}
+$('cs').onclick=()=>chatSend($('cq').value);
+$('cq').onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing){e.preventDefault();chatSend($('cq').value)}};
+$('cclr').onclick=()=>{CH=[];localStorage.removeItem('sleepyChat');chatShow()};
+// keyboard: hide the tab bar while typing; on iOS lift the chat above the keyboard
+$('cq').onfocus=()=>document.body.classList.add('typing');$('cq').onblur=()=>setTimeout(()=>document.body.classList.remove('typing'),100);
+if(window.visualViewport){const kb=()=>{document.documentElement.style.setProperty('--kb',Math.max(0,innerHeight-visualViewport.height-visualViewport.offsetTop)+'px');$('chat').scrollTop=$('chat').scrollHeight};visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}
+chatShow();
 
 function daily(){const D={},L=H.log;if(!L.length)return[];const last=Math.floor(L[L.length-1][0]/24);
   L.forEach(r=>{const k=Math.floor(r[0]/24),o=D[k]||(D[k]={n:0,t:0,h:0,p:0,l:0,tm:-99,pm:0});o.n++;o.t+=r[1]/10;o.h+=r[2];o.p+=r[3];o.l+=r[4];o.tm=Math.max(o.tm,r[1]/10);o.pm=Math.max(o.pm,r[3])});
@@ -394,7 +680,6 @@ const num=(id,k,lo,hi)=>$(id).onchange=e=>{const v=Math.max(lo,Math.min(hi,+e.ta
 num('ac','ac',600,3000);num('at','at',20,35);num('wr','wr',5,60);num('wk','wk',0,60);
 $('wc').onchange=e=>send({wc:e.target.value});
 $('ale').onclick=()=>{S.ae=!S.ae;tog('ale',S.ae);send({alr:+S.ae});if(S.ae&&window.Notification&&Notification.permission=='default')Notification.requestPermission()};
-$('aq').onclick=()=>{S.aq=!S.aq;tog('aq',S.aq);send({aq:+S.aq})};
 $('wl').onclick=()=>{S.wl=!S.wl;tog('wl',S.wl);send({wl:+S.wl})};
 $('unit').textContent=F?'°F':'°C';$('hfmt').textContent=H12?'12 h':'24 h';
 $('unit').onclick=()=>{F=!F;localStorage.sleepyF=F?1:0;$('unit').textContent=F?'°F':'°C';render(S);draw()};
@@ -429,5 +714,5 @@ $('rsf').onchange=async e=>{const f=e.target.files[0];if(!f)return;
 $('rst').onclick=async()=>{if(!confirm('Erase ALL settings, the WiFi login and the history, then restart Sleepy?'))return;
   try{await api('/api/reset?confirm=1',{method:'POST'});localStorage.removeItem('sleepyPin');$('bkm').textContent='Resetting. Sleepy will open its Sleepy hotspot; join it and open 192.168.4.1.'}catch(x){}};
 
-poll();loadHist();setInterval(poll,2000);setInterval(loadHist,30000);addEventListener('resize',draw);
+poll();loadHist();loadRem();loadLs();setInterval(poll,2000);setInterval(loadHist,30000);setInterval(loadRem,60000);addEventListener('resize',draw);
 </script></body></html>

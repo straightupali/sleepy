@@ -25,13 +25,20 @@ Sleepy serves a phone page: live readings, room score, sleep score, 2-hour chart
 - **PIN:** the page asks for the 6-digit PIN shown on Sleepy under Settings > MORE (tap it there to change it). 5 wrong tries lock it for 30 s.
 - **Install:** "Add to Home Screen" gives it an icon and full-screen mode.
 
+## Reminders
+Add occasions on the phone page (Home > Reminders): text, date, time, repeat (once, daily, weekly, monthly, yearly) and how early to ring (at the time up to 1 week before). Sleepy keeps up to 16 and remembers them through restarts. When one is due, it beeps for a minute and shows the reminder until you tap the screen or tap the blue reminder pill at the top of the phone page. The next one is shown under the date on the clock page. One-time reminders delete themselves after they pass. Sleepy's screen can only show English letters, so other text appears there as "Reminder (see phone)".
+
 ## Scores
 - **Room score (now):** temperature 40%, humidity 25%, CO2 35%. Ideal bands: 16-20 C, 40-60 %, under 800 ppm.
 - **Sleep score:** the same, plus darkness (15%), averaged over the hourly log between bedtime and wake time of the latest night. It rates the room, not your sleep. The log keeps 48 hours in NVS.
 - CO2 comes from the MQ135 and is only roughly calibrated.
 
 ## AI analysis
-The page sends the readings (no personal info) straight from your phone to Groq (key starts `gsk_`) or the Claude API (any other key) and shows the answer. Paste the key into the page once; it is stored only in that phone's browser, never on Sleepy. Use a key with a spend limit. Needs internet on the phone, so it won't work while the phone is only on the Sleepy hotspot without mobile data. The models are `GROQ_PREF` (preference list; the page uses the first one your Groq key can access) and `MODEL` at the top of the script in `dashboard/base.html`.
+**Sleepy tab:** a full-page chat with Sleepy, the assistant. Every message sends a fresh snapshot of Sleepy's data (readings, scores, 7-day history, settings, reminders, light schedule, device status) along with your question. Sleepy can also propose changes: night light, light schedule, reminders, bedtime and wake-up, focus timer, screen, wake-up light and warnings. The page checks each change, shows exactly what will happen, and applies it only when you tap **Do it**. It cannot change the PIN, WiFi, hotspot password or clock, or reset Sleepy. The conversation is kept on the phone; **New chat** clears it.
+
+**Light schedule** (Controls): switch the night light on or off at set times on chosen days (up to 8). A manual change holds until the next scheduled time. Times missed while Sleepy is off are skipped.
+
+Three buttons: **Analyze my room**, **Predict tonight's score** (an estimate for tonight plus the steps and time needed to reach 90-100) and **Summarize my schedule** (your reminders, today and the coming days). The page sends the readings or reminders straight from your phone to Groq (key starts `gsk_`) or the Claude API (any other key) and shows the answer. Paste the key into the page once; it is stored only in that phone's browser, never on Sleepy. Use a key with a spend limit. Needs internet on the phone, so it won't work while the phone is only on the Sleepy hotspot without mobile data. The models are `GROQ_PREF` (preference list; the page uses the first one your Groq key can access) and `MODEL` at the top of the script in `dashboard/base.html`.
 
 
 ## Phone dashboard source

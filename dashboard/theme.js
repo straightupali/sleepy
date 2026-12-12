@@ -21,7 +21,7 @@ var css = H + '{background:#f3f6fa;color-scheme:light}html[data-theme=dark]{colo
   L + '#pinbox{background:#f3f6faf2}' + L + '#pinbox div{background:#fff}' +
   L + '#lon,' + L + '#ab,' + L + '#so,' + L + '#dk,' + L + '#ale,' + L + '#wl,' + L + '#aut,' + L + '#aq{background:#c5d1de}' +
   L + '#lon::after,' + L + '#ab::after,' + L + '#so::after,' + L + '#dk::after,' + L + '#ale::after,' + L + '#wl::after,' + L + '#aut::after,' + L + '#aq::after{background:#fff}' +
-  L + '.net .sig i{background:#c5d1de}' +
+  L + '.net .sig i{background:#c5d1de}' + L + '.rem{border-top-color:#e1e8f0}' + L + '.msg.bot{background:#e8eef5;color:#14202e}' + H + '.msg.me{background:#2f7fc4;color:#fff}' + L + '.msg.err{background:#fbdde2;color:#b3263c}' + L + '.act{background:#fff;border-color:#dde5ee}' + L + '.acth,' + L + '#cempty{color:#5b6b7c}' + L + '#cempty b{color:#14202e}' + L + '#cempty .av,' + L + '#cclr{background:#e8eef5}' + L + '#ind{background:#fbdde2;color:#b3263c}' + H + '#rmc{background:#2f7fc4;color:#fff}' + L + 'input[type=date]{color:#14202e;background:#e8eef5}' +
   L + 'h2.ico::before,' + L + 'details.grp>summary b.ico::before{background:#2f7fc4}' +
   L + '#tb{background:#ffffffee;border-top-color:#dde5ee}' + L + '#tb button{color:#5b6b7c}' + H + '#tb button[aria-selected=true]{color:#2f7fc4}' + H + '#tb svg circle[fill]{fill:#fff}' +
   L + 'details.grp{background:#fff;box-shadow:0 0 0 1px #e1e8f0}' + L + 'details.grp>summary span{color:#5b6b7c}' + L + 'details.grp .c{border-top-color:#e1e8f0;box-shadow:none}' +

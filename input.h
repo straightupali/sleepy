@@ -25,6 +25,10 @@ void handleTouch() {
   bool t = tft.getTouch(&x, &y);
   if (t) { x = 320 - x; lastTouchMs = millis(); }                                   // mirror X for flipped panel
 
+  if (remShow) {                                        // any touch dismisses a reminder
+    if (t) { remDismiss(); wasTouched = true; }
+    return;
+  }
   if (pomoRinging) {                                    // any touch silences the alarm
     if (t) { pomoRinging = false; noTone(BUZZER); pomoAdvance(); wasTouched = true; }
     return;

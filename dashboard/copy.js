@@ -14,7 +14,7 @@ render = function (s) { if (s) { if (FW[s.tip]) s.tip = FW[s.tip]; if (FW[s.al])
 var MAP = [
   ['How well the room held up', 'Room conditions between bedtime and wake time.'],
   ['Sends the readings above', 'Sends readings (no personal info) to Groq or Claude. Runs on your first visit after wake time.'],
-  ['A red banner shows', 'A red banner shows when a limit is passed. Beeps stay silent in sleep hours if the switch is on.'],
+  ['A red banner shows', 'A red banner shows when a limit is passed. Sleepy stays silent.'],
   ['Needs the sleep schedule on', 'Needs a bedtime and wake-up time. Fades in before wake time.'],
   ['The morning run happens', 'Advice runs on your first visit after wake time.'],
   ['These only change this page', 'These only change this page, not the Sleepy screen.'],

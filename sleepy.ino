@@ -15,6 +15,7 @@
     input.h           touch routing + page dispatch
     customize.h       themes + buzzer tones + Customize screen
     wifi_page.h       WiFi scan / on-screen keyboard / connect
+    reminders.h       reminders from the phone: ring, show, NEXT line on the clock
     web_server.h      phone control (web page + API), hotspot fallback; web_ui.h = the page
     calibrate.h       optional touch + MQ135 calibration
 
@@ -35,6 +36,7 @@
 #include "wifi_page.h"
 #include "scores.h"
 #include "automations.h"
+#include "reminders.h"
 #include "web_server.h"
 #include "calibrate.h"
 
@@ -65,6 +67,8 @@ void setup() {
   loadSettings();
   if (!webPin[0]) newWebPin();
   logLoad();
+  remLoad();
+  lschLoad();
   Serial.printf("web pin %s\n", webPin);
   applyTheme(currentTheme);
   applyLight();
@@ -89,7 +93,7 @@ void loop() {
   // history sampling (runs on every page)
   if (ms - lastSampleMs >= SAMPLE_MS) {
     pushSample(); lastSampleMs = ms; checkAlerts();
-    if (currentPage == 2) drawChartPlot();
+    if (currentPage == 2 && !remShow) drawChartPlot();
   }
 
   // sleep-schedule chimes (1 Hz check)
@@ -97,6 +101,8 @@ void loop() {
     lastClkChk = ms;
     DateTime n = rtc.now();
     wakeLightTick(n);
+    remTick(n);
+    lschTick(n);
     if (schedOn && n.hour() == wakeH && n.minute() == wakeM) {
       if (!wakeFired) { playTone(alertTone); wakeFired = true; }
     } else wakeFired = false;
@@ -106,12 +112,13 @@ void loop() {
   }
   if (pomoActive && !pomoRinging && ms >= pomoEndMs) {
     pomoRinging = true;
-    if (currentPage == 3 && settingsView == 3) drawPomoAlert();
+    if (currentPage == 3 && settingsView == 3 && !remShow) drawPomoAlert();
   }
   if (pomoRinging) playTone(alertTone);     // rings until a touch dismisses it
 
-  // per-page live refresh
-  if (currentPage == 0) {
+  // per-page live refresh (not while a reminder covers the screen)
+  if (remShow) {
+  } else if (currentPage == 0) {
     DateTime now = rtc.now();
     if (now.second() != lastSecond) { drawSeconds(now); lastSecond = now.second(); }
     if (now.minute() != lastMinute) { drawTime(now);    lastMinute = now.minute(); }

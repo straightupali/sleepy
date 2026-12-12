@@ -114,6 +114,15 @@ bool backHit(int x, int y);
 // automations.h
 void checkAlerts();
 void wakeLightTick(const DateTime& n);
+void lschLoad();
+void lschTick(const DateTime& n);
+
+// reminders.h
+bool remShow = false;     // a reminder is on screen (touch dismisses it)
+void remLoad();
+void remTick(const DateTime& n);
+void remDismiss();
+void drawNextReminder(const DateTime& n);
 
 // scores.h
 void logAdd(float t, float h, float ppm, float lgt);

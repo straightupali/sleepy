@@ -1,32 +1,20 @@
 #ifndef AUTOMATIONS_H
 #define AUTOMATIONS_H
 
+#include <Preferences.h>
 #include "globals.h"
 
 // ---- air / heat alerts + sunrise wake light ----
 // limits come from the phone Settings tab: alertCo2 (ppm, clears 200 below), alertTemp (C, clears 1 below)
-#define ALERT_REPEAT_MS 1800000UL // re-beep every 30 min while the alert stays
 
-static bool inSleepWindow(int h, int m) {
-  int n = h * 60 + m, b = bedH * 60 + bedM, w = wakeH * 60 + wakeM;
-  return b <= w ? (n >= b && n < w) : (n >= b || n < w);
-}
-
-// call right after pushSample(). Sets alertMsg (shown on the phone page); beeps softly,
-// but never inside the sleep window (the page banner still shows).
+// call right after pushSample(). Sets alertMsg (the phone page's red banner). Silent: no beeps.
 void checkAlerts() {
-  static bool co2Hi = false, hot = false; static unsigned long lastBeep = 0;
+  static bool co2Hi = false, hot = false;
   int i = (histHead + HIST - 1) % HIST;
   float p = hAir[i], t = hTemp[i];
   if (p >= alertCo2) co2Hi = true; else if (p < alertCo2 - 200) co2Hi = false;
   if (!isnan(t)) { if (t >= alertTemp) hot = true; else if (t < alertTemp - 1) hot = false; }
-  bool was = alertMsg != nullptr;
   alertMsg = !alertsOn ? nullptr : co2Hi ? "CO2 is high. Open a window." : hot ? "Too hot. Cool the room." : nullptr;
-  if (alertMsg && (!was || millis() - lastBeep > ALERT_REPEAT_MS)) {
-    DateTime n = rtc.now();
-    if (!(alertQuiet && inSleepWindow(n.hour(), n.minute()))) playTone(TONE_SOFT);
-    lastBeep = millis();
-  }
 }
 
 // call once a second: fades the strip up over wakeRamp min before wake time, then restores your light
@@ -46,6 +34,50 @@ void wakeLightTick(const DateTime& n) {
   for (int i = 0; i < NUM_LEDS; i++) strip.setPixelColor(i, c);
   strip.show();
   wakeLightOn = true;
+}
+
+// ---- light schedule: switch the night light at set times (events, so a manual change holds until the next one) ----
+#define LS_MAX 8
+struct LightEv { uint8_t h, mi, days, on, hue, bri; };   // days: bit 0 = Sunday ... bit 6 = Saturday
+LightEv lsch[LS_MAX];
+int lsN = 0;
+
+void lschLoad() {
+  Preferences p; p.begin("envmon", true);
+  size_t len = p.getBytesLength("lsch");
+  if (len && len % sizeof(LightEv) == 0 && len / sizeof(LightEv) <= LS_MAX) { lsN = len / sizeof(LightEv); p.getBytes("lsch", lsch, len); }
+  p.end();
+}
+static void lschSave() {
+  Preferences p; p.begin("envmon", false);
+  if (lsN) p.putBytes("lsch", lsch, lsN * sizeof(LightEv)); else p.remove("lsch");
+  p.end();
+}
+bool lschAdd(int h, int mi, int days, int on, int hue, int bri) {
+  if (lsN >= LS_MAX || !days) return false;
+  lsch[lsN++] = { (uint8_t)h, (uint8_t)mi, (uint8_t)days, (uint8_t)on, (uint8_t)hue, (uint8_t)bri };
+  lschSave();
+  return true;
+}
+void lschDel(int i) {
+  if (i < 0 || i >= lsN) return;
+  memmove(lsch + i, lsch + i + 1, (lsN - i - 1) * sizeof(LightEv)); lsN--; lschSave();
+}
+
+// call once a second; acts on the minute
+void lschTick(const DateTime& n) {
+  static int lastMin = -1;
+  if (n.minute() == lastMin) return;
+  lastMin = n.minute();
+  for (int i = 0; i < lsN; i++) {
+    const LightEv& e = lsch[i];
+    if (e.h != n.hour() || e.mi != n.minute() || !((e.days >> n.dayOfTheWeek()) & 1)) continue;
+    lightOn = e.on;
+    if (e.on) { lightHue = e.hue; lightBri = e.bri; }
+    activePreset = -1; lightDirty = true;
+    if (!wakeLightOn) applyLight();                   // the wake light restores these values when it ends
+    if (currentPage == 3 && settingsView == 4 && !remShow) openView();
+  }
 }
 
 #endif

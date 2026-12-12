@@ -11,6 +11,7 @@ using fs::FS;                 // TFT_eSPI pulls FS.h in first; WebServer.h needs
 #include "web_ui.h"
 #include "web_icon.h"
 #include "scores.h"
+#include "reminders.h"
 
 // Phone control. On home WiFi: http://sleepy.local (or the IP shown on the WIFI screen).
 // No WiFi for AP_FALLBACK_MS: opens hotspot AP_SSID, join it and the page opens by itself (or 192.168.4.1).
@@ -67,16 +68,17 @@ static void sendState() {
   bool sta = WiFi.status() == WL_CONNECTED;
   String ssid = jsonEsc(sta ? WiFi.SSID() : String(""));
   String ip = sta ? WiFi.localIP().toString() : String("");
+  String rm = jsonEsc(remShow ? String(remMsg) : String(""));
 
   char b[1300];
-  snprintf(b, sizeof(b),
+  int len = snprintf(b, sizeof(b),
     "{\"t\":%s,\"h\":%s,\"ppm\":%d,\"lgt\":%d,"
     "\"time\":\"%02d:%02d:%02d\",\"date\":\"%04d-%02d-%02d\","
     "\"lon\":%d,\"lh\":%d,\"lb\":%d,\"ab\":%d,\"mb\":%d,"
     "\"so\":%d,\"bed\":\"%02d:%02d\",\"wake\":\"%02d:%02d\","
     "\"pa\":%d,\"pp\":%d,\"left\":%ld,\"pw\":%d,\"pb\":%d,\"th\":%d,\"dk\":%d,\"ap\":%d,"
     "\"rs\":%d,\"rt\":%d,\"rh\":%d,\"rc\":%d,\"ss\":%d,\"sn\":%d,\"tip\":\"%s\","
-    "\"sta\":%d,\"ssid\":\"%s\",\"ip\":\"%s\",\"al\":\"%s\",\"ae\":%d,\"wl\":%d,\"ac\":%d,\"at\":%d,\"aq\":%d,\"wr\":%d,\"wk\":%d,\"wc\":%d}",
+    "\"sta\":%d,\"ssid\":\"%s\",\"ip\":\"%s\",\"al\":\"%s\",\"ae\":%d,\"wl\":%d,\"ac\":%d,\"at\":%d,\"aq\":%d,\"wr\":%d,\"wk\":%d,\"wc\":%d,\"rm\":\"%s\"}",
     ts, hs, (int)ppm, readLightPct(),
     n.hour(), n.minute(), n.second(), n.year(), n.month(), n.day(),
     lightOn, lightHue, lightBri, autoBri, manualBri,
@@ -84,7 +86,8 @@ static void sendState() {
     pomoActive, pomoPhase, left, pomoWork, pomoBreak, currentTheme, darkMode, apOn,
     r.total, r.t, r.h, r.c, ss, sh, ok ? scoreTip(t, h, ppm, r) : "Sensor not reading.",
     sta, ssid.c_str(), ip.c_str(), alertMsg ? alertMsg : "", alertsOn, wakeLight,
-    alertCo2, alertTemp, alertQuiet, wakeRamp, wakeHold, wakeCol);
+    alertCo2, alertTemp, alertQuiet, wakeRamp, wakeHold, wakeCol, rm.c_str());
+  if (len >= (int)sizeof(b)) { server.send(500, "application/json", "{\"err\":\"state too long\"}"); return; }
   server.send(200, "application/json", b);
 }
 
@@ -148,7 +151,7 @@ static void applySet() {
   }
 
   // keep the device screen in step (not while someone is touching it, never the WiFi screen: it rescans)
-  if (millis() - lastTouchMs < 2000) return;
+  if (millis() - lastTouchMs < 2000 || remShow) return;
   if (redrawAll) { if (currentPage == 3) settingsView = 0; showPage(); }
   else if (currentPage == 3 && settingsView > 0 && settingsView != 6) openView();
 }
@@ -174,6 +177,60 @@ static void sendHistory() {
     if (i) s += ',';
     s += '['; s += hourLog[i].hr; s += ','; s += hourLog[i].t10; s += ','; s += hourLog[i].h;
     s += ','; s += hourLog[i].ppm; s += ','; s += hourLog[i].lgt; s += ']';
+  }
+  s += "]}";
+  server.send(200, "application/json", s);
+}
+
+// reminders: GET lists them; POST add=1&n=&y=&mo=&d=&h=&mi=&rp=&pre= adds, del=<index> deletes, ok=1 dismisses the ringing one.
+// The list's "nx" is the next time each one happens (Sleepy's local time as seconds, read it as UTC).
+static void sendRem() {
+  if (!authed()) return;
+  int v, y, mo, d, h, mi, rp, pre;
+  bool err = false;
+  if (server.method() == HTTP_POST) {
+    if (server.hasArg("add")) {
+      err = !(argInt("y", 2000, 2099, y) && argInt("mo", 1, 12, mo) && argInt("d", 1, 31, d) && argInt("h", 0, 23, h) &&
+              argInt("mi", 0, 59, mi) && argInt("rp", 0, 4, rp) && argInt("pre", 0, 10080, pre)) ||
+            !remAdd(server.arg("n").c_str(), y, mo, d, h, mi, rp, pre);
+    }
+    if (argInt("del", 0, REM_MAX - 1, v) && v < remN && server.arg("n") == rems[v].n) remDel(v);   // text must match: the list may have shifted
+    if (server.hasArg("ok")) remDismiss();
+  }
+  DateTime n = rtc.now();
+  String s; s.reserve(160 * remN + 40);
+  s += err ? "{\"err\":\"full\",\"r\":[" : "{\"r\":[";
+  for (int i = 0; i < remN; i++) {
+    const Rem& r = rems[i];
+    char b[120];
+    snprintf(b, sizeof(b), "%s{\"y\":%d,\"mo\":%d,\"d\":%d,\"h\":%d,\"mi\":%d,\"rp\":%d,\"pre\":%d,\"nx\":%lu,\"n\":\"",
+      i ? "," : "", r.y, r.mo, r.d, r.h, r.mi, r.rp, r.pre, (unsigned long)remNext(r, n));
+    s += b; s += jsonEsc(String(r.n)); s += "\"}";
+  }
+  s += "]}";
+  server.send(200, "application/json", s);
+}
+
+// light schedule: GET lists it; POST add=1&h=&mi=&days=(1-127)&on=&hue=&bri= adds, del=<index>&t=HH:MM deletes
+static void sendLsch() {
+  if (!authed()) return;
+  int v, h, mi, days, on, hue, bri;
+  bool err = false;
+  if (server.method() == HTTP_POST) {
+    if (server.hasArg("add"))
+      err = !(argInt("h", 0, 23, h) && argInt("mi", 0, 59, mi) && argInt("days", 1, 127, days) && argInt("on", 0, 1, on)) ||
+            !lschAdd(h, mi, days, on, argInt("hue", 0, 255, hue) ? hue : lightHue, argInt("bri", 0, 255, bri) ? bri : lightBri);
+    if (argInt("del", 0, LS_MAX - 1, v) && v < lsN) {
+      char t[6]; snprintf(t, sizeof(t), "%02d:%02d", lsch[v].h, lsch[v].mi);
+      if (server.arg("t") == t) lschDel(v);                    // time must match: the list may have shifted
+    }
+  }
+  String s = err ? "{\"err\":\"full\",\"l\":[" : "{\"l\":[";
+  for (int i = 0; i < lsN; i++) {
+    char b[90];
+    snprintf(b, sizeof(b), "%s{\"h\":%d,\"mi\":%d,\"days\":%d,\"on\":%d,\"hue\":%d,\"bri\":%d}",
+      i ? "," : "", lsch[i].h, lsch[i].mi, lsch[i].days, lsch[i].on, lsch[i].hue, lsch[i].bri);
+    s += b;
   }
   s += "]}";
   server.send(200, "application/json", s);
@@ -263,6 +320,8 @@ void webBegin() {
   server.on("/api/reset", HTTP_POST, doReset);
   server.on("/api/scan", HTTP_GET, sendScan);
   server.on("/api/wifi", HTTP_POST, joinWifi);
+  server.on("/api/rem", HTTP_ANY, sendRem);
+  server.on("/api/lsch", HTTP_ANY, sendLsch);
   server.on("/api/set", HTTP_POST, []() {
     if (server.arg("pin") != webPin) { sendState(); return; }   // sendState answers 401 / 429
     applySet(); sendState();
