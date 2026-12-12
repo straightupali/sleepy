@@ -32,6 +32,7 @@ var S = {
   alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
   refresh: '<path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'
 };
 function url(n) {
@@ -60,7 +61,7 @@ var css = '.ico::before{content:"";display:inline-block;width:1.2em;height:1.2em
 var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
 var H2 = { 'Live readings': 'gauge', 'Sleep score': 'moon', 'History': 'chart', 'Automations': 'bolt', 'AI analysis': 'sparkle', 'Light strip': 'bulb', 'Screen brightness': 'monitor',
-  'Sleep schedule': 'bed', 'Wake light': 'sunrise', 'AI': 'sparkle', 'Display': 'monitor', 'Security': 'shield', 'Device': 'info', 'Backup & reset': 'tool', 'Pomodoro': 'timer', 'Theme': 'palette', 'Clock': 'clock', 'WiFi': 'wifi', 'Alerts': 'bell', 'Comfort ranges': 'thermo', 'Sunrise wake light': 'sunrise',
+  'Sleep schedule': 'bed', 'Wake light': 'sunrise', 'AI': 'sparkle', 'Display': 'monitor', 'Security': 'shield', 'Device': 'info', 'Backup & reset': 'tool', 'Pomodoro': 'timer', 'Reminders': 'cal', 'Sleepy': 'moon', 'Light schedule': 'clock', 'Theme': 'palette', 'Clock': 'clock', 'WiFi': 'wifi', 'Alerts': 'bell', 'Comfort ranges': 'thermo', 'Sunrise wake light': 'sunrise',
   'Sensors': 'chip', 'Change PIN': 'key', 'Hotspot password': 'shield', 'About': 'info', 'Maintenance': 'tool' };
 var ROW = { 'Temperature': 'thermo', 'Humidity': 'drop', 'Air CO2': 'wind', 'Room light': 'sun', 'Power': 'power', 'Auto (room light)': 'sun', 'Bedtime': 'moon', 'Wake up': 'sunrise',
   'Chimes': 'bell', 'Work min': 'timer', 'Break min': 'coffee', 'Dark background': 'moon', 'Air & heat alerts': 'bell', 'Sunrise wake light': 'sunrise', 'Analyze each morning': 'sparkle', 'CO2 limit (ppm)': 'wind', 'Temperature limit (\u00b0C)': 'thermo', 'No beep in sleep hours': 'bell', 'Fade-in (min)': 'sunrise', 'Stay lit after (min)': 'sun', 'Colour': 'palette', 'Temperature unit': 'thermo', 'Clock format': 'clock' };
@@ -70,6 +71,7 @@ var GRP = { 'Alerts and wake-up': 'bell', 'Look and time': 'palette', 'WiFi and 
 [].forEach.call(document.querySelectorAll('.rd>span,.r>span'), function (e) { var t = e.firstChild && e.firstChild.nodeType === 3 ? e.firstChild.nodeValue.trim() : e.textContent.trim(); mark(e, ROW[t]); });
 [].forEach.call(document.querySelectorAll('details.grp>summary b'), function (e) { mark(e, GRP[e.textContent.trim()]); });
 mark(document.getElementById('scan'), 'wifi'); mark(document.getElementById('join'), 'wifi'); mark(document.getElementById('sync'), 'refresh'); mark(document.getElementById('cal'), 'target');
+mark(document.getElementById('aip'), 'moon'); mark(document.getElementById('rms'), 'sparkle'); mark(document.getElementById('rma'), 'cal');
 
 // accessibility for the drawn switches
 ['lon', 'ab', 'so', 'dk', 'ale', 'wl', 'aut', 'aq'].forEach(function (id) {

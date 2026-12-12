@@ -86,6 +86,7 @@ Object.assign(D, {
   'Sunrise': 'شروق الشمس', 'Warm white': 'أبيض دافئ', 'Soft pink': 'وردي هادئ', 'Cool white': 'أبيض بارد',
   'Temperature unit': 'وحدة الحرارة', 'Clock format': 'تنسيق الساعة', '12 h': '12 ساعة', '24 h': '24 ساعة',
   'These only change this page, not the Sleepy screen.': 'هذه تغيّر هذه الصفحة فقط وليس شاشة سليبي.',
+  'A red banner shows when a limit is passed. Sleepy stays silent.': 'يظهر شريط أحمر عند تجاوز الحد. يبقى سليبي صامتًا.',
   'A red banner shows when a limit is passed. Beeps stay silent in sleep hours if the switch is on.': 'يظهر شريط أحمر عند تجاوز الحد. تبقى التنبيهات الصوتية صامتة في ساعات النوم إذا كان المفتاح مفعّلًا.',
   'Needs a bedtime and wake-up time. Fades in before wake time.': 'يحتاج إلى وقت نوم ووقت استيقاظ. يزداد تدريجيًا قبل وقت الاستيقاظ.',
   'Advice runs on your first visit after wake time.': 'تُعرض النصيحة عند أول زيارة بعد وقت الاستيقاظ.',
@@ -105,7 +106,32 @@ Object.assign(D, {
   'No sensor signal: air values are simulated': 'لا توجد إشارة من المستشعر: قيم الهواء محاكاة', 'Real air sensor reading': 'قراءة حقيقية من مستشعر الهواء',
   'WiFi signal': 'إشارة الواي فاي', 'Air sensor': 'مستشعر الهواء', 'Free memory': 'الذاكرة الحرة', 'History stored': 'السجل المحفوظ', 'Not connected': 'غير متصل', 'loading...': 'جارٍ التحميل...',
   'Resetting': 'جارٍ إعادة الضبط', 'Choose a colour': 'اختر لونًا', 'Colours, units, date and time': 'الألوان والوحدات والتاريخ والوقت',
-  'Analyze each morning': 'نصيحة كل صباح', 'No beep in sleep hours': 'الصمت أثناء ساعات النوم'
+  'Analyze each morning': 'نصيحة كل صباح', 'No beep in sleep hours': 'الصمت أثناء ساعات النوم',
+  // reminders and the AI helpers
+  'Reminders': 'التذكيرات', 'Reminder': 'تذكير', 'Dismiss': 'إغلاق', "What? (e.g. Mom's birthday)": 'ماذا؟ (مثلًا: عيد ميلاد أمي)',
+  'Once': 'مرة واحدة', 'Every day': 'كل يوم', 'Every week': 'كل أسبوع', 'Every month': 'كل شهر', 'Every year': 'كل سنة',
+  'At the time': 'في الموعد', '10 min before': 'قبل 10 دقائق', '1 hour before': 'قبل ساعة', '1 day before': 'قبل يوم', '1 week before': 'قبل أسبوع',
+  'Add': 'إضافة', 'Delete': 'حذف', 'No reminders yet.': 'لا توجد تذكيرات بعد.', 'Type what to remind you about.': 'اكتب ما تريد التذكير به.',
+  'Pick a date and time.': 'اختر التاريخ والوقت.', 'That time has already passed.': 'هذا الوقت قد مضى.', 'Sleepy holds up to 16 reminders.': 'يتسع سليبي لـ 16 تذكيرًا كحد أقصى.',
+  'Summarize my schedule': 'لخّص جدولي', 'Reading your schedule...': 'جارٍ قراءة جدولك...',
+  'The summary sends your reminder texts from this phone to Groq or Claude.': 'يرسل التلخيص نصوص تذكيراتك من هذا الهاتف إلى Groq أو Claude.',
+  'Too late to alert that early. Pick a shorter alert time.': 'فات وقت التنبيه المبكر. اختر وقت تنبيه أقصر.',
+  'Assistant': 'المساعد', 'Send': 'إرسال', 'New chat': 'محادثة جديدة', 'Ask Sleepy anything...': 'اسأل سليبي أي شيء...',
+  "Ask about your room, your sleep, your reminders or Sleepy itself. It sees Sleepy's live data.": 'اسأل عن غرفتك أو نومك أو تذكيراتك أو عن سليبي نفسه. يرى بيانات سليبي المباشرة.',
+  'How was my room last night?': 'كيف كانت غرفتي الليلة الماضية؟', "What's on my schedule this week?": 'ما الذي في جدولي هذا الأسبوع؟', 'What should I change before bed?': 'ماذا أغيّر قبل النوم؟',
+  "Your messages and Sleepy's data go from this phone to Groq or Claude.": 'تُرسل رسائلك وبيانات سليبي من هذا الهاتف إلى Groq أو Claude.',
+  "Hi, I'm Sleepy.": 'مرحبًا، أنا سليبي.', 'Ask me about your room or your sleep, or tell me what to change: lights, reminders, bedtime.': 'اسألني عن غرفتك أو نومك، أو أخبرني بما تريد تغييره: الإضاءة أو التذكيرات أو وقت النوم.',
+  'Message Sleepy': 'راسل سليبي', 'Knows your room right now. Changes things only after you tap Do it.': 'يعرف حالة غرفتك الآن. لا يغيّر شيئًا إلا بعد أن تلمس «نفّذ».',
+  'Turn the night light on, warm and dim': 'شغّل ضوء الليل بلون دافئ وخافت', 'Light on at 9 pm every evening, off at 11:30 pm': 'شغّل الضوء الساعة 9 مساءً كل يوم وأطفئه 11:30 مساءً',
+  'Add your Groq or Anthropic key first: Settings > Advanced > Sleep advice setup.': 'أضف مفتاح Groq أو Anthropic أولًا: الإعدادات > متقدم > إعداد نصائح النوم.',
+  'Light schedule': 'جدول الإضاءة', 'Turn on': 'تشغيل', 'Turn off': 'إطفاء', 'Mon to Fri': 'الاثنين إلى الجمعة', 'Sat and Sun': 'السبت والأحد', 'Sun to Thu': 'الأحد إلى الخميس', 'Fri and Sat': 'الجمعة والسبت',
+  'Sundays': 'كل أحد', 'Mondays': 'كل اثنين', 'Tuesdays': 'كل ثلاثاء', 'Wednesdays': 'كل أربعاء', 'Thursdays': 'كل خميس', 'Fridays': 'كل جمعة', 'Saturdays': 'كل سبت',
+  'No light times yet.': 'لا توجد أوقات إضاءة بعد.', 'Pick a time.': 'اختر الوقت.', 'Sleepy holds up to 8 light times.': 'يتسع سليبي لـ 8 أوقات إضاءة كحد أقصى.',
+  'Sleepy switches the night light at these times. You can also ask Sleepy in the chat.': 'يشغّل سليبي ضوء الليل أو يطفئه في هذه الأوقات. يمكنك أيضًا أن تطلب ذلك من سليبي في المحادثة.',
+  'A small red sign shows at the top when a limit is passed. Sleepy does not beep for these.': 'تظهر علامة حمراء صغيرة في الأعلى عند تجاوز الحد. لا يصدر سليبي صوتًا لها.',
+  'Warning': 'تحذير', 'Dismiss reminder': 'إغلاق التذكير',
+  "Predict tonight's score": 'توقّع درجة الليلة', 'Predicting tonight...': 'جارٍ توقّع الليلة...',
+  'Sleepy rings and shows a reminder on its screen. Text in other languages shows there as "Reminder (see phone)".': 'يرنّ سليبي ويعرض التذكير على شاشته. النص بغير الإنجليزية يظهر هناك بعبارة "Reminder (see phone)".'
 });
 var BDI = function (s) { return '⁨' + s + '⁩'; };
 var P = [

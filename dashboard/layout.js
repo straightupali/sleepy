@@ -32,9 +32,10 @@ var css = '#nav,.tab{display:none!important}' +
 var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
 var P = {
-  home: { label: 'Home', icon: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>', cards: ['Sleep score', 'Live readings', 'Pomodoro'] },
+  home: { label: 'Home', icon: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>', cards: ['Sleep score', 'Live readings', 'Reminders', 'Pomodoro'] },
   insights: { label: 'Trends', icon: '<path d="M5 20V10M12 20V4M19 20v-7"/>', cards: ['History', 'AI analysis'] },
-  control: { label: 'Controls', icon: '<path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#0a0f16"/><circle cx="15" cy="12" r="2" fill="#0a0f16"/><circle cx="8" cy="18" r="2" fill="#0a0f16"/>', cards: ['Light strip', 'Sleep schedule', 'Screen brightness'] },
+  assistant: { label: 'Sleepy', icon: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h.01M12 10h.01M16 10h.01"/>', cards: ['Sleepy'] },
+  control: { label: 'Controls', icon: '<path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="#0a0f16"/><circle cx="15" cy="12" r="2" fill="#0a0f16"/><circle cx="8" cy="18" r="2" fill="#0a0f16"/>', cards: ['Light strip', 'Light schedule', 'Sleep schedule', 'Screen brightness'] },
   settings: { label: 'Settings', icon: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>' }
 };
 var GROUPS = [
@@ -47,7 +48,7 @@ var GROUPS = [
 var alb = $('alb'), host = document.createElement('div'), nav = document.createElement('nav');
 nav.id = 'tb'; nav.setAttribute('role', 'tablist'); nav.setAttribute('aria-label', 'Sections');
 alb.after(host);
-var order = ['home', 'insights', 'control', 'settings'], panes = {};
+var order = ['home', 'insights', 'assistant', 'control', 'settings'], panes = {};
 order.forEach(function (k) {
   var d = document.createElement('section'); d.className = 'pane'; d.id = 'pane-' + k; d.hidden = true; d.setAttribute('role', 'tabpanel'); host.appendChild(d); panes[k] = d;
   if (P[k].cards) P[k].cards.forEach(function (t) { var c = card(t); if (c) d.appendChild(c); });
@@ -71,7 +72,12 @@ function show(k) {
   if (k === 'insights') { if (!H && window.loadHist) loadHist(); else if (window.draw) draw(); }
   try { tab = k === 'settings' ? 2 : 0; } catch (e) {}
   if (k === 'settings' && window.loadInfo) loadInfo();
+  document.body.classList.toggle('chat', k === 'assistant');
+  if (k === 'assistant') { fitChat(); var c = $('chat'); c.scrollTop = c.scrollHeight; }
 }
+// the chat fills the space between the header and the tab bar
+function fitChat() { var h = document.querySelector('h1'); if (h) document.documentElement.style.setProperty('--hdr', Math.round(h.getBoundingClientRect().bottom + 8) + 'px'); }
+addEventListener('resize', fitChat);
 var start = 'home'; try { if (panes[sessionStorage.sleepyTab]) start = sessionStorage.sleepyTab; } catch (e) {}
 show(start);
 })();

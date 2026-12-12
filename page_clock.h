@@ -53,7 +53,7 @@ void drawClockPage() {
   drawNav(0);
 
   DateTime now = rtc.now();
-  drawTime(now); drawSeconds(now); drawDate(now, now.dayOfTheWeek());
+  drawTime(now); drawSeconds(now); drawDate(now, now.dayOfTheWeek()); drawNextReminder(now);
   lastSecond = now.second(); lastMinute = now.minute(); lastDay = now.dayOfTheWeek();
 }
 

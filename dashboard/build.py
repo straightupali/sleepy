@@ -23,16 +23,16 @@ def patch(s, old, new):
 
 # 12 h clock unless the user chose 24 h on the Display card
 page = patch(page, "H12=localStorage.sleepyH12=='1'", "H12=localStorage.sleepyH12!='0'")
-# the AI answers in Arabic when the page is in Arabic
-page = patch(page, "{role:'system',content:SYS}", "{role:'system',content:SYSL()}")
-page = patch(page, "system:SYS,", "system:SYSL(),")
+# every AI answer is in Arabic when the page is in Arabic (ask() names its prompt SYS)
+page = patch(page, "{role:'system',content:SYS}", "{role:'system',content:SYSL(SYS)}")
+page = patch(page, "system:SYS,", "system:SYSL(SYS),")
 page = patch(page, "'Resetting. Sleepy will open its Sleepy hotspot; join it and open 192.168.4.1.'",
              "'Resetting. Sleepy restarts with a new PIN, shown on its screen (Settings > MORE). Then join the Sleepy hotspot and open 192.168.4.1.'")
 
 def strip_head(js):
     return re.sub(r"\A/\*.*?\*/\s*", "", js, count=1, flags=re.S)
 
-extra = "function SYSL(){return SYS+(document.documentElement.lang=='ar'?' Write the whole answer in Arabic.':'')}\n"
+extra = "function SYSL(s){return s+(document.documentElement.lang=='ar'?' Write the whole answer in Arabic.':'')}\n"
 scripts = "".join("<script>\n" + (extra if n == "layout" else "") + strip_head((D / (n + ".js")).read_text(encoding="utf-8")).strip() + "\n</script>\n" for n in LAYERS)
 assert page.rstrip().endswith("</script></body></html>")
 page = page.rstrip()[: -len("</body></html>")] + "\n" + scripts + "</body></html>"
