@@ -18,6 +18,8 @@ Settings (sleep schedule, pomodoro, light, theme, WiFi) are saved in NVS under t
 
 Wiring: see `docs/wiring.txt`.
 
+Presentation: `docs/Sleepy.pptx` (10 slides: features, how to use them, how they work).
+
 ## Phone control
 Sleepy serves a phone page: live readings, room score, sleep score, 2-hour chart, AI analysis, light strip, screen brightness, sleep schedule, pomodoro, theme, clock sync and WiFi setup.
 - **Home WiFi:** open `http://sleepy.local` (or the IP on the WIFI screen).
