@@ -35,6 +35,8 @@ void loadSettings() {
   wakeRamp  = prefs.getUChar("wr", 20);     wakeHold  = prefs.getUChar("wk", 10);  wakeCol = prefs.getUChar("wc", 0);
   prefs.getString("appass", AP_PASS_DEFAULT).toCharArray(apPass, 64);
   wakeLight    = prefs.getBool ("wl", true);
+  autoMedia    = prefs.getBool ("ama", true);
+  showWindy    = prefs.getBool ("swy", true);
   prefs.getString("wssid", "").toCharArray(wifiSSID, 33);
   prefs.getString("wpass", "").toCharArray(wifiPass, 65);
   prefs.getString("wpin", "").toCharArray(webPin, 8);
@@ -89,6 +91,8 @@ void saveCustomize() {
   prefs.putUChar("wr", wakeRamp);  prefs.putUChar("wk", wakeHold);  prefs.putUChar("wc", wakeCol);
   prefs.putString("appass", apPass);
   prefs.putBool ("wl", wakeLight);
+  prefs.putBool ("ama", autoMedia);
+  prefs.putBool ("swy", showWindy);
   prefs.end();
   custDirty = false;
 }
@@ -101,11 +105,23 @@ void saveWifi() {
   wifiDirty = false;
 }
 
+// PIN check with a lock: 5 wrong tries = 30 s. The phone page and the PC app count separately, so a PC that still has
+// the old PIN can't lock the phone out. Returns 0 right, 1 wrong or empty (empty doesn't count as a try), 2 locked.
+struct PinGate { int fails; unsigned long until; };
+int pinTry(PinGate& g, const char* pin) {
+  if (!pin[0]) return 1;
+  if (millis() < g.until) return 2;
+  if (!strcmp(pin, webPin)) { g.fails = 0; return 0; }
+  if (++g.fails >= 5) { g.until = millis() + 30000; g.fails = 0; }
+  return 1;
+}
+
 // 6-digit PIN for the phone page; generated on first boot, tap it on MORE to change.
 void savePin() {
   prefs.begin(NVS_NS, false);
   prefs.putString("wpin", webPin);
   prefs.end();
+  pcDrop();                                  // a PC that was let in with the old PIN has to say the new one
 }
 void newWebPin() {
   snprintf(webPin, sizeof(webPin), "%06u", (unsigned)(esp_random() % 1000000));

@@ -16,7 +16,11 @@
 #define BL_FLOOR    10               // manual slider never goes darker than this
 #define BL_FULL_PCT  80              // LDR % at which the screen is at full brightness
 
-#define PAGES 4              // clock, sensors, chart, settings
+// ===== pages, left to right (the arrows wrap around) =====
+enum { PG_CLOCK, PG_SENSORS, PG_CHART, PG_DECK, PG_MEDIA, PG_PC, PG_SETTINGS, PAGES };
+
+// ===== PC link (pc_link.h) =====
+#define PC_PORT 7420         // the app in pc/ connects to this TCP port
 
 // ===== MQ135 -> ppm (CO2 curve) =====
 //#define RUN_MQ_CAL                 // uncomment to print a calibrated R0

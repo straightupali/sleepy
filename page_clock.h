@@ -43,14 +43,14 @@ void drawDate(DateTime now, int dow) {
 
 void drawClockPage() {
   tft.fillScreen(C_BG);
-  for (int i = 0; i < 3; i++) {                       // corner brackets
+  for (int i = 0; i < 3; i++) {                       // corner brackets around the time
     tft.drawFastHLine(4, 4 + i, 24, C_ICE);
     tft.drawFastVLine(4 + i, 4, 24, C_ICE);
-    tft.drawFastHLine(292, 235 - i, 24, C_ICE);
-    tft.drawFastVLine(315 - i, 212, 24, C_ICE);
+    tft.drawFastHLine(292, 97 - i, 24, C_ICE);
+    tft.drawFastVLine(315 - i, 74, 24, C_ICE);
   }
   tft.drawFastHLine(14, 102, 292, C_ICE);
-  drawNav(0);
+  drawNav(PG_CLOCK);
 
   DateTime now = rtc.now();
   drawTime(now); drawSeconds(now); drawDate(now, now.dayOfTheWeek()); drawNextReminder(now);

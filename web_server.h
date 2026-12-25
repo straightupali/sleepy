@@ -12,6 +12,10 @@ using fs::FS;                 // TFT_eSPI pulls FS.h in first; WebServer.h needs
 #include "web_icon.h"
 #include "scores.h"
 #include "reminders.h"
+#include "pc_link.h"
+#include "page_deck.h"
+#include "page_media.h"
+#include "page_pc.h"
 
 // Phone control. On home WiFi: http://sleepy.local (or the IP shown on the WIFI screen).
 // No WiFi for AP_FALLBACK_MS: opens hotspot AP_SSID, join it and the page opens by itself (or 192.168.4.1).
@@ -31,13 +35,12 @@ static bool argInt(const char* k, int lo, int hi, int& out) {
   return true;
 }
 
-static unsigned long pinLockUntil = 0; static int pinFails = 0;
 static bool authed() {
-  if (!server.arg("pin").length()) { server.send(401, "application/json", "{\"err\":\"pin\"}"); return false; }   // stale page: not a guess
-  if (millis() < pinLockUntil) { server.send(429, "application/json", "{\"err\":\"locked\"}"); return false; }
-  if (server.arg("pin") == webPin) { pinFails = 0; return true; }
-  if (++pinFails >= 5) { pinLockUntil = millis() + 30000; pinFails = 0; }
-  server.send(401, "application/json", "{\"err\":\"pin\"}");
+  static PinGate gate = {0, 0};
+  int r = pinTry(gate, server.arg("pin").c_str());
+  if (!r) return true;
+  if (r == 2) server.send(429, "application/json", "{\"err\":\"locked\"}");
+  else        server.send(401, "application/json", "{\"err\":\"pin\"}");
   return false;
 }
 
@@ -46,13 +49,13 @@ static String jsonEsc(const String& in) {
   for (size_t i = 0; i < in.length(); i++) {
     char c = in[i];
     if (c == '"' || c == '\\') { o += '\\'; o += c; }
+    else if (c == '\n') o += "\\n";
     else if ((uint8_t)c >= 0x20) o += c;
   }
   return o;
 }
 
-static void sendState() {
-  if (!authed()) return;
+static void sendState() {                                   // the caller has checked the PIN
   DateTime n = rtc.now();
   float t = sht.readTemperature(), h = sht.readHumidity();
   char ts[12] = "null", hs[12] = "null";
@@ -78,7 +81,7 @@ static void sendState() {
     "\"so\":%d,\"bed\":\"%02d:%02d\",\"wake\":\"%02d:%02d\","
     "\"pa\":%d,\"pp\":%d,\"left\":%ld,\"pw\":%d,\"pb\":%d,\"th\":%d,\"dk\":%d,\"ap\":%d,"
     "\"rs\":%d,\"rt\":%d,\"rh\":%d,\"rc\":%d,\"ss\":%d,\"sn\":%d,\"tip\":\"%s\","
-    "\"sta\":%d,\"ssid\":\"%s\",\"ip\":\"%s\",\"al\":\"%s\",\"ae\":%d,\"wl\":%d,\"ac\":%d,\"at\":%d,\"aq\":%d,\"wr\":%d,\"wk\":%d,\"wc\":%d,\"rm\":\"%s\"}",
+    "\"sta\":%d,\"ssid\":\"%s\",\"ip\":\"%s\",\"al\":\"%s\",\"ae\":%d,\"wl\":%d,\"ac\":%d,\"at\":%d,\"aq\":%d,\"wr\":%d,\"wk\":%d,\"wc\":%d,\"rm\":\"%s\",\"pg\":%d,\"dl\":%d,\"pc\":%d,\"ma\":%d,\"wy\":%d}",
     ts, hs, (int)ppm, readLightPct(),
     n.hour(), n.minute(), n.second(), n.year(), n.month(), n.day(),
     lightOn, lightHue, lightBri, autoBri, manualBri,
@@ -86,7 +89,7 @@ static void sendState() {
     pomoActive, pomoPhase, left, pomoWork, pomoBreak, currentTheme, darkMode, apOn,
     r.total, r.t, r.h, r.c, ss, sh, ok ? scoreTip(t, h, ppm, r) : "Sensor not reading.",
     sta, ssid.c_str(), ip.c_str(), alertMsg ? alertMsg : "", alertsOn, wakeLight,
-    alertCo2, alertTemp, alertQuiet, wakeRamp, wakeHold, wakeCol, rm.c_str());
+    alertCo2, alertTemp, alertQuiet, wakeRamp, wakeHold, wakeCol, rm.c_str(), currentPage, deckLayer, pcOn, autoMedia, showWindy);
   if (len >= (int)sizeof(b)) { server.send(500, "application/json", "{\"err\":\"state too long\"}"); return; }
   server.send(200, "application/json", b);
 }
@@ -110,6 +113,8 @@ static void applySet() {
   if (argInt("wr", 5, 60, v))   { wakeRamp = v;   custDirty = true; }
   if (argInt("wk", 0, 60, v))   { wakeHold = v;   custDirty = true; }
   if (argInt("wc", 0, 3, v))    { wakeCol = v;    custDirty = true; }
+  if (argInt("ma", 0, 1, v))    { autoMedia = v;  custDirty = true; }
+  if (argInt("wy", 0, 1, v))    { showWindy = v;  custDirty = true; }
   if (server.hasArg("np")) {                                  // new phone PIN: exactly 6 digits
     String n = server.arg("np"); bool ok = n.length() == 6;
     for (int i = 0; ok && i < 6; i++) ok = isDigit(n[i]);
@@ -150,10 +155,16 @@ static void applySet() {
     }
   }
 
+  if (argInt("dl", 0, DK_LAYERS - 1, v)) deckSetLayer(v);        // deck layer
+  if (argInt("pg", 0, PAGES - 1, v)) {                           // show a page (PG_... in config.h)
+    if (covered()) { currentPage = v; settingsView = 0; autoFrom = -1; autoArmed = false; } else goPage(v);
+    return;
+  }
+
   // keep the device screen in step (not while someone is touching it, never the WiFi screen: it rescans)
-  if (millis() - lastTouchMs < 2000 || remShow) return;
-  if (redrawAll) { if (currentPage == 3) settingsView = 0; showPage(); }
-  else if (currentPage == 3 && settingsView > 0 && settingsView != 6) openView();
+  if (millis() - lastTouchMs < 2000 || covered()) return;
+  if (redrawAll) { if (currentPage == PG_SETTINGS) settingsView = 0; showPage(); }
+  else if (currentPage == PG_SETTINGS && settingsView > 0 && settingsView != 6) openView();
 }
 
 // 2 h of 30 s samples (temp x10) + the 7-day hourly log, for the charts and the AI analysis
@@ -236,6 +247,92 @@ static void sendLsch() {
   server.send(200, "application/json", s);
 }
 
+// one line of text from a request: no control characters, tabs become spaces (tabs separate the saved fields)
+static String argText(const char* k, bool lines) {
+  String in = server.arg(k), o; o.reserve(in.length());
+  for (size_t i = 0; i < in.length(); i++) {
+    char c = in[i];
+    if (c == '\t') o += ' ';
+    else if ((uint8_t)c >= 0x20 && c != 0x7f) o += c;
+    else if (c == '\n' && lines) o += c;
+  }
+  o.trim();
+  return o;
+}
+
+// macro deck: GET ly=0-3 lists a layer. POST ly,k with t,i,c,l,v saves a button, del=1 empties it, to=<layer*12+button>
+// swaps it with another one, run=1 presses it (the PC's answer shows up in /api/pc "re").
+static void sendDeck() {
+  if (!authed()) return;
+  int ly = 0, k, v, ic = 0, co = 0; const char* err = nullptr;
+  argInt("ly", 0, DK_LAYERS - 1, ly);
+  if (server.method() == HTTP_POST && argInt("k", 0, DK_KEYS - 1, k)) {
+    if (server.hasArg("run")) err = deckRun(ly, k);
+    else if (server.hasArg("del")) { if (!deckStore(ly, k, "0")) err = "Storage is full"; }
+    else if (argInt("to", 0, DK_LAYERS * DK_KEYS - 1, v)) {
+      String a = deckRaw(ly, k), b = deckRaw(v / DK_KEYS, v % DK_KEYS);
+      if (!deckStore(ly, k, b) || !deckStore(v / DK_KEYS, v % DK_KEYS, a)) { deckStore(ly, k, a); err = "Storage is full"; }
+      deckRedraw(v / DK_KEYS);
+    } else {
+      int t = 0; String val = argText("v", true);
+      for (int i = 1; i < DK_TYPES; i++) if (server.arg("t") == DK_TYPE[i]) t = i;
+      argInt("i", 0, DECK_ICONS - 1, ic); argInt("c", 0, DK_COLORS - 1, co);
+      if (!t || !val.length()) err = "Nothing to do";
+      else if (val.length() > DK_VALUE) err = "Too long";
+      else {
+        char lb[25]; copyText(lb, argText("l", false).c_str(), sizeof(lb));
+        if (!deckStore(ly, k, String(t) + '\t' + ic + '\t' + co + '\t' + lb + '\t' + val)) err = "Storage is full";
+      }
+    }
+    if (!server.hasArg("run")) deckRedraw(ly);
+  }
+  String s; s.reserve(1500);
+  s += "{\"ly\":"; s += ly; s += ",\"seq\":"; s += pcSeq;
+  if (err) { s += ",\"err\":\""; s += err; s += '"'; }
+  s += ",\"k\":[";
+  for (int i = 0; i < DK_KEYS; i++) {
+    const DeckKey& d = deck[ly][i];
+    if (i) s += ',';
+    if (d.type == DK_NONE) { s += '0'; continue; }
+    s += "{\"t\":\""; s += DK_TYPE[d.type]; s += "\",\"i\":"; s += d.icon; s += ",\"c\":"; s += d.color;
+    s += ",\"l\":\""; s += jsonEsc(d.label); s += "\",\"v\":\""; s += jsonEsc(deckValue(ly, i)); s += "\"}";
+  }
+  s += "]}";
+  server.send(200, "application/json", s);
+}
+
+// PC link: GET tells if a PC is linked, what it plays, its numbers and the tiles on the PC page.
+// POST tiles=metric:style:colour:warn,... changes the tiles; mc=<command>&v= is a media button.
+static void sendPc() {
+  if (!authed()) return;
+  static const char* const MC[] = {"toggle", "next", "prev", "vol+", "vol-", "mute", "seek"};
+  const char* err = nullptr; int v = 0;
+  if (server.method() == HTTP_POST) {
+    if (server.hasArg("tiles") && !tilesSet(server.arg("tiles").c_str())) err = "Not saved";
+    argInt("v", 0, 86400, v);
+    for (const char* c : MC) if (server.arg("mc") == c) pcMedia(c, v);
+  }
+  char t[120]; tilesText(t, sizeof(t));
+  String s; s.reserve(1400);
+  s += "{\"on\":"; s += pcOn ? 1 : 0; s += ",\"name\":\""; s += jsonEsc(pcName);
+  s += "\",\"tiles\":\""; s += t; s += '"';
+  if (err) { s += ",\"err\":\""; s += err; s += '"'; }
+  s += ",\"re\":["; s += pcReSeq; s += ','; s += pcReOk ? 1 : 0; s += ",\""; s += jsonEsc(pcReMsg); s += "\"],\"val\":{";
+  bool first = true;
+  for (int i = 0; i < METRIC_N; i++) {
+    if (!metricFresh(i)) continue;
+    char b[24]; snprintf(b, sizeof(b), "%s\"%s\":[%.1f,\"", first ? "" : ",", METRICS[i].key, pcVal[i]); first = false;
+    s += b; s += jsonEsc(pcDet[i]); s += "\"]";
+  }
+  s += "},\"md\":{\"st\":"; s += pcOn ? media.st : 0;
+  if (pcOn && media.st) {
+    char b[80]; snprintf(b, sizeof(b), ",\"pos\":%d,\"len\":%d,\"vol\":%d,\"mute\":%d,\"app\":\"", mediaPos(), media.len, media.vol, media.mute);
+    s += b; s += jsonEsc(media.app); s += "\",\"title\":\""; s += jsonEsc(media.title); s += "\",\"artist\":\""; s += jsonEsc(media.artist); s += '"';
+  }
+  s += "}}";
+  server.send(200, "application/json", s);
+}
+
 // device facts for the Settings tab
 static void sendInfo() {
   if (!authed()) return;
@@ -302,7 +399,13 @@ static void stopAp() {
 }
 
 void webBegin() {
-  server.on("/", HTTP_GET, []() { server.send_P(200, "text/html; charset=utf-8", WEB_PAGE); });
+  static const char* want[] = {"If-None-Match"};
+  server.collectHeaders(want, 1);
+  server.on("/", HTTP_GET, []() {                        // the screen and the PC link wait while the page is sent, so send it only when it changed
+    server.sendHeader("ETag", WEB_ETAG); server.sendHeader("Cache-Control", "no-cache");
+    if (server.header("If-None-Match") == WEB_ETAG) server.send(304);
+    else server.send_P(200, "text/html; charset=utf-8", WEB_PAGE);
+  });
   server.on("/manifest.json", HTTP_GET, []() {
     server.send(200, "application/manifest+json",
       "{\"name\":\"Sleepy\",\"short_name\":\"Sleepy\",\"start_url\":\"/\",\"display\":\"standalone\","
@@ -314,7 +417,7 @@ void webBegin() {
     server.send_P(200, "image/png", (const char*)WEB_ICON, WEB_ICON_LEN);
   });
   server.on("/favicon.ico", HTTP_GET, []() { server.send(204); });
-  server.on("/api/state", HTTP_GET, sendState);
+  server.on("/api/state", HTTP_GET, []() { if (authed()) sendState(); });
   server.on("/api/history", HTTP_GET, sendHistory);
   server.on("/api/info", HTTP_GET, sendInfo);
   server.on("/api/reset", HTTP_POST, doReset);
@@ -322,8 +425,10 @@ void webBegin() {
   server.on("/api/wifi", HTTP_POST, joinWifi);
   server.on("/api/rem", HTTP_ANY, sendRem);
   server.on("/api/lsch", HTTP_ANY, sendLsch);
+  server.on("/api/deck", HTTP_ANY, sendDeck);
+  server.on("/api/pc", HTTP_ANY, sendPc);
   server.on("/api/set", HTTP_POST, []() {
-    if (server.arg("pin") != webPin) { sendState(); return; }   // sendState answers 401 / 429
+    if (!authed()) return;
     applySet(); sendState();
   });
   server.onNotFound([]() {
@@ -331,6 +436,7 @@ void webBegin() {
     else server.send(404, "text/plain", "not found");
   });
   server.begin();
+  pcServer.begin();
 }
 
 // call every loop(): serves requests and switches between home WiFi and the hotspot

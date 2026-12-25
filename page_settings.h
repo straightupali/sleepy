@@ -17,7 +17,7 @@ void drawSettingsMenu() {
     tft.setTextDatum(MR_DATUM); tft.setTextColor(C_ICE, C_BG);
     tft.drawString(">", 290, ry + 12, 2);
   }
-  drawNav(3);
+  drawNav(PG_SETTINGS);
 }
 
 // ---------------- set time ----------------
@@ -167,7 +167,7 @@ void drawPomoRing() {
   uint16_t cf = pomoPhase ? C_OK : C_ICE;
   for (int a = 0; a < 360; a++) fillWedge(160, 116, 66, 82, a, C_DIM);   // empty track
   lastFillDeg = 0;
-  tft.fillRect(120, 58, 80, 20, C_BG);
+  tft.fillRect(134, 62, 52, 16, C_BG);                                  // stays inside the ring
   tft.setTextDatum(MC_DATUM); tft.setTextFont(2); tft.setTextColor(cf, C_BG);
   tft.drawString(pomoPhase ? "BREAK" : "WORK", 160, 70, 2);
   drawBtn(PSTOP, "STOP", C_TEMP);
@@ -176,7 +176,7 @@ void drawPomoRing() {
 
 // overlay shown while the end-of-phase alarm is ringing
 void drawPomoAlert() {
-  tft.fillRect(96, 90, 128, 56, C_BG);
+  tft.fillRect(100, 92, 120, 48, C_BG);                                 // where the countdown was; stays inside the ring
   tft.setTextDatum(MC_DATUM);
   tft.setTextColor(C_TEMP, C_BG);
   tft.drawString("TIME!", 160, 104, 4);
@@ -189,7 +189,7 @@ void pomoAdvance() {
   pomoPhase ^= 1;
   pomoEndMs = millis() + (unsigned long)(pomoPhase ? pomoBreak : pomoWork) * 60000UL;
   lastPomoSec = -1;
-  if (currentPage == 3 && settingsView == 3) drawPomoRing();
+  if (currentPage == PG_SETTINGS && settingsView == 3 && !covered()) drawPomoRing();
 }
 void drawPomoSet() {
   tft.fillScreen(C_BG); drawBackArrow("POMODORO");
@@ -329,7 +329,8 @@ void drawMore() {
   tft.drawString("SCREEN BRIGHTNESS", 20, 30, 1);
   drawBar(BLBAR, 2, manualBri, lastBlKx, true);
   drawAutoBtn();
-  tft.drawString("drag the bar to set it by hand", 164, 88, 1);
+  tft.setTextDatum(TL_DATUM); tft.setTextColor(C_DIM, C_BG);       // drawBtn() left its own
+  tft.drawString("or drag the bar", 164, 88, 1);
   drawMoreRow(MORE_CUST, "CUSTOMIZE");
   drawMoreRow(MORE_WIFI, "WIFI");
   drawPinRow();

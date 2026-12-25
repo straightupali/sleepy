@@ -26,7 +26,7 @@ unsigned long lastSampleMs = 0;
 
 // ===== palette (assigned in initPalette) =====
 uint16_t C_BG, C_ICE, C_TXT, C_DIM, C_GRID, C_OK;
-uint16_t C_TEMP, C_HUM, C_AIR, C_LGT;
+uint16_t C_TEMP, C_HUM, C_AIR, C_LGT, C_CARD, C_SOFT;     // C_CARD = raised key or tile, C_SOFT = small print on it
 
 const int MINI_X[3] = { 53, 160, 267 };
 
@@ -94,6 +94,11 @@ int  currentPage = 0;
 int  lastSecond = -1, lastMinute = -1, lastDay = -1;
 unsigned long lastSensorMs = 0, lastClkChk = 0;
 bool wasTouched = false;
+bool pcOn = false;                                  // a PC is linked (pc_link.h)
+bool autoMedia = true, showWindy = true;            // phone page > PC: Now playing opens by itself; Windy shows when she is called
+int  autoFrom = -1;                                 // the page Now playing took the place of when it opened by itself
+bool autoArmed = false;                             // it may still open for the music that just started; picking a page yourself ends that
+bool windyOn = false;                               // Windy covers the screen (page_windy.h)
 
 // ================= prototypes =================
 // ui.h
@@ -110,6 +115,10 @@ void hue2rgb(uint8_t pos, uint8_t& r, uint8_t& g, uint8_t& b);
 void fatal(const char* msg);
 bool inRect(int x, int y, const int* r);
 bool backHit(int x, int y);
+void drawIcon(int icon, int x, int y, uint16_t fg, uint16_t bg);
+void drawMask(int x, int y, int w, int h, const uint8_t* m, uint16_t fg, uint16_t bg);
+bool isAscii(const char* s);
+void copyText(char* dst, const char* src, size_t cap);
 
 // automations.h
 void checkAlerts();
@@ -119,6 +128,7 @@ void lschTick(const DateTime& n);
 
 // reminders.h
 bool remShow = false;     // a reminder is on screen (touch dismisses it)
+static bool covered() { return remShow || windyOn; }   // the page underneath must not draw
 void remLoad();
 void remTick(const DateTime& n);
 void remDismiss();
@@ -165,10 +175,41 @@ void applyLight();
 void settingsTap(int x, int y);
 void lightDrag(int x, int y);
 
+// pc_link.h
+void pcTick();
+void pcDrop();
+void pcWant();
+void pcRoom();
+
+// page_deck.h
+void deckLoad();
+void drawDeckPage();
+void drawDeckLayers();
+void deckDown(int x, int y); void deckHold(); void deckUp();
+void deckTick();
+
+// page_media.h
+void drawMediaPage();
+void mediaDown(int x, int y); void mediaHold(int x, int y); void mediaUp();
+void mediaTick();
+void mediaAuto();
+
+// page_windy.h
+void drawWindy();
+void windyTap();
+void windyTick();
+
+// page_pc.h
+void tilesLoad();
+void drawPcPage();
+void pcTiles(bool sample);
+void tileKeys(char* out, size_t cap);
+
 // input.h
 void handleTouch();
 void footerTap(int x, int y);
 void showPage();
+void goPage(int p);
 
 // customize.h
 void applyTheme(int i);

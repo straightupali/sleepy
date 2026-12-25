@@ -59,7 +59,7 @@ void drawChartPage() {
   tft.setTextDatum(TL_DATUM); tft.drawString("-2H", PLOT_X, PLOT_Y + PLOT_H + 3, 1);
   tft.setTextDatum(TR_DATUM); tft.drawString("NOW", PLOT_X + PLOT_W, PLOT_Y + PLOT_H + 3, 1);
 
-  drawNav(2);
+  drawNav(PG_CHART);
   drawChartPlot();
 }
 

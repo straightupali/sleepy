@@ -43,6 +43,8 @@
    Do instead: call them as `window.PVT?PVT(s):s`; check new top-level names against existing ones (`num` is taken), and `node --check` catches duplicates.
 7. **[2026-12-12] Sleepy chat changes go through the `ACT` whitelist in base.html**
    Do instead: test with a stubbed `fetch` that returns an ```actions block; restore every setting and delete every entry afterwards.
+8. **[2026-12-25] PC link missing is usually the PC app not running, not the firmware**
+   Do instead: check `%APPDATA%/Sleepy/log.txt` and the `SleepyPC` value in the HKCU Run key first; the app reconnects by itself about 6 s after Sleepy restarts.
 
 ## User Directives
 1. **[2026-12-04] User wants things flashed by me; commit only when asked**
