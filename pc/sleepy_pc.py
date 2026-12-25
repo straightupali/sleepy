@@ -86,6 +86,9 @@ class App:
             except (OSError, asyncio.TimeoutError, TimeoutError, EOFError) as e:
                 log.info("not connected: %s", e or type(e).__name__)
                 self.ui.status("Looking for Sleepy")
+            except Exception:                        # anything else: keep trying, or the app would be gone without a word
+                log.exception("the link broke")
+                self.ui.status("Looking for Sleepy")
             else:
                 pause = 2
             await asyncio.sleep(pause)

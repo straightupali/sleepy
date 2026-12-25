@@ -18,6 +18,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+.venv\Scripts\python -c "import sleepy_pc; sleepy_pc.autostart(True)"
 start "" .venv\Scripts\pythonw.exe sleepy_pc.py
-echo Done. Sleepy is in the tray, next to the clock. It asks for the PIN the first time.
+echo Done. Sleepy is in the tray, next to the clock. It asks for the PIN the first time, and starts with Windows from now on.
 timeout /t 6 >nul

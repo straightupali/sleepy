@@ -7,7 +7,7 @@ Links this PC to Sleepy over WiFi: runs the macro buttons, sends what is playing
 2. Double-click `setup.bat`.
 3. Type the PIN: the 6 digits on Sleepy under Settings > MORE.
 
-A moon appears in the tray, next to the clock. Right-click it to start with Windows, change the PIN, or forget the buttons you allowed. Buttons are set on Sleepy's phone page, in the PC tab.
+A moon appears in the tray, next to the clock. It starts with Windows and finds Sleepy again by itself, so this is needed only once. Right-click it to switch that off (running `setup.bat` again switches it back on), change the PIN, or forget the buttons you allowed. Buttons are set on Sleepy's phone page, in the PC tab.
 
 ## Numbers that need something extra
 
