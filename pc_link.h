@@ -9,8 +9,11 @@
 // Nothing listens on the PC. UTF-8 text lines, fields split by TAB. The first line must be HI with the phone PIN.
 //   PC -> Sleepy   HI  pin name version
 //                  ST  key=value|detail ...                                  numbers for the PC page (METRICS keys)
-//                  MD  state pos len vol mute accent track app title artist  state 0 nothing, 1 playing, 2 paused; vol -1 = unknown
-//                  IM  slot w h bytes rtl     then that many raw bytes       slot 0 title, 1 artist (4-bit masks), 2 cover (RGB565); 0 bytes = none
+//                  MD  state pos len vol mute accent track app title artist  state 0 nothing, 1 playing, 2 paused; pos or vol -1 = unknown
+//                  IM  slot w h bytes rtl     then that many raw bytes       slot 0 title, 1 artist (4-bit masks), 2 cover (RGB565),
+//                                                                            3 what you said to Windy, 4 her answer (masks); 0 bytes = none
+//                  MU  mic sound                                             1 = muted
+//                  WY  state                                                 Windy: 0 away, 1 listening, 2 thinking, 3 speaking
 //                  RE  number ok message                                     how a button went
 //                  .                                                         keep-alive
 //   Sleepy -> PC   OK / NO reason                                            reason: pin, locked, other (another PC took over)
@@ -60,22 +63,28 @@ void pcRoom() {
 struct Media { int st, pos, len, vol, track; bool mute; uint16_t accent; unsigned long at; char app[20], title[96], artist[80]; } media;
 #define COVER 112
 struct Pic { uint8_t* buf; uint32_t cap; int w, h; bool rtl, ok; };
-Pic pic[3] = { {nullptr, 256 * 26, 0, 0, false, false}, {nullptr, 256 * 20, 0, 0, false, false}, {nullptr, COVER * COVER * 2, 0, 0, false, false} };   // title and artist up to 512 px wide
+Pic pic[5] = { {nullptr, 256 * 26, 0, 0, false, false}, {nullptr, 256 * 20, 0, 0, false, false}, {nullptr, COVER * COVER * 2, 0, 0, false, false},   // title and artist up to 512 px wide
+               {nullptr, 152 * 20, 0, 0, false, false}, {nullptr, 152 * 88, 0, 0, false, false} };                                                    // Windy: up to 304 px wide
+bool micMuted = false, sndMuted = false;                // on the PC; the deck shows them in red
 static int rawSlot = -1; static uint32_t rawNeed = 0, rawGot = 0; static bool rawKeep = false;     // picture bytes still to come
 
 // page_media.h / page_deck.h
 void mediaChanged(bool newTrack, bool newState);
 void mediaPic(int slot);
 void deckResult();
+void deckMutes();
+void windySet(int state);
+void windyPic(int slot);
 
-static bool showing(int page) { return currentPage == page && !remShow; }
+static bool showing(int page) { return currentPage == page && !covered(); }
 static bool past(unsigned long t) { return (long)(millis() - t) >= 0; }      // also right when millis() wraps
 static void pcRedraw() { if (showing(PG_DECK) || showing(PG_MEDIA) || showing(PG_PC)) showPage(); }
 
 void pcDrop() {
   pcCli.stop();
   if (!pcOn) return;
-  pcOn = false; rawNeed = 0; pcLen = 0; media.st = 0;
+  pcOn = false; rawNeed = 0; pcLen = 0; media.st = 0; micMuted = sndMuted = false;
+  windySet(0);
   Serial.println("PC link closed");
   pcRedraw();
 }
@@ -105,20 +114,21 @@ static void mediaIn(char** f) {
   int st = constrain(atoi(f[1]), 0, 2), track = atoi(f[7]);
   bool newTrack = track != media.track, newState = (st == 0) != (media.st == 0);
   int len = atoi(f[3]);
-  media.st = st; media.pos = constrain(atoi(f[2]), 0, 359999); media.len = len > 0 && len < 360000 ? len : 0; media.at = millis();   // over 100 h = a live stream
+  media.st = st; media.pos = constrain(atoi(f[2]), -1, 359999); media.len = len > 0 && len < 360000 ? len : 0; media.at = millis();   // over 100 h = a live stream
   media.vol = constrain(atoi(f[4]), -1, 100); media.mute = f[5][0] == '1'; media.accent = atoi(f[6]); media.track = track;
   copyText(media.app, f[8], sizeof(media.app)); copyText(media.title, f[9], sizeof(media.title)); copyText(media.artist, f[10], sizeof(media.artist));
-  if (newTrack) for (Pic& p : pic) p.ok = false;
+  if (newTrack) for (int i = 0; i < 3; i++) pic[i].ok = false;
   if (showing(PG_MEDIA)) mediaChanged(newTrack, newState);
 }
 
+static void picShow(int slot) { if (slot >= 3) windyPic(slot); else if (showing(PG_MEDIA)) mediaPic(slot); }
 // a picture follows: read it into its buffer (kept for redraws), or skip it if it doesn't fit
 static bool picIn(char** f) {
   int slot = atoi(f[1]), w = atoi(f[2]), h = atoi(f[3]); long n = atol(f[4]);
   if (n < 0 || n > 200000) return false;                // nonsense: drop the link
-  if (!n) { if (slot >= 0 && slot < 3) { pic[slot].ok = false; if (showing(PG_MEDIA)) mediaPic(slot); } return true; }   // this song has none
+  if (!n) { if (slot >= 0 && slot < 5) { pic[slot].ok = false; picShow(slot); } return true; }        // there is none
   rawNeed = n; rawGot = 0; rawSlot = slot; rawKeep = false;
-  if (slot < 0 || slot > 2 || w < 1 || h < 1 || w > 512 || h > COVER) return true;
+  if (slot < 0 || slot > 4 || w < 1 || h < 1 || w > 512 || h > COVER) return true;
   Pic& p = pic[slot];
   if (n != (slot == 2 ? w * h * 2 : (w + 1) / 2 * h) || (uint32_t)n > p.cap) return true;
   if (!p.buf) p.buf = (uint8_t*)malloc(p.cap);           // once, then kept: no heap churn per song
@@ -144,6 +154,8 @@ static void lineIn(char* s) {
     pcReSeq = atoi(f[1]); pcReOk = f[2][0] == '1'; copyText(pcReMsg, f[3], sizeof(pcReMsg));
     if (showing(PG_DECK)) deckResult();
   }
+  else if (!strcmp(f[0], "MU")) { micMuted = f[1][0] == '1'; sndMuted = f[2][0] == '1'; deckMutes(); }
+  else if (!strcmp(f[0], "WY")) windySet(constrain(atoi(f[1]), 0, 3));
 }
 
 // tell the PC which page is up and which numbers it shows
@@ -194,7 +206,7 @@ void pcTick() {
       int n = rawKeep ? pcCli.read(pic[rawSlot].buf + rawGot, min(rawNeed, (uint32_t)1400)) : pcCli.read(skip, min(rawNeed, (uint32_t)sizeof(skip)));
       if (n <= 0) break;
       rawGot += n; rawNeed -= n; budget -= n;
-      if (!rawNeed && rawKeep) { pic[rawSlot].ok = true; if (showing(PG_MEDIA)) mediaPic(rawSlot); }
+      if (!rawNeed && rawKeep) { pic[rawSlot].ok = true; picShow(rawSlot); }
       continue;
     }
     int c = pcCli.read(); budget--;

@@ -23,7 +23,8 @@ static uint16_t mediaColor() {
   uint16_t c = media.accent ? media.accent : C_ICE;
   return darkMode || !media.accent ? c : scale565(c, 62);
 }
-static int mediaPos() {
+static int mediaPos() {                                           // -1 = the player doesn't say
+  if (media.pos < 0) return -1;
   int p = media.pos + (media.st == 1 ? (int)((millis() - media.at) / 1000) : 0);
   return media.len && p > media.len ? media.len : p;
 }
@@ -107,8 +108,8 @@ static void drawVolume() {
 
 static void mmss(int s, char (&b)[12]) { if (s >= 3600) snprintf(b, sizeof(b), "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60); else snprintf(b, sizeof(b), "%d:%02d", s / 60, s % 60); }
 static void drawProgress(bool full) {
-  int pos = scrub >= 0 ? scrub : mediaPos(), fill = media.len ? min((long)pos * PR_W / media.len, (long)PR_W) : 0;
-  if (full) { tft.fillRect(PR_X, PR_Y, fill, PR_H, mediaColor()); tft.fillRect(PR_X + fill, PR_Y, PR_W - fill, PR_H, C_CARD); }
+  int pos = scrub >= 0 ? scrub : mediaPos(), fill = media.len && pos > 0 ? min((long)pos * PR_W / media.len, (long)PR_W) : 0;
+  if (full) { tft.fillRect(PR_X, PR_Y, fill, PR_H, mediaColor()); tft.fillRect(PR_X + fill, PR_Y, PR_W - fill, PR_H, pos < 0 ? C_BG : C_CARD); }        // no bar if the player doesn't say where it is
   else if (fill > prFill) tft.fillRect(PR_X + prFill, PR_Y, fill - prFill, PR_H, mediaColor());        // only what changed: no flicker
   else if (fill < prFill) tft.fillRect(PR_X + fill, PR_Y, prFill - fill, PR_H, C_CARD);
   prFill = fill;
@@ -116,8 +117,9 @@ static void drawProgress(bool full) {
   prSec = pos;
   char b[12];
   tft.setTextColor(scrub >= 0 ? C_TXT : C_SOFT, C_BG); tft.setTextPadding(60);
-  mmss(pos, b); tft.setTextDatum(TL_DATUM); tft.drawString(b, PR_X, PR_Y + 11, 1);
-  if (media.len) mmss(media.len, b); else strcpy(b, "LIVE");
+  if (pos < 0) b[0] = 0; else mmss(pos, b);
+  tft.setTextDatum(TL_DATUM); tft.drawString(b, PR_X, PR_Y + 11, 1);
+  if (pos >= 0) { if (media.len) mmss(media.len, b); else strcpy(b, "LIVE"); }
   tft.setTextDatum(TR_DATUM); tft.drawString(b, PR_X + PR_W, PR_Y + 11, 1);
   tft.setTextPadding(0);
 }
@@ -165,7 +167,7 @@ void mediaDown(int x, int y) {
     ctHeld = min(x / 64, 4); ctNext = millis() + 450;
     drawControl(ctHeld); pcMedia(CT_CMD[ctHeld], 0);
   }
-  else if (y >= 122) { if (media.len) scrubTo(x); }
+  else if (y >= 122) { if (media.len && media.pos >= 0) scrubTo(x); }
   else if (x < CV_X + COVER) pcMedia("toggle", 0);                // the cover is a big play button
   else if (y >= 90) pcMedia("mute", 0);
 }
@@ -195,6 +197,31 @@ void mediaTick() {
   }
   if (scrub < 0) { int s = mediaPos(); if (s != prSec) drawProgress(false); }
   if (media.st == 1 && past(eqNext)) { eqNext = millis() + 130; drawEq(); }
+}
+
+// call every loop(): opens this page when something starts playing (Spotify, a browser, any player), and goes back to the
+// page before when it has been quiet for a minute. A break under 20 s is still the same listening, so the next video or a
+// short pause doesn't open it again after you left. Settings and a finger on the screen are never interrupted, and a page
+// you pick yourself wins.
+void mediaAuto() {
+  static bool was = false, heard = false; static unsigned long since = 0, last = 0;
+  unsigned long ms = millis();
+  bool on = pcOn && media.st == 1;
+  if (on && !was) { since = ms; autoArmed = !heard || ms - last > 20000; }
+  was = on;
+  if (on) { last = ms; heard = true; }
+
+  if (currentPage == PG_MEDIA) {
+    autoArmed = false;
+    if (!on && autoFrom >= 0 && ms - last > 60000 && ms - lastTouchMs > 10000 && !covered()) goPage(autoFrom);
+    return;
+  }
+  if (!autoArmed || !on || ms - since < 700) return;                  // a beep is not music
+  if (covered()) { since = ms - 700; return; }                    // right after the reminder, or after Windy
+  if (!autoMedia || ms - since > 15000) { autoArmed = false; return; }        // too late: it would come out of nowhere
+  if (pomoRinging || currentPage == PG_SETTINGS || ms - lastTouchMs < 3000) return;
+  int from = currentPage;
+  goPage(PG_MEDIA); autoFrom = from;
 }
 
 #endif

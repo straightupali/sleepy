@@ -4,7 +4,8 @@
 #include "globals.h"
 
 void showPage() {
-  if      (currentPage == PG_CLOCK)   drawClockPage();
+  if      (windyOn)                   drawWindy();          // she covers it until she is done
+  else if (currentPage == PG_CLOCK)   drawClockPage();
   else if (currentPage == PG_SENSORS) drawSensorsPage();
   else if (currentPage == PG_CHART)   drawChartPage();
   else if (currentPage == PG_DECK)    drawDeckPage();
@@ -17,6 +18,7 @@ void showPage() {
 void goPage(int p) {
   currentPage = (p + PAGES) % PAGES;                     // wraps, so Settings is one tap left of the clock
   settingsView = 0;
+  autoFrom = -1; autoArmed = false;
   showPage();
 }
 
@@ -53,6 +55,10 @@ void handleTouch() {
   }
   if (pomoRinging) {                                    // any touch silences the alarm
     if (t) { pomoRinging = false; noTone(BUZZER); pomoAdvance(); wasTouched = true; }
+    return;
+  }
+  if (windyOn) {                                        // any touch sends Windy away
+    if (t && !wasTouched) { wasTouched = true; windyTap(); } else if (!t) wasTouched = false;
     return;
   }
 

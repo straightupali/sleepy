@@ -124,10 +124,12 @@ void drawCustomize() {
   tft.drawString("THEME", 12, 28, 1);
   for (int i = 0; i < 12; i++) drawThemeChip(i);
 
-  tft.setTextColor(C_DIM, C_BG); tft.drawString("BACKGROUND", 12, 114, 1);
+  tft.setTextDatum(TL_DATUM); tft.setTextColor(C_DIM, C_BG);       // the chips left their own
+  tft.drawString("BACKGROUND", 12, 114, 1);
   drawBgToggle();
 
-  tft.setTextColor(C_DIM, C_BG); tft.drawString("BUZZER TONE", 12, 154, 1);
+  tft.setTextDatum(TL_DATUM); tft.setTextColor(C_DIM, C_BG);
+  tft.drawString("BUZZER TONE", 12, 154, 1);
   for (int i = 0; i < 6; i++) drawToneBtn(i);
 }
 

@@ -53,7 +53,7 @@ class Player:
         return 1 if status == 4 else 2 if status == 5 else 0
 
     async def read(self):
-        """-> dict(state, pos, len, app, app_id, title, artist, album) or None"""
+        """-> dict(state, pos, len, app, app_id, title, artist, album) or None. pos -1 = this player doesn't say where it is"""
         s = await self._session()
         if not s:
             return None
@@ -64,12 +64,13 @@ class Player:
         t = s.get_timeline_properties()
         start = t.start_time.total_seconds()
         length, pos = t.end_time.total_seconds() - start, t.position.total_seconds() - start
-        if state == 1:                                    # players report the position only now and then
+        known = t.last_updated_time.year > 1700           # 1601 = never set
+        if state == 1:                                    # Chrome and others report the position only on play, pause and seek
             age = (datetime.now(timezone.utc) - t.last_updated_time).total_seconds()
             if 0 < age < 6 * 3600:
                 pos += age * (s.get_playback_info().playback_rate or 1)
         length = length if 0 < length < 360_000 else 0   # over 100 hours = a live stream
-        return {"state": state, "pos": max(0, min(pos, length) if length else pos), "len": length, "app": app_name(s.source_app_user_model_id),
+        return {"state": state, "pos": max(0, min(pos, length) if length else pos) if known else -1, "len": length if known else 0, "app": app_name(s.source_app_user_model_id),
                 "app_id": s.source_app_user_model_id, "title": props.title or "", "artist": props.artist or props.album_artist or "", "album": props.album_title or ""}
 
     async def thumbnail(self):
@@ -131,6 +132,16 @@ class Volume:
         except Exception:                                 # no sound device right now
             pass
         return -1, False
+
+    def muted(self):
+        """-> (microphone, speakers): is it muted? False if there is none"""
+        out = []
+        for mic in (True, False):
+            try:
+                out.append(not self.failed and bool(self._endpoint(mic).GetMute()))
+            except Exception:                             # not plugged in right now
+                out.append(False)
+        return tuple(out)
 
     def toggle_mic(self):
         from actions import Problem

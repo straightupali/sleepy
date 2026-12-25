@@ -95,6 +95,10 @@ int  lastSecond = -1, lastMinute = -1, lastDay = -1;
 unsigned long lastSensorMs = 0, lastClkChk = 0;
 bool wasTouched = false;
 bool pcOn = false;                                  // a PC is linked (pc_link.h)
+bool autoMedia = true, showWindy = true;            // phone page > PC: Now playing opens by itself; Windy shows when she is called
+int  autoFrom = -1;                                 // the page Now playing took the place of when it opened by itself
+bool autoArmed = false;                             // it may still open for the music that just started; picking a page yourself ends that
+bool windyOn = false;                               // Windy covers the screen (page_windy.h)
 
 // ================= prototypes =================
 // ui.h
@@ -124,6 +128,7 @@ void lschTick(const DateTime& n);
 
 // reminders.h
 bool remShow = false;     // a reminder is on screen (touch dismisses it)
+static bool covered() { return remShow || windyOn; }   // the page underneath must not draw
 void remLoad();
 void remTick(const DateTime& n);
 void remDismiss();
@@ -187,6 +192,12 @@ void deckTick();
 void drawMediaPage();
 void mediaDown(int x, int y); void mediaHold(int x, int y); void mediaUp();
 void mediaTick();
+void mediaAuto();
+
+// page_windy.h
+void drawWindy();
+void windyTap();
+void windyTick();
 
 // page_pc.h
 void tilesLoad();

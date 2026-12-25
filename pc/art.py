@@ -1,4 +1,4 @@
-"""Pictures for Sleepy's now playing page. The PC draws the song title, so any language works, and shrinks the cover."""
+"""Pictures for Sleepy: song titles, covers, what Windy says. The PC draws the text, so any language works."""
 import functools
 import io
 import os
@@ -60,7 +60,7 @@ def _pick_font(text, bold, size):
     return best
 
 
-def text_mask(text, size, height, bold=False):
+def text_mask(text, size, height, bold=False, max_w=MAX_W):
     """-> (width, height, 4-bit alpha bytes, right to left)"""
     text = re.sub(r"\s+", " ", "".join(c for c in text if unicodedata.category(c)[0] != "C" or c == " ")).strip() or " "
     shaped, rtl = _shape(text)
@@ -68,16 +68,55 @@ def text_mask(text, size, height, bold=False):
     font = _font(name, size) if name else ImageFont.load_default(size)
     if name:
         shaped = "".join(c for c in shaped if c.isspace() or _has(name, size, c)).strip() or " "      # emoji and the like
-    if font.getlength(shaped) > MAX_W - 2:                # cut the end of the sentence, which is on the left in Arabic
-        while font.getlength(shaped + "...") > MAX_W - 2:
+    if font.getlength(shaped) > max_w - 4:                # cut the end of the sentence, which is on the left in Arabic
+        while font.getlength(shaped + "...") > max_w - 4:
             shaped = shaped[1:] if rtl else shaped[:-1]
         shaped = "..." + shaped if rtl else shaped + "..."
-    w = min(MAX_W, int(font.getlength(shaped)) + 3)
+    w = min(max_w, int(font.getlength(shaped)) + 3)
     w += w & 1
     im = Image.new("L", (w, height), 0)
     ImageDraw.Draw(im).text((1, round(height * 0.74)), shaped, 255, font, anchor="ls")
+    return w, height, _pack(im), rtl
+
+
+def _pack(im):
+    """8-bit picture -> 4 bits per pixel. Its width has to be even."""
     px = [(v * 15 + 127) // 255 for v in im.tobytes()]
-    return w, height, bytes(px[i] << 4 | px[i + 1] for i in range(0, len(px), 2)), rtl
+    return bytes(px[i] << 4 | px[i + 1] for i in range(0, len(px), 2))
+
+
+def text_pages(text, size, leading, width, lines):
+    """A longer text, wrapped and centred like subtitles -> [(width, height, 4-bit alpha bytes, how many characters)], one per page"""
+    text = re.sub(r"\s+", " ", "".join(c for c in text if unicodedata.category(c)[0] != "C" or c.isspace())).strip()
+    name = _pick_font(_shape(text)[0], False, size)
+    font = _font(name, size) if name else ImageFont.load_default(size)
+    # these fonts have no emoji: out with them, and with the gap they leave
+    text = "".join(c for c in text if not "\ufe00" <= c <= "\ufe0f" and (c.isspace() or c.isalpha() or not name or _has(name, size, c)))
+    text = re.sub(r"\s+(?=[.,!?;:\u060c\u061b\u061f]|$)", "", re.sub(r"\s+", " ", text)).strip()
+    clean = lambda s: "".join(c for c in s if c.isspace() or not name or _has(name, size, c)).strip()
+    fits = lambda s: font.getlength(clean(_shape(s)[0])) <= width - 4
+    rows, row = [], ""
+    for word in text.split(" "):
+        if row and not fits(row + " " + word):
+            rows.append(row)
+            row = ""
+        while not fits(word) and len(word) > 1:           # a long link: cut it wherever it is full
+            n = next((i for i in range(len(word) - 1, 0, -1) if fits(word[:i])), 1)
+            rows.append(word[:n])
+            word = word[n:]
+        row = (row + " " + word).strip()
+    rows = [r for r in rows + [row] if clean(_shape(r)[0])]
+    pages = []
+    for i in range(0, len(rows), lines):
+        part = [clean(_shape(r)[0]) for r in rows[i:i + lines]]
+        w = min(width, max(int(font.getlength(r)) for r in part) + 4)
+        w += w & 1
+        im = Image.new("L", (w, leading * len(part)), 0)
+        d = ImageDraw.Draw(im)
+        for n, r in enumerate(part):
+            d.text((w / 2, n * leading + round(leading * 0.74)), r, 255, font, anchor="ms")
+        pages.append((w, im.height, _pack(im), sum(map(len, part))))
+    return pages
 
 
 def load_cover(data, app=""):

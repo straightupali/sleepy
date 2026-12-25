@@ -5,7 +5,7 @@
 #include "deck_icons.h"
 
 // icons the firmware itself uses (numbers from dashboard/deck_icons.json)
-enum { ICON_PLAY = 1, ICON_PAUSE = 2, ICON_PREV = 3, ICON_NEXT = 4, ICON_VOLUP = 5, ICON_VOLDN = 6, ICON_MUSIC = 11, ICON_PC = 30, ICON_KEYS = 32 };
+enum { ICON_PLAY = 1, ICON_PAUSE = 2, ICON_PREV = 3, ICON_NEXT = 4, ICON_VOLUP = 5, ICON_VOLDN = 6, ICON_MIC = 8, ICON_MICOFF = 9, ICON_MUSIC = 11, ICON_PC = 30, ICON_KEYS = 32, ICON_WINDY = 94 };
 
 void initPalette() {
   applyTheme(currentTheme);          // theme 0 at boot; real value applied after loadSettings

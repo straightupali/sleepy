@@ -254,6 +254,8 @@ textarea{font:15px/1.45 ui-monospace,Consolas,monospace;color:#e8f0f8;background
 <div class="c"><h2>Your PC</h2>
  <div id="pcs">--</div>
  <div id="pmp" hidden style="margin-top:12px"><b id="pmt" data-raw></b><small id="pma" data-raw></small><div id="pmc"></div></div>
+ <div class="r"><span>Open Now playing when music starts</span><button id="ma">ON</button></div>
+ <div class="r"><span>Show Windy when I call her</span><button id="wy">ON</button></div>
  <details id="pch"><summary>How to connect</summary><ol>
   <li>On your PC, open the pc folder of the Sleepy project and double-click setup.bat.</li>
   <li>Type the PIN: the 6 digits on Sleepy under Settings &gt; MORE.</li>
@@ -358,7 +360,7 @@ function render(s){
     else if(Date.now()-joining>25000){joining=0;$('wm').textContent="Couldn't join. Check the password."}
   }
   if(Date.now()-last<2500)return;           // don't fight the user's finger
-  tog('lon',s.lon);tog('ale',s.ae);tog('wl',s.wl);
+  tog('lon',s.lon);tog('ale',s.ae);tog('wl',s.wl);tog('ma',s.ma);tog('wy',s.wy);
   sv('ac',s.ac);sv('at',s.at);sv('wr',s.wr);sv('wk',s.wk);sv('wc',s.wc);tog('ab',s.ab);tog('so',s.so);tog('dk',s.dk);
   $('lh').value=s.lh;$('lb').value=s.lb;$('mb').value=s.mb;$('mb').disabled=!!s.ab;
   $('bed').value=s.bed;$('wake').value=s.wake;$('pw').value=s.pw;$('pb').value=s.pb;
@@ -523,7 +525,7 @@ const DKO={media:[['toggle','Play or pause'],['next','Next song'],['prev','Previ
   sleepy:[['light','Night light on or off'],['focus','Start or stop the focus timer'],['dark','Dark or light screen'],['bright +20','Screen brighter'],['bright -20','Screen darker'],
     ...[1,2,3,4,5,6,7,8].map(i=>['preset '+i,'Light preset '+i]),...SCRN.map((n,i)=>['page '+(i+1),'Show: '+n]),...[1,2,3,4].map(i=>['layer '+i,'Show layer '+i])]};
 const DKH={key:'For example ctrl+shift+s, win+e or f13. Two in a row: ctrl+k ctrl+s',text:'Your PC types this. Anyone with the PIN can read it here, so no passwords.',open:'For example https://claude.ai, spotify:, notepad or C:\\Games\\game.exe',
-  cmd:'Runs hidden on your PC, like a line in cmd.',multi:'One step per line: key ctrl+c, wait 300, text hello, open notepad, media next, sys lock',media:'Volume repeats while you hold the button.',sys:'',sleepy:'Works without the PC.'};
+  cmd:'Runs hidden on your PC, like a line in cmd.',multi:'One step per line: key ctrl+c, wait 300, text hello, open notepad, media next, sys lock',media:'Volume repeats while you hold the button. Sound on or off is red while muted.',sys:'The microphone button is red while it is muted.',sleepy:'Works without the PC.'};
 const DKP=[['Everyday',['Copy','copy',0,'key','ctrl+c'],['Paste','paste',0,'key','ctrl+v'],['Cut','cut',0,'key','ctrl+x'],['Undo','undo',0,'key','ctrl+z'],['Redo','redo',0,'key','ctrl+y'],['Save','save',3,'key','ctrl+s'],['Find','search',4,'key','ctrl+f'],['Screenshot','crop',4,'key','win+shift+s'],['Clipboard','paste',6,'key','win+v'],['Emoji','heart',7,'key','win+.'],['Next window','window',5,'key','alt+tab'],['Close window','close',1,'key','alt+f4'],['Desktop','monitor',5,'key','win+d'],['Files','folder',5,'key','win+e'],['Task mgr','chip',3,'key','ctrl+shift+esc'],['PC settings','settings',8,'key','win+i']],
   ['Apps and websites',['Spotify','music',3,'open','spotify:'],['YouTube','video player',1,'open','https://youtube.com'],['Claude','sparkles',2,'open','https://claude.ai'],['GitHub','git',8,'open','https://github.com'],['Gmail','mail',1,'open','https://mail.google.com'],['WhatsApp','chat',3,'open','whatsapp:'],['Discord','headphones',6,'open','discord:'],['Steam','game',5,'open','steam:'],['VS Code','code',5,'open','code'],['Terminal','terminal',8,'open','wt'],['Notepad','file',4,'open','notepad'],['Calculator','calculator',2,'open','calc']],
   ['Calls and games',['Discord mute','mic off',1,'key','ctrl+shift+m'],['Deafen','headphones',1,'key','ctrl+shift+d'],['Zoom mute','mic off',1,'key','alt+a'],['Meet mute','mic off',1,'key','ctrl+d'],['Game bar','game',3,'key','win+g'],['Record','video',1,'key','win+alt+r'],['Full screen','full screen',4,'key','f11']],
@@ -553,6 +555,7 @@ const CHAT='You are Sleepy, the assistant that lives in Sleepy, a bedside room m
 '- media: command* (toggle, next, prev, vol+, vol-, mute). Controls the music on the PC.\n'+
 '- deck_button: puts a macro button on Sleepy\'s touch screen. layer* (1-4), button* (1-12, left to right, top to bottom; 4 per row), label* (English, up to 9 letters look best), type*, value*, icon, color (0 theme, 1 red, 2 yellow, 3 green, 4 cyan, 5 blue, 6 violet, 7 pink, 8 white). It replaces what is there, so pick an empty button unless the user names one. Types and values: key ("ctrl+shift+s", "win+e", "f13"), text (is typed), open (website, program, file or "spotify:"), media (as above), sys (lock, screenoff, sleep, mic), cmd (a Windows command), multi (one step per line: "key ctrl+c", "wait 300", "text hi", "open notepad"), sleepy (light, focus, dark, "preset 1-8", "page 1-7", "layer 1-4", "bright +20"). Icons: '+DKI.slice(1).map(x=>x.n).join(', ')+'.\n'+
 '- deck_clear: layer*, button*\n'+
+'- pc_extras: open_now_playing (true/false: Now playing opens by itself when music or a video starts on the PC), show_windy (true/false: Windy, the voice assistant on the PC, shows on the screen while the user talks to her)\n'+
 '- pc_numbers: replaces the numbers on the PC screen. numbers* = list of 1-6 {"metric": '+PMX.map(x=>x[0]).join('|')+', "style": ring|bar|graph|number, "color": 0-8, "red_at": number or 0}\n'+
 'You cannot change the PIN, WiFi, hotspot password or clock, or reset Sleepy: say where in the app to do it (Settings tab). App tabs: Home (room score, readings, reminders, focus timer), Trends (charts, sleep advice), Sleepy (this chat), PC (link to the PC, macro deck, PC screen), Controls (night light, light schedule, bedtime and wake-up, screen brightness), Settings (warnings, wake-up light, units, WiFi, PIN, AI key, backup).\n'+
 'Answer in plain text, short (under 120 words unless asked for more), no markdown headings, no medical diagnoses.\n\nSleepy data now (JSON):\n';
@@ -624,6 +627,8 @@ const ACT={
   deck_button:{v:a=>{const l=nm(a.layer,1,4),k=nm(a.button,1,12),t=String(a.type||''),v=String(a.value||'').trim(),n=String(a.label||'').trim().slice(0,24);need(l&&k,'layer or button is missing');need(DKH[t]!=null,'unknown type');need(v,'value is missing');
       need(!DKO[t]||DKO[t].some(o=>o[0]==v),'unknown value');need(t!='key'||!badKey(v),'unknown key');need(new TextEncoder().encode(v).length<=160,'too long');return {ly:l-1,k:k-1,t,i:dkI(String(a.icon||'bolt').toLowerCase()),c:nm(a.color,0,8)||0,l:n,v}},
     say:p=>L('Macro button ','زر الماكرو ')+(p.ly+1)+'.'+(p.k+1)+' "'+esc(p.l)+'": '+esc(p.t+' '+p.v.replace(/\n/g,' → ')),run:p=>post('/api/deck',p).then(j=>{if(j.err)throw new Error(j.err);DK[p.ly]=j.k;dkDraw()})},
+  pc_extras:{v:a=>{const p={},m=yes(a.open_now_playing),w=yes(a.show_windy);if(m!=null)p.ma=+m;if(w!=null)p.wy=+w;need(Object.keys(p).length,'nothing to change');return p},
+    say:p=>[p.ma!=null?L('Open Now playing when music starts: ','فتح «يعمل الآن» عند بدء الموسيقى: ')+onoff(p.ma):'',p.wy!=null?L('Show Windy when you call her: ','إظهار ويندي عندما تناديها: ')+onoff(p.wy):''].filter(Boolean).join(', '),run:setRun},
   deck_clear:{v:a=>{const l=nm(a.layer,1,4),k=nm(a.button,1,12);need(l&&k,'layer or button is missing');return {ly:l-1,k:k-1,del:1}},say:p=>L('Empty macro button ','إفراغ زر الماكرو ')+(p.ly+1)+'.'+(p.k+1),run:p=>post('/api/deck',p).then(j=>{DK[p.ly]=j.k;dkDraw()})},
   pc_numbers:{v:a=>{const t=(Array.isArray(a.numbers)?a.numbers:[]).slice(0,6).map(x=>{const m=PMX.find(y=>y[0]==x.metric);need(m,'unknown number');return [m[0],Math.max(0,['ring','bar','graph','number'].indexOf(x.style)),nm(x.color,0,8)||0,x.red_at==null?m[2]:nm(x.red_at,0,9999)||0].join(':')});need(t.length,'no numbers');return {tiles:t.join(',')}},
     say:p=>L('PC screen: ','شاشة الحاسوب: ')+p.tiles.split(',').map(x=>esc(T(PMX.find(y=>y[0]==x.split(':')[0])[1]))).join(', '),run:p=>post('/api/pc',p).then(j=>{if(j.err)throw new Error(j.err);PT=[];pcShow(j)})},
@@ -657,7 +662,7 @@ async function sleepyNow(){
     device:{uptime_min:i.up==null?null:Math.round(i.up/60),co2_values_simulated:!!i.sim,hours_logged:i.logn},
     reminders:REM.map((r,id)=>({id,...remJ(r)})),
     light_schedule:LS.map((e,id)=>({id,time:p2(e.h)+':'+p2(e.mi),days:DAYE.filter((_,k)=>e.days>>k&1).join(','),on:!!e.on,hue:e.hue,brightness_pct:Math.round(e.bri/2.55)})),
-    screen:SCR[S.pg],pc:{connected:!!PCS.on,name:PCS.name,now_playing:PCS.md&&PCS.md.st?PCS.md:null,latest_numbers:PCS.val,numbers_on_pc_screen:PCS.tiles},
+    page_on_screen:SCR[S.pg],pc:{connected:!!PCS.on,opens_now_playing_by_itself:!!S.ma,shows_windy_when_called:!!S.wy,name:PCS.name,now_playing:PCS.md&&PCS.md.st?PCS.md:null,latest_numbers:PCS.val,numbers_on_pc_screen:PCS.tiles},
     macro_deck:DK.map((b,l)=>({layer:l+1,buttons:Object.fromEntries((b||[]).map((d,k)=>[k+1,d?d.l+': '+d.t+' '+d.v:'empty']))})),
     past_nights:pastNights(),daily_summary:daily(),last_2h:last2h(),last_24h_hourly:h24()}}
 function turnText(m){
@@ -812,6 +817,7 @@ $('dkt').onchange=()=>dkType('');
 $('dkok').onclick=dkSave;$('dkgo').onclick=dkTry;
 $('dkmv').onclick=()=>{dkMv=1;dkDraw();$('dkg').scrollIntoView({block:'nearest'})};
 $('dkdel').onclick=async()=>{try{const j=await post('/api/deck',{ly:dl,k:dk,del:1});DK[dl]=j.k;dk=-1;$('dke').hidden=true;dkDraw()}catch(e){}};
+['ma','wy'].forEach(k=>$(k).onclick=()=>{S[k]=!S[k];tog(k,S[k]);send({[k]:+S[k]})});
 $('dksh').onclick=()=>send({dl,pg:3});$('ptsh').onclick=()=>send({pg:5});
 // record a shortcut from a real keyboard
 function recStop(){dkRec=0;$('dkr').textContent='Record';$('dkr').className=''}
@@ -875,7 +881,7 @@ async function loadInfo(){try{const i=await api('/api/info'),u=i.up,d=Math.floor
   $('info').textContent=['Address   '+(S.ip||'hotspot'),'WiFi      '+(i.rssi?i.rssi+' dBm':'not connected'),'Uptime    '+(d?d+' d ':'')+h+' h '+m+' min',
    'Free RAM  '+Math.round(i.heap/1024)+' KB','History   '+i.logn+' h logged','CO2       '+(i.sim?'NO SENSOR SIGNAL: values are simulated':'real MQ135 reading'),'Firmware  '+i.fw].join('\n')}catch(e){}}
 setInterval(()=>{if(tab==2)loadInfo()},10000);
-const BK=['lon','lh','lb','ab','mb','so','pw','pb','th','dk','wl','ac','at','aq','wr','wk','wc'];
+const BK=['ma','wy','lon','lh','lb','ab','mb','so','pw','pb','th','dk','wl','ac','at','aq','wr','wk','wc'];
 $('bk').onclick=async()=>{const o={};BK.forEach(k=>o[k]=+S[k]);o.alr=+S.ae;o.bed=S.bed;o.wake=S.wake;
   try{o.deck=[];for(let l=0;l<4;l++)o.deck.push(await loadDeck(l));o.tiles=(await api('/api/pc')).tiles}catch(e){delete o.deck}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));

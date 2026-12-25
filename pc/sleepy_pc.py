@@ -4,7 +4,7 @@
   python sleepy_pc.py            start (asks for the PIN the first time), then lives in the tray
   python sleepy_pc.py --host 192.168.1.50 --pin 123456
 
-It connects to Sleepy; nothing listens on this PC. The protocol is described at the top of pc_link.h.
+It connects to Sleepy; nothing on this PC can be reached from the network. The protocol is described at the top of pc_link.h.
 """
 import argparse
 import asyncio
@@ -24,6 +24,7 @@ import claude_usage
 import config
 import media
 import stats
+import windy
 
 PORT = 7420
 VERSION = 1
@@ -54,12 +55,14 @@ class App:
         self.player, self.volume = media.Player(), media.Volume()
         self.runner = actions.Runner(cfg, self.volume, ui.confirm)
         self.stats = stats.Stats(cfg)
+        self.windy = windy.Windy()
         self.page, self.keys = "", set()             # what is on Sleepy's screen
         self.new_pin = asyncio.Event()
         self.replaced = False
 
     # ---------- connection ----------
     async def run(self):
+        await self.windy.listen()
         pause = 2
         while True:
             if not self.cfg["pin"]:
@@ -122,8 +125,9 @@ class App:
             log.info("connected to Sleepy at %s", ip)
             self.ui.status("Connected")
             self.writer, self.page, self.keys = writer, "", set()
-            self.look, self.measure, self.buttons = asyncio.Event(), asyncio.Event(), asyncio.Queue(20)
-            jobs = [asyncio.ensure_future(j) for j in (self.listen(reader), self.keep_alive(), self.press_loop(), self.media_loop(), self.stats_loop())]
+            self.look, self.measure, self.mutes, self.buttons = asyncio.Event(), asyncio.Event(), asyncio.Event(), asyncio.Queue(20)
+            jobs = [asyncio.ensure_future(j) for j in (self.listen(reader), self.keep_alive(), self.press_loop(), self.mute_loop(),
+                                                       self.media_loop(), self.stats_loop(), self.windy_loop())]
             try:
                 done, _ = await asyncio.wait(jobs, return_when=asyncio.FIRST_COMPLETED)
                 for j in done:
@@ -163,6 +167,7 @@ class App:
                 self.page, self.keys = f[1], set(filter(None, f[2].split(",")))
                 self.look.set()
                 self.measure.set()
+                self.mutes.set()
 
     # ---------- buttons ----------
     async def press_loop(self):
@@ -175,6 +180,7 @@ class App:
                 await self.send(line("RE", self.buttons.get_nowait()[0], 0, "Tap again"))
             if kind == "media":
                 self.look.set()
+            self.mutes.set()
 
     async def media_command(self, what, value):
         done = False
@@ -187,11 +193,46 @@ class App:
             await asyncio.to_thread(self.runner.run, "media", what, "")
         self.look.set()
 
+    async def mute_loop(self):
+        """Is the microphone or the sound muted, also by something else? Those buttons are red then."""
+        shown = (False, False)
+        while True:
+            if self.page == "deck":
+                now = await asyncio.to_thread(self.volume.muted)
+                if now != shown:
+                    await self.send(line("MU", *map(int, now)))
+                    shown = now
+            await poke_or(self.mutes, 1 if self.page == "deck" else 3600)
+
+    # ---------- Windy ----------
+    async def windy_loop(self):
+        """Her orb, what you said and what she answers"""
+        state, heard, answer = 0, "", None
+        while True:
+            new_state, new_heard, new_answer = self.windy.view()
+            if new_state and not state:                  # Sleepy forgets the last conversation when she comes up
+                heard, answer = "", None
+            if new_state != state and (new_state == 0 or state == 0):
+                await self.send(line("WY", new_state))
+            if new_state:
+                if new_heard != heard:
+                    w, h, data, rtl = art.text_mask(new_heard, 14, 20, False, windy.WIDTH) if new_heard else (0, 0, b"", 0)
+                    await self.send(line("IM", 3, w, h, len(data), int(rtl)) + data)
+                if new_answer is not answer:
+                    w, h, data, _ = new_answer or (0, 0, b"", 0)
+                    await self.send(line("IM", 4, w, h, len(data), 0) + data)
+                if new_state != state and state:
+                    await self.send(line("WY", new_state))
+                heard, answer = new_heard, new_answer
+            state = new_state
+            await poke_or(self.windy.changed, self.windy.wait())
+            self.windy.tick()
+
     # ---------- now playing ----------
     async def media_loop(self):
         track, song, shown, sent_at = 0, None, None, 0.0
         cover_sum, cover_until, names_sent = None, 0.0, 0
-        color = 0
+        color, vol, mute, gone = 0, -1, False, 0.0
         while True:
             visible = self.page == "media"
             try:
@@ -199,17 +240,19 @@ class App:
             except Exception as e:
                 log.info("media: %s", e or type(e).__name__)
                 now = None
-            vol, mute = await asyncio.to_thread(self.volume.read) if visible or now else (-1, False)
+            if visible:
+                vol, mute = await asyncio.to_thread(self.volume.read)
             t = time.monotonic()
 
             if now:
+                gone = 0.0
                 key = (now["app_id"], now["title"], now["artist"], now["album"])
                 if key != song:                      # a new song
                     song, color, cover_sum = key, 0, None
                     track = track % 30000 + 1
                     cover_until = t + 5              # players change the cover a moment after the title
                 state = (track, now["state"], round(now["len"]), vol, mute, color)
-                expected = shown and shown[1] + (t - sent_at if now["state"] == 1 else 0)
+                expected = shown and shown[1] + (t - sent_at if now["state"] == 1 and now["pos"] >= 0 else 0)
                 if not shown or shown[0] != state or abs(now["pos"] - expected) > 1.5 or t - sent_at > 20:
                     await self.send(line("MD", now["state"], int(now["pos"]), round(now["len"]), vol, int(mute), color, track, now["app"], now["title"][:80], now["artist"][:60]))
                     shown, sent_at = (state, now["pos"]), t
@@ -221,10 +264,12 @@ class App:
                         names_sent = track
                     if t < cover_until or cover_sum is None:
                         color, cover_sum = await self.send_cover(now["app_id"], color, cover_sum, t > cover_until - 3.5)
-            elif shown is None or shown[0] is not None:
+            elif shown and shown[0] and not gone:        # browsers have nothing for a moment between two videos
+                gone = t
+            elif (shown is None or shown[0] is not None) and t - gone > 2:
                 await self.send(line("MD", 0, 0, 0, vol, int(mute), 0, 0, "", "", ""))
                 shown, song = (None, 0), None
-            await poke_or(self.look, 0.5 if visible else 2)
+            await poke_or(self.look, 0.5 if visible else 1)      # music that starts opens the page, so look often
 
     async def send_cover(self, app_id, color, old_sum, late):
         """Sends the cover if it changed. Returns its accent colour and checksum."""

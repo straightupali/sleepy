@@ -14,7 +14,7 @@
 enum { DK_NONE, DK_KEY, DK_TEXT, DK_OPEN, DK_MEDIA, DK_SYS, DK_CMD, DK_MULTI, DK_SLEEPY, DK_TYPES };
 const char* const DK_TYPE[DK_TYPES] = {"none", "key", "text", "open", "media", "sys", "cmd", "multi", "sleepy"};
 #define DK_COLORS 9              // 0 theme accent, 1 red, 2 yellow, 3 green, 4 cyan, 5 blue, 6 violet, 7 pink, 8 white
-struct DeckKey { char label[25]; uint8_t icon, color, type; };
+struct DeckKey { char label[25]; uint8_t icon, color, type, live; };      // live: 1 mutes the microphone, 2 the sound
 DeckKey deck[DK_LAYERS][DK_KEYS];
 int deckLayer = 0;
 static const uint8_t LAYER_COLOR[DK_LAYERS] = {1, 4, 3, 2};
@@ -25,8 +25,8 @@ static const char* const DECK_DEFAULT[2][DK_KEYS] = {
     "3\t11\t3\tSpotify\tspotify:", "3\t53\t1\tYouTube\thttps://youtube.com", "3\t56\t2\tClaude\thttps://claude.ai", "1\t36\t5\tFiles\twin+e",
     "4\t6\t8\tVol -\tvol-", "4\t5\t8\tVol +\tvol+", "4\t1\t3\tPlay\ttoggle", "5\t26\t1\tLock\tlock" },
   { "8\t77\t2\tLight\tlight", "8\t76\t1\tFocus\tfocus", "8\t28\t6\tDark mode\tdark", "8\t75\t0\tClock\tpage 1",
-    "1\t30\t5\tDesktop\twin+d", "1\t80\t3\tTask mgr\tctrl+shift+esc", "5\t9\t1\tMic\tmic", "5\t31\t8\tScreen off\tscreenoff",
-    "4\t3\t8\tPrevious\tprev", "4\t1\t3\tPlay\ttoggle", "4\t4\t8\tNext\tnext", "4\t7\t1\tMute\tmute" },
+    "1\t30\t5\tDesktop\twin+d", "1\t80\t3\tTask mgr\tctrl+shift+esc", "5\t8\t8\tMic\tmic", "5\t31\t8\tScreen off\tscreenoff",
+    "4\t3\t8\tPrevious\tprev", "4\t1\t3\tPlay\ttoggle", "4\t4\t8\tNext\tnext", "4\t7\t8\tMute\tmute" },
 };
 
 static void deckKeyName(int l, int k, char* out) { sprintf(out, "d%d%x", l, k); }
@@ -44,6 +44,7 @@ static void deckParse(const String& raw, DeckKey& d, String* value) {
   d.icon  = constrain(atoi(f[1]), 0, DECK_ICONS - 1);
   d.color = constrain(atoi(f[2]), 0, DK_COLORS - 1);
   copyText(d.label, f[3], sizeof(d.label));
+  d.live  = d.type == DK_SYS && !strcmp(f[4], "mic") ? 1 : d.type == DK_MEDIA && !strcmp(f[4], "mute") ? 2 : 0;
   if (value) *value = f[4];
 }
 void deckLoad() {
@@ -72,6 +73,7 @@ uint16_t deckColor(int c) {
   return darkMode ? COL[c] : scale565(COL[c], 62);
 }
 
+static bool deckMuted(const DeckKey& d) { return (d.live == 1 && micMuted) || (d.live == 2 && sndMuted); }
 void drawDeckKey(int k, bool pressed, bool failed) {
   int x, y; keyPos(k, x, y);
   const DeckKey& d = deck[deckLayer][k];
@@ -81,14 +83,15 @@ void drawDeckKey(int k, bool pressed, bool failed) {
     return;
   }
   uint16_t col = (pcOn || d.type == DK_SLEEPY) ? deckColor(d.color) : C_DIM;          // grey = needs the PC
-  uint16_t bg  = failed ? C_TEMP : pressed ? col : C_CARD, fg = (failed || pressed) ? C_BG : col;
+  bool red = !failed && !pressed && deckMuted(d);                                       // muted: the whole button is red
+  uint16_t bg  = failed ? C_TEMP : pressed ? col : red ? R565(205,38,56) : C_CARD, fg = (failed || pressed) ? C_BG : red ? TFT_WHITE : col;
   tft.fillSmoothRoundRect(x, y, DK_W, DK_H, 8, bg, C_BG);
   bool text = d.label[0] && isAscii(d.label);
-  drawIcon(d.icon, x + (DK_W - 32) / 2, y + (text ? 6 : 15), fg, bg);
+  drawIcon(red && d.icon == ICON_MIC ? (int)ICON_MICOFF : d.icon, x + (DK_W - 32) / 2, y + (text ? 6 : 15), fg, bg);
   if (!text) return;
   int f = tft.textWidth(d.label, 2) <= DK_W - 4 ? 2 : 1;
   char t[13]; copyText(t, d.label, f == 2 ? sizeof(t) : (size_t)13);
-  tft.setTextDatum(MC_DATUM); tft.setTextColor((failed || pressed) ? C_BG : pcOn || d.type == DK_SLEEPY ? C_TXT : C_DIM, bg);
+  tft.setTextDatum(MC_DATUM); tft.setTextColor((failed || pressed) ? C_BG : red ? TFT_WHITE : pcOn || d.type == DK_SLEEPY ? C_TXT : C_DIM, bg);
   tft.drawString(t, x + DK_W / 2, d.icon ? y + 50 : y + DK_H / 2, f);
 }
 
@@ -177,6 +180,10 @@ const char* deckRun(int l, int k) {
 static void deckFail(int k, const char* why) {
   if (k >= 0) { failKey = k; failUntil = millis() + 700; drawDeckKey(k, false, true); }
   deckNote(why, C_TEMP);
+}
+// muted or not muted any more: only those buttons are drawn again
+void deckMutes() {
+  if (showing(PG_DECK)) for (int k = 0; k < DK_KEYS; k++) if (deck[deckLayer][k].live && k != deckHeld && k != failKey) drawDeckKey(k, false, false);
 }
 // the PC answered: only a problem is worth showing
 void deckResult() { if (!pcReOk) deckFail(-1, pcReMsg[0] ? pcReMsg : "That did not work"); }

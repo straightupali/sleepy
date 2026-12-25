@@ -30,11 +30,12 @@ Sleepy serves a phone page: live readings, room score, sleep score, 2-hour chart
 ## Your PC
 Three pages work with a Windows PC on the same WiFi. A small app in `pc/` does the work there; nothing is plugged in.
 
-- **Macro deck:** 48 buttons on 4 layers. A button can press keys, type text, open an app or website, control music, lock the PC, run a command, do several steps in a row, or control Sleepy itself. Hold the volume buttons to keep going.
-- **Now playing:** cover, title, artist, progress and volume for whatever Windows is playing (Spotify, a browser, ...), in any language. Tap to pause or skip, tap the bar to jump.
+- **Macro deck:** 48 buttons on 4 layers. A button can press keys, type text, open an app or website, control music, lock the PC, run a command, do several steps in a row, or control Sleepy itself. Hold the volume buttons to keep going. The Mic and Mute buttons are red while the microphone or the sound is muted, also when something else muted it.
+- **Now playing:** cover, title, artist, progress and volume for whatever Windows is playing (Spotify, YouTube in Chrome, any player), in any language. Tap to pause or skip, tap the bar to jump. The page opens by itself when something starts to play, and goes back to the page before after a minute of silence. It never interrupts Settings.
 - **PC numbers:** up to 6 of CPU, GPU and RAM load, temperatures, FPS, ping, network speed, disk, battery, Claude usage and the room's own readings, as ring, bar, graph or plain number.
+- **Windy:** while you talk to Windy, the voice assistant on the PC (a separate project), she takes over Sleepy's screen: her orb, what you said and what she answers. Tap to send her away.
 
-**Set up:** double-click `pc/setup.bat` on the PC and type the PIN shown on Sleepy under Settings > MORE. Then choose the buttons and numbers on the phone page, in the PC tab. You can open that page on the PC too, where **Record** picks up real key presses. More in [`pc/README.md`](pc/README.md).
+**Set up:** double-click `pc/setup.bat` on the PC and type the PIN shown on Sleepy under Settings > MORE. Then choose the buttons and numbers on the phone page, in the PC tab. Two switches there turn off the page that opens by itself and Windy. You can open that page on the PC too, where **Record** picks up real key presses. More in [`pc/README.md`](pc/README.md).
 
 **Safety:** the first time a new button wants to press keys, type, open or run something, the PC asks if that is allowed.
 

@@ -33,6 +33,7 @@ var S = {
   refresh: '<path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
   cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  note: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   grid: '<rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'
 };
@@ -50,21 +51,21 @@ var css = '.ico::before{content:"";display:inline-block;width:1.2em;height:1.2em
   'button.ico::before{width:16px;height:16px;margin-inline-end:8px;vertical-align:-3px}' +
   '#alb::before{content:"";display:inline-block;width:20px;height:20px;margin-inline-end:8px;vertical-align:-4px;background:currentColor;-webkit-mask:' + url('alert') + ' center/contain no-repeat;mask:' + url('alert') + ' center/contain no-repeat}' +
   /* drawn switches instead of ON / OFF words */
-  '#lon,#ab,#so,#dk,#ale,#wl,#aut,#aq{font-size:0!important;width:56px;height:32px;min-height:0!important;padding:0!important;border-radius:15px;background:#2a3a4c;position:relative;flex:none;transition:background .15s}' +
-  '#lon::after,#ab::after,#so::after,#dk::after,#ale::after,#wl::after,#aut::after,#aq::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#8a9bad;transition:transform .15s,background .15s}' +
-  '#lon.on,#ab.on,#so.on,#dk.on,#ale.on,#wl.on,#aut.on,#aq.on{background:#5b9bd5}' +
-  '#lon.on::after,#ab.on::after,#so.on::after,#dk.on::after,#ale.on::after,#wl.on::after,#aut.on::after,#aq.on::after{transform:translateX(24px);background:#fff}' +
+  '#lon,#ab,#so,#dk,#ale,#wl,#aut,#aq,#ma,#wy{font-size:0!important;width:56px;height:32px;min-height:0!important;padding:0!important;border-radius:15px;background:#2a3a4c;position:relative;flex:none;transition:background .15s}' +
+  '#lon::after,#ab::after,#so::after,#dk::after,#ale::after,#wl::after,#aut::after,#aq::after,#ma::after,#wy::after{content:"";position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#8a9bad;transition:transform .15s,background .15s}' +
+  '#lon.on,#ab.on,#so.on,#dk.on,#ale.on,#wl.on,#aut.on,#aq.on,#ma.on,#wy.on{background:#5b9bd5}' +
+  '#lon.on::after,#ab.on::after,#so.on::after,#dk.on::after,#ale.on::after,#wl.on::after,#aut.on::after,#aq.on::after,#ma.on::after,#wy.on::after{transform:translateX(24px);background:#fff}' +
   /* connection dot and signal bars */
   '#st::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:8px;background:#6b7c8e;vertical-align:1px}' +
   '#st[data-s=online]::before{background:#3ecf8e}#st[data-s=hotspot]::before{background:#f0b429}#st[data-s=offline]::before{background:#e2445a}' +
   '.net svg{width:16px;height:16px;vertical-align:-3px;margin-inline-start:8px}.net .sig{display:inline-flex;align-items:flex-end;gap:4px;height:14px;margin-inline-end:8px;vertical-align:-2px}.net .sig i{width:4px;background:#2a3a4c;border-radius:1px}.net .sig i.f{background:#5b9bd5}' +
-  '@media (prefers-reduced-motion:reduce){#lon,#ab,#so,#dk,#ale,#wl,#aut,#aq,#lon::after,#ab::after,#so::after,#dk::after,#ale::after,#wl::after,#aut::after,#aq::after{transition:none}}';
+  '@media (prefers-reduced-motion:reduce){#lon,#ab,#so,#dk,#ale,#wl,#aut,#aq,#ma,#wy,#ma::after,#wy::after,#lon::after,#ab::after,#so::after,#dk::after,#ale::after,#wl::after,#aut::after,#aq::after{transition:none}}';
 var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
 var H2 = { 'Live readings': 'gauge', 'Sleep score': 'moon', 'History': 'chart', 'Automations': 'bolt', 'AI analysis': 'sparkle', 'Light strip': 'bulb', 'Screen brightness': 'monitor',
   'Sleep schedule': 'bed', 'Wake light': 'sunrise', 'AI': 'sparkle', 'Display': 'monitor', 'Security': 'shield', 'Device': 'info', 'Backup & reset': 'tool', 'Pomodoro': 'timer', 'Reminders': 'cal', 'Sleepy': 'moon', 'Light schedule': 'clock', 'Theme': 'palette', 'Clock': 'clock', 'WiFi': 'wifi', 'Alerts': 'bell', 'Your PC': 'monitor', 'Macro deck': 'grid', 'PC screen': 'gauge', 'Comfort ranges': 'thermo', 'Sunrise wake light': 'sunrise',
   'Sensors': 'chip', 'Change PIN': 'key', 'Hotspot password': 'shield', 'About': 'info', 'Maintenance': 'tool' };
-var ROW = { 'Temperature': 'thermo', 'Humidity': 'drop', 'Air CO2': 'wind', 'Room light': 'sun', 'Power': 'power', 'Auto (room light)': 'sun', 'Bedtime': 'moon', 'Wake up': 'sunrise',
+var ROW = { 'Open Now playing when music starts': 'note', 'Show Windy when I call her': 'wind', 'Temperature': 'thermo', 'Humidity': 'drop', 'Air CO2': 'wind', 'Room light': 'sun', 'Power': 'power', 'Auto (room light)': 'sun', 'Bedtime': 'moon', 'Wake up': 'sunrise',
   'Chimes': 'bell', 'Work min': 'timer', 'Break min': 'coffee', 'Dark background': 'moon', 'Air & heat alerts': 'bell', 'Sunrise wake light': 'sunrise', 'Analyze each morning': 'sparkle', 'CO2 limit (ppm)': 'wind', 'Temperature limit (\u00b0C)': 'thermo', 'No beep in sleep hours': 'bell', 'Fade-in (min)': 'sunrise', 'Stay lit after (min)': 'sun', 'Colour': 'palette', 'Temperature unit': 'thermo', 'Clock format': 'clock' };
 var GRP = { 'Alerts and wake-up': 'bell', 'Look and time': 'palette', 'WiFi and PIN': 'wifi', 'Advanced': 'tool' };
 
@@ -75,7 +76,7 @@ mark(document.getElementById('scan'), 'wifi'); mark(document.getElementById('joi
 mark(document.getElementById('aip'), 'moon'); mark(document.getElementById('rms'), 'sparkle'); mark(document.getElementById('rma'), 'cal');
 
 // accessibility for the drawn switches
-['lon', 'ab', 'so', 'dk', 'ale', 'wl', 'aut', 'aq'].forEach(function (id) {
+['lon', 'ab', 'so', 'dk', 'ale', 'wl', 'aut', 'aq', 'ma', 'wy'].forEach(function (id) {
   var b = document.getElementById(id); if (!b) return;
   var lab = b.previousElementSibling; b.setAttribute('role', 'switch'); b.setAttribute('aria-label', lab ? lab.textContent.trim() : id);
   var sync = function () { b.setAttribute('aria-checked', b.classList.contains('on') ? 'true' : 'false'); };

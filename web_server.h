@@ -81,7 +81,7 @@ static void sendState() {                                   // the caller has ch
     "\"so\":%d,\"bed\":\"%02d:%02d\",\"wake\":\"%02d:%02d\","
     "\"pa\":%d,\"pp\":%d,\"left\":%ld,\"pw\":%d,\"pb\":%d,\"th\":%d,\"dk\":%d,\"ap\":%d,"
     "\"rs\":%d,\"rt\":%d,\"rh\":%d,\"rc\":%d,\"ss\":%d,\"sn\":%d,\"tip\":\"%s\","
-    "\"sta\":%d,\"ssid\":\"%s\",\"ip\":\"%s\",\"al\":\"%s\",\"ae\":%d,\"wl\":%d,\"ac\":%d,\"at\":%d,\"aq\":%d,\"wr\":%d,\"wk\":%d,\"wc\":%d,\"rm\":\"%s\",\"pg\":%d,\"dl\":%d,\"pc\":%d}",
+    "\"sta\":%d,\"ssid\":\"%s\",\"ip\":\"%s\",\"al\":\"%s\",\"ae\":%d,\"wl\":%d,\"ac\":%d,\"at\":%d,\"aq\":%d,\"wr\":%d,\"wk\":%d,\"wc\":%d,\"rm\":\"%s\",\"pg\":%d,\"dl\":%d,\"pc\":%d,\"ma\":%d,\"wy\":%d}",
     ts, hs, (int)ppm, readLightPct(),
     n.hour(), n.minute(), n.second(), n.year(), n.month(), n.day(),
     lightOn, lightHue, lightBri, autoBri, manualBri,
@@ -89,7 +89,7 @@ static void sendState() {                                   // the caller has ch
     pomoActive, pomoPhase, left, pomoWork, pomoBreak, currentTheme, darkMode, apOn,
     r.total, r.t, r.h, r.c, ss, sh, ok ? scoreTip(t, h, ppm, r) : "Sensor not reading.",
     sta, ssid.c_str(), ip.c_str(), alertMsg ? alertMsg : "", alertsOn, wakeLight,
-    alertCo2, alertTemp, alertQuiet, wakeRamp, wakeHold, wakeCol, rm.c_str(), currentPage, deckLayer, pcOn);
+    alertCo2, alertTemp, alertQuiet, wakeRamp, wakeHold, wakeCol, rm.c_str(), currentPage, deckLayer, pcOn, autoMedia, showWindy);
   if (len >= (int)sizeof(b)) { server.send(500, "application/json", "{\"err\":\"state too long\"}"); return; }
   server.send(200, "application/json", b);
 }
@@ -113,6 +113,8 @@ static void applySet() {
   if (argInt("wr", 5, 60, v))   { wakeRamp = v;   custDirty = true; }
   if (argInt("wk", 0, 60, v))   { wakeHold = v;   custDirty = true; }
   if (argInt("wc", 0, 3, v))    { wakeCol = v;    custDirty = true; }
+  if (argInt("ma", 0, 1, v))    { autoMedia = v;  custDirty = true; }
+  if (argInt("wy", 0, 1, v))    { showWindy = v;  custDirty = true; }
   if (server.hasArg("np")) {                                  // new phone PIN: exactly 6 digits
     String n = server.arg("np"); bool ok = n.length() == 6;
     for (int i = 0; ok && i < 6; i++) ok = isDigit(n[i]);
@@ -155,12 +157,12 @@ static void applySet() {
 
   if (argInt("dl", 0, DK_LAYERS - 1, v)) deckSetLayer(v);        // deck layer
   if (argInt("pg", 0, PAGES - 1, v)) {                           // show a page (PG_... in config.h)
-    if (remShow) { currentPage = v; settingsView = 0; } else goPage(v);
+    if (covered()) { currentPage = v; settingsView = 0; autoFrom = -1; autoArmed = false; } else goPage(v);
     return;
   }
 
   // keep the device screen in step (not while someone is touching it, never the WiFi screen: it rescans)
-  if (millis() - lastTouchMs < 2000 || remShow) return;
+  if (millis() - lastTouchMs < 2000 || covered()) return;
   if (redrawAll) { if (currentPage == PG_SETTINGS) settingsView = 0; showPage(); }
   else if (currentPage == PG_SETTINGS && settingsView > 0 && settingsView != 6) openView();
 }

@@ -35,6 +35,8 @@ void loadSettings() {
   wakeRamp  = prefs.getUChar("wr", 20);     wakeHold  = prefs.getUChar("wk", 10);  wakeCol = prefs.getUChar("wc", 0);
   prefs.getString("appass", AP_PASS_DEFAULT).toCharArray(apPass, 64);
   wakeLight    = prefs.getBool ("wl", true);
+  autoMedia    = prefs.getBool ("ama", true);
+  showWindy    = prefs.getBool ("swy", true);
   prefs.getString("wssid", "").toCharArray(wifiSSID, 33);
   prefs.getString("wpass", "").toCharArray(wifiPass, 65);
   prefs.getString("wpin", "").toCharArray(webPin, 8);
@@ -89,6 +91,8 @@ void saveCustomize() {
   prefs.putUChar("wr", wakeRamp);  prefs.putUChar("wk", wakeHold);  prefs.putUChar("wc", wakeCol);
   prefs.putString("appass", apPass);
   prefs.putBool ("wl", wakeLight);
+  prefs.putBool ("ama", autoMedia);
+  prefs.putBool ("swy", showWindy);
   prefs.end();
   custDirty = false;
 }

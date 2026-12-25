@@ -20,6 +20,7 @@
     page_deck.h       macro deck: 4 layers of 12 buttons
     page_media.h      now playing: cover, title, progress, controls
     page_pc.h         PC stats: up to 6 tiles of your choice
+    page_windy.h      Windy, the voice assistant on the PC, while you talk to her
     web_server.h      phone control (web page + API), hotspot fallback; web_ui.h = the page
     calibrate.h       optional touch + MQ135 calibration
 
@@ -45,6 +46,7 @@
 #include "page_deck.h"
 #include "page_media.h"
 #include "page_pc.h"
+#include "page_windy.h"
 #include "web_server.h"
 #include "calibrate.h"
 
@@ -104,8 +106,8 @@ void loop() {
   // history sampling (runs on every page)
   if (ms - lastSampleMs >= SAMPLE_MS) {
     pushSample(); lastSampleMs = ms; checkAlerts(); pcRoom();
-    if (currentPage == PG_CHART && !remShow) drawChartPlot();
-    if (currentPage == PG_PC && !remShow) pcTiles(false);
+    if (currentPage == PG_CHART && !covered()) drawChartPlot();
+    if (currentPage == PG_PC && !covered()) pcTiles(false);
   }
 
   // sleep-schedule chimes (1 Hz check)
@@ -124,12 +126,15 @@ void loop() {
   }
   if (pomoActive && !pomoRinging && ms >= pomoEndMs) {
     pomoRinging = true;
-    if (currentPage == PG_SETTINGS && settingsView == 3 && !remShow) drawPomoAlert();
+    if (currentPage == PG_SETTINGS && settingsView == 3 && !covered()) drawPomoAlert();
   }
   if (pomoRinging) playTone(alertTone);     // rings until a touch dismisses it
 
-  // per-page live refresh (not while a reminder covers the screen)
-  if (remShow) {
+  mediaAuto();
+
+  // per-page live refresh (not while a reminder or Windy covers the screen)
+  if (covered()) {
+    windyTick();
   } else if (currentPage == PG_CLOCK) {
     DateTime now = rtc.now();
     if (now.second() != lastSecond) { drawSeconds(now); lastSecond = now.second(); }
@@ -147,5 +152,5 @@ void loop() {
     if (s != lastPomoSec) { pomoTick(); lastPomoSec = s; }
   }
 
-  delay(currentPage == PG_DECK || currentPage == PG_MEDIA ? 5 : 40);   // quick where buttons should feel instant, relaxed elsewhere
+  delay(currentPage == PG_DECK || currentPage == PG_MEDIA || windyOn ? 5 : 40);   // quick where buttons should feel instant, relaxed elsewhere
 }

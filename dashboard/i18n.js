@@ -140,6 +140,7 @@ Object.assign(D, {
   'Type the PIN: the 6 digits on Sleepy under Settings > MORE.': 'اكتب رمز PIN: الأرقام الستة المعروضة على سليبي في الإعدادات > المزيد.',
   'To start it with Windows, right-click the moon next to the clock.': 'ليعمل مع بدء Windows، انقر بالزر الأيمن على رمز القمر بجانب الساعة.',
   'Your PC and Sleepy have to be on the same WiFi.': 'يجب أن يكون حاسوبك وسليبي على شبكة الواي فاي نفسها.',
+  'Open Now playing when music starts': 'فتح «يعمل الآن» عند بدء الموسيقى', 'Show Windy when I call her': 'إظهار ويندي عندما أناديها',
   'Previous song': 'المقطع السابق', 'Next song': 'المقطع التالي', 'Play or pause': 'تشغيل أو إيقاف مؤقت', 'Volume down': 'خفض الصوت', 'Volume up': 'رفع الصوت', 'Sound on or off': 'كتم الصوت أو تشغيله',
   'Macro deck': 'أزرار الماكرو', 'Tap a button to change it.': 'المس زرًا لتعديله.', 'Now tap the place it should go.': 'المس الآن المكان الجديد للزر.',
   'Start from': 'ابدأ من', 'Ready-made buttons...': 'أزرار جاهزة...', 'Everyday': 'يومية', 'Apps and websites': 'تطبيقات ومواقع', 'Calls and games': 'مكالمات وألعاب', 'Coding': 'برمجة', 'Steps': 'خطوات',
@@ -151,7 +152,7 @@ Object.assign(D, {
   'For example https://claude.ai, spotify:, notepad or C:\\Games\\game.exe': 'مثلًا https://claude.ai أو spotify: أو notepad أو C:\\Games\\game.exe',
   'Runs hidden on your PC, like a line in cmd.': 'يُنفَّذ مخفيًا على حاسوبك، مثل سطر في cmd.',
   'One step per line: key ctrl+c, wait 300, text hello, open notepad, media next, sys lock': 'خطوة في كل سطر: key ctrl+c ثم wait 300 ثم text hello ثم open notepad ثم media next ثم sys lock',
-  'Volume repeats while you hold the button.': 'يستمر تغيير الصوت ما دمت تضغط الزر.', 'Works without the PC.': 'يعمل بدون الحاسوب.',
+  'Volume repeats while you hold the button. Sound on or off is red while muted.': 'يستمر تغيير الصوت ما دمت تضغط الزر. زر كتم الصوت أحمر عند الكتم.', 'The microphone button is red while it is muted.': 'زر الميكروفون أحمر عندما يكون مكتومًا.', 'Works without the PC.': 'يعمل بدون الحاسوب.',
   'Lock the PC': 'قفل الحاسوب', 'Turn the screen off': 'إطفاء شاشة الحاسوب', 'Put the PC to sleep': 'وضع الحاسوب في السكون', 'Microphone on or off': 'كتم الميكروفون أو تشغيله',
   'Night light on or off': 'تشغيل ضوء الليل أو إطفاؤه', 'Start or stop the focus timer': 'بدء مؤقت التركيز أو إيقافه', 'Dark or light screen': 'شاشة داكنة أو فاتحة', 'Screen brighter': 'زيادة سطوع الشاشة', 'Screen darker': 'خفض سطوع الشاشة',
   'Clock': 'الساعة', 'Chart': 'الرسم البياني', 'Now playing': 'يعمل الآن', 'PC numbers': 'أرقام الحاسوب',
@@ -253,7 +254,7 @@ var css = 'html[lang=ar] body{font-family:"Segoe UI","Noto Sans Arabic","Noto Na
   'html[lang=ar] *{letter-spacing:0!important}' +
   'html[dir=rtl] .rd b,html[dir=rtl] #tabs button b,html[dir=rtl] .kv span:last-child,html[dir=rtl] .big{direction:ltr;unicode-bidi:isolate}' +
   'html[dir=rtl] input[type=range],html[dir=rtl] canvas,html[dir=rtl] #dkv,html[dir=rtl] #dkx{direction:ltr}' +
-  'html[dir=rtl] #lon.on::after,html[dir=rtl] #ab.on::after,html[dir=rtl] #so.on::after,html[dir=rtl] #dk.on::after,html[dir=rtl] #ale.on::after,html[dir=rtl] #wl.on::after,html[dir=rtl] #aut.on::after,html[dir=rtl] #aq.on::after{transform:translateX(-24px)}' +
+  'html[dir=rtl] #lon.on::after,html[dir=rtl] #ab.on::after,html[dir=rtl] #so.on::after,html[dir=rtl] #dk.on::after,html[dir=rtl] #ale.on::after,html[dir=rtl] #wl.on::after,html[dir=rtl] #aut.on::after,html[dir=rtl] #aq.on::after,html[dir=rtl] #ma.on::after,html[dir=rtl] #wy.on::after{transform:translateX(-24px)}' +
   'html[dir=rtl] .row u,html[dir=rtl] .stp{direction:ltr;unicode-bidi:isolate}#aio{unicode-bidi:plaintext}' +
   '#lang .seg{display:flex;gap:8px}#lang .seg button{flex:1}#lang .seg button[aria-pressed=true]{background:#5b9bd5;color:#05070c}';
 var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
