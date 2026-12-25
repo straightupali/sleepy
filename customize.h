@@ -40,11 +40,11 @@ void applyTheme(int i) {
            hm = R565(95,160,215),  ar = R565(120,205,150), lg = R565(235,205,90);
   if (darkMode) {
     C_BG = R565(5,7,12); C_TXT = R565(232,240,248); C_DIM = R565(70,84,98); C_GRID = R565(20,26,34);
-    C_ICE = acc; C_OK = ok; C_TEMP = tp; C_HUM = hm; C_AIR = ar; C_LGT = lg;
+    C_ICE = acc; C_OK = ok; C_TEMP = tp; C_HUM = hm; C_AIR = ar; C_LGT = lg; C_CARD = R565(22,30,42); C_SOFT = R565(140,156,174);
   } else {
     C_BG = R565(242,244,247); C_TXT = R565(16,20,26); C_DIM = R565(150,160,172); C_GRID = R565(214,220,228);
     C_ICE = scale565(acc,58); C_OK = scale565(ok,58); C_TEMP = scale565(tp,58);
-    C_HUM = scale565(hm,58); C_AIR = scale565(ar,58); C_LGT = scale565(lg,58);
+    C_HUM = scale565(hm,58); C_AIR = scale565(ar,58); C_LGT = scale565(lg,58); C_CARD = R565(224,229,236); C_SOFT = R565(88,100,114);
   }
 }
 

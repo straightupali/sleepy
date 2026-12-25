@@ -64,7 +64,7 @@ void drawSensorsPage() {
   tft.setTextDatum(TC_DATUM);
   for (int i = 0; i < 3; i++) tft.drawString(L[i], MINI_X[i], 160, 2);
 
-  drawNav(1);
+  drawNav(PG_SENSORS);
   updateSensors();
 }
 

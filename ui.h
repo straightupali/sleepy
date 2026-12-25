@@ -2,23 +2,56 @@
 #define UI_H
 
 #include "globals.h"
+#include "deck_icons.h"
+
+// icons the firmware itself uses (numbers from dashboard/deck_icons.json)
+enum { ICON_PLAY = 1, ICON_PAUSE = 2, ICON_PREV = 3, ICON_NEXT = 4, ICON_VOLUP = 5, ICON_VOLDN = 6, ICON_MUSIC = 11, ICON_PC = 30, ICON_KEYS = 32 };
 
 void initPalette() {
   applyTheme(currentTheme);          // theme 0 at boot; real value applied after loadSettings
 }
 
-// footer: arrows (dimmed at the ends) + 4 page dots
+// footer: arrows (they wrap around) + one dot per page. The deck shows its layers instead of the dots.
 void drawNav(int active) {
+  tft.setTextFont(1);                            // drops the clock's free font, which would replace font 1
   tft.drawFastHLine(14, 204, 292, C_DIM);
-  uint16_t lc = (active > 0)         ? C_ICE : C_DIM;
-  uint16_t rc = (active < PAGES - 1) ? C_ICE : C_DIM;
-  tft.fillTriangle(14, 224, 30, 214, 30, 234, lc);
-  tft.fillTriangle(306, 224, 290, 214, 290, 234, rc);
-  int dotX[4] = {127, 149, 171, 193};
-  for (int i = 0; i < 4; i++) {
-    if (i == active) tft.fillCircle(dotX[i], 224, 4, C_ICE);
-    else             tft.drawCircle(dotX[i], 224, 4, C_DIM);
+  tft.fillTriangle(14, 224, 30, 214, 30, 234, C_ICE);
+  tft.fillTriangle(306, 224, 290, 214, 290, 234, C_ICE);
+  if (active == PG_DECK) { drawDeckLayers(); return; }
+  for (int i = 0; i < PAGES; i++) {
+    int x = 160 + (2 * i - (PAGES - 1)) * 8;
+    if (i == active) tft.fillCircle(x, 224, 4, C_ICE);
+    else             tft.drawCircle(x, 224, 4, C_DIM);
   }
+}
+
+// 4-bit alpha mask (0 = bg ... 15 = fg). Draws through the current viewport, so long text can scroll inside a box.
+void drawMask(int x, int y, int w, int h, const uint8_t* m, uint16_t fg, uint16_t bg) {
+  uint16_t lut[16];
+  for (int i = 0; i < 16; i++) lut[i] = tft.alphaBlend(i * 17, fg, bg);
+  tft.pushImage(x, y, w, h, m, false, lut);
+}
+// 32x32 icon, numbered as in dashboard/deck_icons.json (0 = none)
+void drawIcon(int icon, int x, int y, uint16_t fg, uint16_t bg) {
+  if (icon > 0 && icon < DECK_ICONS) drawMask(x, y, 32, 32, DECK_ICON[icon - 1], fg, bg);
+}
+// a page with nothing to show: icon, what is going on, what to do about it
+void drawNotice(int icon, const char* title, const char* hint) {
+  drawIcon(icon, 144, 52, C_DIM, C_BG);
+  tft.setTextDatum(MC_DATUM);
+  tft.setTextColor(C_TXT, C_BG); tft.drawString(title, 160, 108, 4);
+  tft.setTextColor(C_SOFT, C_BG); tft.drawString(hint, 160, 136, 2);
+}
+void drawPcOff() { drawNotice(ICON_PC, "PC not connected", "Start the Sleepy app on your PC"); }
+bool isAscii(const char* s) {                    // the TFT fonts have nothing else
+  for (; *s; s++) if ((uint8_t)*s >= 0x80) return false;
+  return true;
+}
+// copy UTF-8 text without cutting a character in half
+void copyText(char* dst, const char* src, size_t cap) {
+  size_t n = strlen(src);
+  if (n >= cap) { n = cap - 1; while (n && ((uint8_t)src[n] & 0xC0) == 0x80) n--; }
+  memcpy(dst, src, n); dst[n] = 0;
 }
 
 void drawBtn(const int* r, const char* label, uint16_t txt) {

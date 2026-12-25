@@ -29,6 +29,7 @@ var css = H + '{background:#f3f6fa;color-scheme:light}html[data-theme=dark]{colo
   L + '#tabs button{background:#e8eef5;color:#14202e}' + L + '#tabs button .nm{color:#4a5a6b}' + L + '#tabs button b small{color:#5b6b7c}' + L + '#tabs button.off{background:transparent;border-color:#dde5ee}' +
   L + '.c .ok{color:#157a45}' + L + '.c .bad{color:#cf2f45}' + H + '.c button.danger{background:#fbe4e8;color:#b3263c}' + H + '.c button.danger.arm{background:#e2445a;color:#fff}' +
   L + '#nlp{background:#dbe3ec;color:#4a5a6b}' + L + '.mine .add{border-color:#aebccb;color:#5b6b7c}' + L + '.pickl{background:#e8eef5}' +
+  L + 'textarea{color:#14202e;background:#e8eef5}' + L + '.ed{border-top-color:#e1e8f0}' + H + '.ed .f>small,' + H + '#pmp small,' + H + '#pch summary{color:#5b6b7c}' + H + '.dkb.no{box-shadow:inset 0 0 0 1px #c5d1de}' + H + '.dkc{border-color:#fff}' + H + '.dkc:last-child{box-shadow:0 0 0 1px #c5d1de}' +
   H + '#pvt{background:#fff!important;color:#4a5a6b!important;border-color:#dde5ee!important}' + L + '#pvp{background:#fff;border-color:#dde5ee}' + L + '#pv{color:#5b6b7c}' +
   H + 'input[type=range]:not(#lh){color-scheme:dark}' +
   '.segx{display:flex;gap:8px}.segx button{flex:1}.segx button[aria-pressed=true]{background:#5b9bd5;color:#05070c}';

@@ -110,7 +110,7 @@ static void remFire(int i, uint32_t t) {
 void remDismiss() {
   if (!remShow) return;
   remShow = false; remRingUntil = 0; remMsg[0] = 0; noTone(BUZZER);
-  if (currentPage == 3) settingsView = 0;
+  if (currentPage == PG_SETTINGS) settingsView = 0;
   showPage();
 }
 
@@ -130,7 +130,7 @@ void remTick(const DateTime& n) {
     memmove(rems + i, rems + i + 1, (remN - i - 1) * sizeof(Rem)); remN--; gone = true;
   }
   if (gone) remSave();
-  if (currentPage == 0 && !remShow) drawNextReminder(n);
+  if (currentPage == PG_CLOCK && !remShow) drawNextReminder(n);
 }
 
 // ---- phone API helpers (web_server.h) ----
@@ -147,13 +147,13 @@ bool remAdd(const char* txt, int y, int mo, int d, int h, int mi, int rp, int pr
   if (!k) return false;
   r.y = y; r.mo = mo; r.d = min(d, 31); r.h = h; r.mi = mi; r.rp = rp; r.pre = pre;
   remN++; remSave();
-  if (currentPage == 0 && !remShow) drawNextReminder(rtc.now());
+  if (currentPage == PG_CLOCK && !remShow) drawNextReminder(rtc.now());
   return true;
 }
 void remDel(int i) {
   if (i < 0 || i >= remN) return;
   memmove(rems + i, rems + i + 1, (remN - i - 1) * sizeof(Rem)); remN--; remSave();
-  if (currentPage == 0 && !remShow) drawNextReminder(rtc.now());
+  if (currentPage == PG_CLOCK && !remShow) drawNextReminder(rtc.now());
 }
 
 #endif

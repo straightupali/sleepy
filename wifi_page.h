@@ -38,7 +38,7 @@ void drawWifiStatus() {
     tft.drawString(WiFi.localIP().toString(), 306, 30, 1);
   } else if (apOn) {
     tft.setTextColor(C_ICE, C_BG);
-    tft.drawString("Hotspot: Sleepy  pw sleepy1234", 14, 30, 1);
+    tft.drawString(String("Hotspot: Sleepy") + (strlen(apPass) <= 15 ? String("  pw ") + apPass : String()), 14, 30, 1);
     tft.setTextDatum(TR_DATUM);
     tft.drawString("192.168.4.1", 306, 30, 1);
   } else {

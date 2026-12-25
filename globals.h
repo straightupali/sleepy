@@ -26,7 +26,7 @@ unsigned long lastSampleMs = 0;
 
 // ===== palette (assigned in initPalette) =====
 uint16_t C_BG, C_ICE, C_TXT, C_DIM, C_GRID, C_OK;
-uint16_t C_TEMP, C_HUM, C_AIR, C_LGT;
+uint16_t C_TEMP, C_HUM, C_AIR, C_LGT, C_CARD, C_SOFT;     // C_CARD = raised key or tile, C_SOFT = small print on it
 
 const int MINI_X[3] = { 53, 160, 267 };
 
@@ -94,6 +94,7 @@ int  currentPage = 0;
 int  lastSecond = -1, lastMinute = -1, lastDay = -1;
 unsigned long lastSensorMs = 0, lastClkChk = 0;
 bool wasTouched = false;
+bool pcOn = false;                                  // a PC is linked (pc_link.h)
 
 // ================= prototypes =================
 // ui.h
@@ -110,6 +111,10 @@ void hue2rgb(uint8_t pos, uint8_t& r, uint8_t& g, uint8_t& b);
 void fatal(const char* msg);
 bool inRect(int x, int y, const int* r);
 bool backHit(int x, int y);
+void drawIcon(int icon, int x, int y, uint16_t fg, uint16_t bg);
+void drawMask(int x, int y, int w, int h, const uint8_t* m, uint16_t fg, uint16_t bg);
+bool isAscii(const char* s);
+void copyText(char* dst, const char* src, size_t cap);
 
 // automations.h
 void checkAlerts();
@@ -165,10 +170,35 @@ void applyLight();
 void settingsTap(int x, int y);
 void lightDrag(int x, int y);
 
+// pc_link.h
+void pcTick();
+void pcDrop();
+void pcWant();
+void pcRoom();
+
+// page_deck.h
+void deckLoad();
+void drawDeckPage();
+void drawDeckLayers();
+void deckDown(int x, int y); void deckHold(); void deckUp();
+void deckTick();
+
+// page_media.h
+void drawMediaPage();
+void mediaDown(int x, int y); void mediaHold(int x, int y); void mediaUp();
+void mediaTick();
+
+// page_pc.h
+void tilesLoad();
+void drawPcPage();
+void pcTiles(bool sample);
+void tileKeys(char* out, size_t cap);
+
 // input.h
 void handleTouch();
 void footerTap(int x, int y);
 void showPage();
+void goPage(int p);
 
 // customize.h
 void applyTheme(int i);

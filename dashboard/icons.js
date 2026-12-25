@@ -33,6 +33,7 @@ var S = {
   refresh: '<path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',
   cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  grid: '<rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'
 };
 function url(n) {
@@ -61,7 +62,7 @@ var css = '.ico::before{content:"";display:inline-block;width:1.2em;height:1.2em
 var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
 var H2 = { 'Live readings': 'gauge', 'Sleep score': 'moon', 'History': 'chart', 'Automations': 'bolt', 'AI analysis': 'sparkle', 'Light strip': 'bulb', 'Screen brightness': 'monitor',
-  'Sleep schedule': 'bed', 'Wake light': 'sunrise', 'AI': 'sparkle', 'Display': 'monitor', 'Security': 'shield', 'Device': 'info', 'Backup & reset': 'tool', 'Pomodoro': 'timer', 'Reminders': 'cal', 'Sleepy': 'moon', 'Light schedule': 'clock', 'Theme': 'palette', 'Clock': 'clock', 'WiFi': 'wifi', 'Alerts': 'bell', 'Comfort ranges': 'thermo', 'Sunrise wake light': 'sunrise',
+  'Sleep schedule': 'bed', 'Wake light': 'sunrise', 'AI': 'sparkle', 'Display': 'monitor', 'Security': 'shield', 'Device': 'info', 'Backup & reset': 'tool', 'Pomodoro': 'timer', 'Reminders': 'cal', 'Sleepy': 'moon', 'Light schedule': 'clock', 'Theme': 'palette', 'Clock': 'clock', 'WiFi': 'wifi', 'Alerts': 'bell', 'Your PC': 'monitor', 'Macro deck': 'grid', 'PC screen': 'gauge', 'Comfort ranges': 'thermo', 'Sunrise wake light': 'sunrise',
   'Sensors': 'chip', 'Change PIN': 'key', 'Hotspot password': 'shield', 'About': 'info', 'Maintenance': 'tool' };
 var ROW = { 'Temperature': 'thermo', 'Humidity': 'drop', 'Air CO2': 'wind', 'Room light': 'sun', 'Power': 'power', 'Auto (room light)': 'sun', 'Bedtime': 'moon', 'Wake up': 'sunrise',
   'Chimes': 'bell', 'Work min': 'timer', 'Break min': 'coffee', 'Dark background': 'moon', 'Air & heat alerts': 'bell', 'Sunrise wake light': 'sunrise', 'Analyze each morning': 'sparkle', 'CO2 limit (ppm)': 'wind', 'Temperature limit (\u00b0C)': 'thermo', 'No beep in sleep hours': 'bell', 'Fade-in (min)': 'sunrise', 'Stay lit after (min)': 'sun', 'Colour': 'palette', 'Temperature unit': 'thermo', 'Clock format': 'clock' };
@@ -83,7 +84,7 @@ mark(document.getElementById('aip'), 'moon'); mark(document.getElementById('rms'
 
 // header connection dot
 var stEl = document.getElementById('st');
-function stSync() { var t = stEl.textContent.toLowerCase(); stEl.dataset.s = /not connected|offline|lost|error/.test(t) ? 'offline' : /setup|hotspot/.test(t) ? 'hotspot' : /connected|online/.test(t) ? 'online' : ''; }
+function stSync() { var t = stEl.textContent.toLowerCase(); stEl.dataset.s = /not connected|offline|lost|error|غير متصل/.test(t) ? 'offline' : /setup|hotspot|وضع الإعداد/.test(t) ? 'hotspot' : /connected|online|^متصل$/.test(t) ? 'online' : ''; }
 stSync(); new MutationObserver(stSync).observe(stEl, { childList: true, characterData: true, subtree: true });
 
 // WiFi list: padlock drawing instead of the emoji, plus signal bars

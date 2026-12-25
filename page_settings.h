@@ -17,7 +17,7 @@ void drawSettingsMenu() {
     tft.setTextDatum(MR_DATUM); tft.setTextColor(C_ICE, C_BG);
     tft.drawString(">", 290, ry + 12, 2);
   }
-  drawNav(3);
+  drawNav(PG_SETTINGS);
 }
 
 // ---------------- set time ----------------
@@ -189,7 +189,7 @@ void pomoAdvance() {
   pomoPhase ^= 1;
   pomoEndMs = millis() + (unsigned long)(pomoPhase ? pomoBreak : pomoWork) * 60000UL;
   lastPomoSec = -1;
-  if (currentPage == 3 && settingsView == 3) drawPomoRing();
+  if (currentPage == PG_SETTINGS && settingsView == 3) drawPomoRing();
 }
 void drawPomoSet() {
   tft.fillScreen(C_BG); drawBackArrow("POMODORO");
@@ -329,7 +329,8 @@ void drawMore() {
   tft.drawString("SCREEN BRIGHTNESS", 20, 30, 1);
   drawBar(BLBAR, 2, manualBri, lastBlKx, true);
   drawAutoBtn();
-  tft.drawString("drag the bar to set it by hand", 164, 88, 1);
+  tft.setTextDatum(TL_DATUM); tft.setTextColor(C_DIM, C_BG);       // drawBtn() left its own
+  tft.drawString("or drag the bar", 164, 88, 1);
   drawMoreRow(MORE_CUST, "CUSTOMIZE");
   drawMoreRow(MORE_WIFI, "WIFI");
   drawPinRow();

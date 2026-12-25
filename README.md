@@ -2,7 +2,7 @@
 
 ESP32 smart environment monitor: 2.4" ILI9341 touch display, SHT3x, DS3231, MQ135, LDR, NeoPixel strip, buzzer.
 
-Pages: Clock | Sensors | 2-hour chart | Settings (time, sleep schedule, pomodoro, light presets, themes and tones, WiFi).
+Pages: Clock | Sensors | 2-hour chart | Macro deck | Now playing | PC numbers | Settings (time, sleep schedule, pomodoro, light presets, themes and tones, WiFi). The arrows wrap around, so Settings is one tap left of the clock.
 
 ## Build
 - Arduino IDE 2.3.9, ESP32 core 3.3.8
@@ -27,6 +27,17 @@ Sleepy serves a phone page: live readings, room score, sleep score, 2-hour chart
 - **PIN:** the page asks for the 6-digit PIN shown on Sleepy under Settings > MORE (tap it there to change it). 5 wrong tries lock it for 30 s.
 - **Install:** "Add to Home Screen" gives it an icon and full-screen mode.
 
+## Your PC
+Three pages work with a Windows PC on the same WiFi. A small app in `pc/` does the work there; nothing is plugged in.
+
+- **Macro deck:** 48 buttons on 4 layers. A button can press keys, type text, open an app or website, control music, lock the PC, run a command, do several steps in a row, or control Sleepy itself. Hold the volume buttons to keep going.
+- **Now playing:** cover, title, artist, progress and volume for whatever Windows is playing (Spotify, a browser, ...), in any language. Tap to pause or skip, tap the bar to jump.
+- **PC numbers:** up to 6 of CPU, GPU and RAM load, temperatures, FPS, ping, network speed, disk, battery, Claude usage and the room's own readings, as ring, bar, graph or plain number.
+
+**Set up:** double-click `pc/setup.bat` on the PC and type the PIN shown on Sleepy under Settings > MORE. Then choose the buttons and numbers on the phone page, in the PC tab. You can open that page on the PC too, where **Record** picks up real key presses. More in [`pc/README.md`](pc/README.md).
+
+**Safety:** the first time a new button wants to press keys, type, open or run something, the PC asks if that is allowed.
+
 ## Reminders
 Add occasions on the phone page (Home > Reminders): text, date, time, repeat (once, daily, weekly, monthly, yearly) and how early to ring (at the time up to 1 week before). Sleepy keeps up to 16 and remembers them through restarts. When one is due, it beeps for a minute and shows the reminder until you tap the screen or tap the blue reminder pill at the top of the phone page. The next one is shown under the date on the clock page. One-time reminders delete themselves after they pass. Sleepy's screen can only show English letters, so other text appears there as "Reminder (see phone)".
 
@@ -36,7 +47,7 @@ Add occasions on the phone page (Home > Reminders): text, date, time, repeat (on
 - CO2 comes from the MQ135 and is only roughly calibrated.
 
 ## AI analysis
-**Sleepy tab:** a full-page chat with Sleepy, the assistant. Every message sends a fresh snapshot of Sleepy's data (readings, scores, 7-day history, settings, reminders, light schedule, device status) along with your question. Sleepy can also propose changes: night light, light schedule, reminders, bedtime and wake-up, focus timer, screen, wake-up light and warnings. The page checks each change, shows exactly what will happen, and applies it only when you tap **Do it**. It cannot change the PIN, WiFi, hotspot password or clock, or reset Sleepy. The conversation is kept on the phone; **New chat** clears it.
+**Sleepy tab:** a full-page chat with Sleepy, the assistant. Every message sends a fresh snapshot of Sleepy's data (readings, scores, 7-day history, settings, reminders, light schedule, device status) along with your question. Sleepy can also propose changes: night light, light schedule, reminders, bedtime and wake-up, focus timer, screen, wake-up light and warnings. The page checks each change, shows exactly what will happen, and applies it only when you tap **Do it**. It cannot change the PIN, WiFi, hotspot password or clock, or reset Sleepy. It also sees the PC link and can fill macro buttons, pick the PC numbers, control the music and switch pages. The conversation is kept on the phone; **New chat** clears it.
 
 **Light schedule** (Controls): switch the night light on or off at set times on chosen days (up to 8). A manual change holds until the next scheduled time. Times missed while Sleepy is off are skipped.
 
@@ -52,4 +63,6 @@ python3 dashboard/build.py          # rewrites web_ui.h
 python3 dashboard/build.py --html   # also writes dashboard/out.html to open in a browser
 ```
 
-Tabs: Home, Trends, Controls, Settings. Language (English/Arabic), light/dark mode, °C/°F and 12/24 h are per phone (stored in the browser).
+The button icons (from [Lucide](https://lucide.dev), see `docs/lucide-license.txt`) are in `dashboard/deck_icons.json`. After adding one at the end of that list, run `python3 dashboard/icons_tft.py` (needs `pip install resvg-py pillow`) to draw them for Sleepy's screen, then `build.py`.
+
+Tabs: Home, Trends, Sleepy, PC, Controls, Settings. Language (English/Arabic), light/dark mode, °C/°F and 12/24 h are per phone (stored in the browser).

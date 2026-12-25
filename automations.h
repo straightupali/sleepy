@@ -76,7 +76,7 @@ void lschTick(const DateTime& n) {
     if (e.on) { lightHue = e.hue; lightBri = e.bri; }
     activePreset = -1; lightDirty = true;
     if (!wakeLightOn) applyLight();                   // the wake light restores these values when it ends
-    if (currentPage == 3 && settingsView == 4 && !remShow) openView();
+    if (currentPage == PG_SETTINGS && settingsView == 4 && !remShow) openView();
   }
 }
 

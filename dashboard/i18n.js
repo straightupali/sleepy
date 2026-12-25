@@ -133,6 +133,42 @@ Object.assign(D, {
   "Predict tonight's score": 'توقّع درجة الليلة', 'Predicting tonight...': 'جارٍ توقّع الليلة...',
   'Sleepy rings and shows a reminder on its screen. Text in other languages shows there as "Reminder (see phone)".': 'يرنّ سليبي ويعرض التذكير على شاشته. النص بغير الإنجليزية يظهر هناك بعبارة "Reminder (see phone)".'
 });
+// the PC tab: link, macro deck, PC screen
+Object.assign(D, {
+  'PC': 'الحاسوب', 'Your PC': 'حاسوبك', 'How to connect': 'طريقة الاتصال',
+  'On your PC, open the pc folder of the Sleepy project and double-click setup.bat.': 'على حاسوبك، افتح مجلد pc داخل مشروع سليبي وانقر مرتين على setup.bat.',
+  'Type the PIN: the 6 digits on Sleepy under Settings > MORE.': 'اكتب رمز PIN: الأرقام الستة المعروضة على سليبي في الإعدادات > المزيد.',
+  'To start it with Windows, right-click the moon next to the clock.': 'ليعمل مع بدء Windows، انقر بالزر الأيمن على رمز القمر بجانب الساعة.',
+  'Your PC and Sleepy have to be on the same WiFi.': 'يجب أن يكون حاسوبك وسليبي على شبكة الواي فاي نفسها.',
+  'Previous song': 'المقطع السابق', 'Next song': 'المقطع التالي', 'Play or pause': 'تشغيل أو إيقاف مؤقت', 'Volume down': 'خفض الصوت', 'Volume up': 'رفع الصوت', 'Sound on or off': 'كتم الصوت أو تشغيله',
+  'Macro deck': 'أزرار الماكرو', 'Tap a button to change it.': 'المس زرًا لتعديله.', 'Now tap the place it should go.': 'المس الآن المكان الجديد للزر.',
+  'Start from': 'ابدأ من', 'Ready-made buttons...': 'أزرار جاهزة...', 'Everyday': 'يومية', 'Apps and websites': 'تطبيقات ومواقع', 'Calls and games': 'مكالمات وألعاب', 'Coding': 'برمجة', 'Steps': 'خطوات',
+  'Name on the button': 'الاسم على الزر', 'What it does': 'ماذا يفعل',
+  'Press keys': 'ضغط مفاتيح', 'Type text': 'كتابة نص', 'Open an app, file or website': 'فتح تطبيق أو ملف أو موقع', 'Music and volume': 'الموسيقى والصوت', 'Lock, sleep, microphone': 'القفل والسكون والميكروفون', 'Several steps': 'عدة خطوات', 'Run a command': 'تنفيذ أمر', 'Control Sleepy': 'التحكم بسليبي',
+  'Record': 'تسجيل', 'Press keys...': 'اضغط المفاتيح...', 'Icon': 'الأيقونة', 'none': 'بدون', 'Try it': 'جرّبه', 'Move': 'نقل', 'Show on Sleepy': 'عرض على سليبي',
+  'For example ctrl+shift+s, win+e or f13. Two in a row: ctrl+k ctrl+s': 'مثلًا ctrl+shift+s أو win+e أو f13. اثنان متتاليان: ctrl+k ctrl+s',
+  'Your PC types this. Anyone with the PIN can read it here, so no passwords.': 'يكتب حاسوبك هذا النص. يمكن لمن يعرف رمز PIN قراءته هنا، فلا تضع كلمات مرور.',
+  'For example https://claude.ai, spotify:, notepad or C:\\Games\\game.exe': 'مثلًا https://claude.ai أو spotify: أو notepad أو C:\\Games\\game.exe',
+  'Runs hidden on your PC, like a line in cmd.': 'يُنفَّذ مخفيًا على حاسوبك، مثل سطر في cmd.',
+  'One step per line: key ctrl+c, wait 300, text hello, open notepad, media next, sys lock': 'خطوة في كل سطر: key ctrl+c ثم wait 300 ثم text hello ثم open notepad ثم media next ثم sys lock',
+  'Volume repeats while you hold the button.': 'يستمر تغيير الصوت ما دمت تضغط الزر.', 'Works without the PC.': 'يعمل بدون الحاسوب.',
+  'Lock the PC': 'قفل الحاسوب', 'Turn the screen off': 'إطفاء شاشة الحاسوب', 'Put the PC to sleep': 'وضع الحاسوب في السكون', 'Microphone on or off': 'كتم الميكروفون أو تشغيله',
+  'Night light on or off': 'تشغيل ضوء الليل أو إطفاؤه', 'Start or stop the focus timer': 'بدء مؤقت التركيز أو إيقافه', 'Dark or light screen': 'شاشة داكنة أو فاتحة', 'Screen brighter': 'زيادة سطوع الشاشة', 'Screen darker': 'خفض سطوع الشاشة',
+  'Clock': 'الساعة', 'Chart': 'الرسم البياني', 'Now playing': 'يعمل الآن', 'PC numbers': 'أرقام الحاسوب',
+  'Theme colour': 'لون السمة', 'Red': 'أحمر', 'Yellow': 'أصفر', 'Green': 'أخضر', 'Cyan': 'سماوي', 'Blue': 'أزرق', 'Violet': 'بنفسجي', 'Pink': 'وردي', 'White': 'أبيض',
+  'Type or record the keys first.': 'اكتب المفاتيح أو سجّلها أولًا.', 'Fill in what it should do.': 'اكتب ما يجب أن يفعله الزر.', 'Too long. 160 characters fit.': 'النص طويل جدًا. الحد 160 حرفًا.',
+  "Saved. Sleepy's screen has only English letters, so this button shows just its icon.": 'تم الحفظ. شاشة سليبي لا تعرض إلا الأحرف الإنجليزية، لذلك يظهر على الزر رمزه فقط.',
+  'Trying...': 'جارٍ التجربة...', 'Look at your PC: it asks if this button is allowed.': 'انظر إلى حاسوبك: يسألك إن كان هذا الزر مسموحًا.', 'The PC did not answer.': 'لم يرد الحاسوب.',
+  'Nothing to do': 'لا يوجد ما يفعله الزر', 'Too long': 'النص طويل جدًا', 'Storage is full': 'الذاكرة ممتلئة', 'PC not connected': 'الحاسوب غير متصل', 'Empty button': 'زر فارغ', 'Unknown action': 'إجراء غير معروف',
+  'Not saved': 'لم يُحفظ', 'Not allowed on the PC': 'غير مسموح به على الحاسوب', 'Tap again': 'المس مرة أخرى', 'Could not open it': 'تعذّر فتحه', 'Windows blocked the keys': 'منع Windows المفاتيح', 'No microphone found': 'لم يُعثر على ميكروفون', 'Waits over 30 seconds': 'الانتظار أكثر من 30 ثانية',
+  'PC screen': 'شاشة أرقام الحاسوب', 'Tap a number to change it.': 'المس رقمًا لتعديله.', 'What to show': 'ماذا يعرض', 'Add a number': 'إضافة رقم', 'Style': 'الشكل', 'Turns red from': 'يصبح أحمر من', 'Turns red below': 'يصبح أحمر تحت', 'never': 'أبدًا', 'Remove': 'إزالة',
+  'Ring': 'حلقة', 'Bar': 'شريط', 'Graph': 'رسم بياني', 'Big number': 'رقم كبير',
+  'CPU load': 'حمل المعالج', 'CPU temperature': 'حرارة المعالج', 'RAM': 'الذاكرة RAM', 'GPU load': 'حمل كرت الشاشة', 'GPU temperature': 'حرارة كرت الشاشة', 'Graphics memory': 'ذاكرة كرت الشاشة', 'GPU power': 'طاقة كرت الشاشة', 'FPS in games': 'إطارات الألعاب FPS', 'Ping': 'زمن الاستجابة Ping',
+  'Download speed': 'سرعة التنزيل', 'Upload speed': 'سرعة الرفع', 'Disk used': 'امتلاء القرص', 'Battery': 'البطارية', 'Claude, 5 hours': 'Claude، 5 ساعات', 'Claude, week': 'Claude، الأسبوع', 'Room temperature': 'حرارة الغرفة', 'Room humidity': 'رطوبة الغرفة', 'Room CO2': 'CO2 في الغرفة',
+  'CPU temperature: run LibreHardwareMonitor on the PC with Options > Remote web server > Run.': 'حرارة المعالج: شغّل LibreHardwareMonitor على الحاسوب وفعّل Options > Remote web server > Run.',
+  'FPS: run RivaTuner Statistics Server on the PC (it comes with MSI Afterburner).': 'إطارات الألعاب: شغّل RivaTuner Statistics Server على الحاسوب (يأتي مع MSI Afterburner).',
+  'Claude usage comes from Claude Code: on the PC, right-click the moon next to the clock and switch on "Claude usage from Claude Code".': 'يأتي استخدام Claude من Claude Code: على الحاسوب، انقر بالزر الأيمن على رمز القمر بجانب الساعة وفعّل "Claude usage from Claude Code".'
+});
 var BDI = function (s) { return '⁨' + s + '⁩'; };
 var P = [
   [/^(\d+:\d\d) (AM|PM)$/i, function (m) { return m[1] + ' ' + (m[2].toUpperCase() === 'AM' ? 'ص' : 'م'); }],
@@ -148,6 +184,15 @@ var P = [
   [/^-([\d.]+) (?:days|d)$/, function (m) { return 'قبل ' + m[1] + ' أيام'; }],
   [/^-([\d.]+) h$/, function (m) { return 'قبل ' + m[1] + ' ساعة'; }],
   [/^Connected to (.+) \((.+)\)$/, function (m) { return 'متصل بالشبكة ' + BDI(m[1]) + ' (' + BDI(m[2]) + ')'; }],
+  [/^Connected to (.+)$/, function (m) { return 'متصل بـ ' + BDI(m[1]); }],
+  [/^Show: (.+)$/, function (m) { return 'عرض: ' + tr(m[1]); }],
+  [/^Light preset (\d)$/, function (m) { return 'إعداد الضوء ' + m[1]; }],
+  [/^Show layer (\d)$/, function (m) { return 'عرض الطبقة ' + m[1]; }],
+  [/^Layer (\d)$/, function (m) { return 'الطبقة ' + m[1]; }],
+  [/^Empty button (\d+)$/, function (m) { return 'زر فارغ ' + m[1]; }],
+  [/^Sleepy does not know the key (.+)\.$/, function (m) { return 'لا يعرف سليبي المفتاح ' + BDI(m[1]) + '.'; }],
+  [/^Unknown (?:key|step): (.*)$/, function (m) { return 'غير معروف: ' + BDI(m[1]); }],
+  [/^Failed \(code (-?\d+)\)$/, function (m) { return 'فشل الأمر (الرمز ' + BDI(m[1]) + ')'; }],
   [/^Saved (.+)$/, function (m) { return 'تم الحفظ ' + m[1]; }],
   [/^(\d+) h (\d+) min$/, function (m) { return m[1] + ' ساعة ' + m[2] + ' دقيقة'; }],
   [/^(\d+) hours$/, function (m) { return m[1] + ' ساعة'; }],
@@ -172,19 +217,21 @@ window.PVT = function (s, args) {
 };
 
 /* ---------- DOM translation ---------- */
+// names the user typed, song titles: never translated
+function raw(n) { return !!(n.parentNode && n.parentNode.closest && n.parentNode.closest('[data-raw]')); }
 function tnodes(root) {
-  var out = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return /^(SCRIPT|STYLE|TITLE)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+  var out = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return /^(SCRIPT|STYLE|TITLE)$/.test(n.parentNode.nodeName) || raw(n) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
   while (w.nextNode()) out.push(w.currentNode); return out;
 }
 function doNode(n) {
-  if (LANG !== 'ar') return;
+  if (LANG !== 'ar' || raw(n)) return;
   if (n.__ar !== undefined && n.nodeValue === n.__ar) return;
   var en = n.nodeValue, ar = tr(en);
   if (ar !== en) { n.__en = en; n.__ar = ar; n.nodeValue = ar; } else { delete n.__ar; }
 }
-var ATTR = ['placeholder', 'aria-label', 'title'];
+var ATTR = ['placeholder', 'aria-label', 'title', 'label'];
 function doAttrs(root) {
-  [].forEach.call(root.querySelectorAll('[placeholder],[aria-label],[title]'), function (e) {
+  [].forEach.call(root.querySelectorAll('[placeholder],[aria-label],[title],[label]'), function (e) {
     ATTR.forEach(function (a) {
       var v = e.getAttribute(a); if (v === null) return;
       var k = 'data-en-' + a, en = e.hasAttribute(k) ? e.getAttribute(k) : v;
@@ -205,7 +252,7 @@ obs.observe(document.body, { childList: true, characterData: true, subtree: true
 var css = 'html[lang=ar] body{font-family:"Segoe UI","Noto Sans Arabic","Noto Naskh Arabic",Tahoma,system-ui,sans-serif}' +
   'html[lang=ar] *{letter-spacing:0!important}' +
   'html[dir=rtl] .rd b,html[dir=rtl] #tabs button b,html[dir=rtl] .kv span:last-child,html[dir=rtl] .big{direction:ltr;unicode-bidi:isolate}' +
-  'html[dir=rtl] input[type=range],html[dir=rtl] canvas{direction:ltr}' +
+  'html[dir=rtl] input[type=range],html[dir=rtl] canvas,html[dir=rtl] #dkv,html[dir=rtl] #dkx{direction:ltr}' +
   'html[dir=rtl] #lon.on::after,html[dir=rtl] #ab.on::after,html[dir=rtl] #so.on::after,html[dir=rtl] #dk.on::after,html[dir=rtl] #ale.on::after,html[dir=rtl] #wl.on::after,html[dir=rtl] #aut.on::after,html[dir=rtl] #aq.on::after{transform:translateX(-24px)}' +
   'html[dir=rtl] .row u,html[dir=rtl] .stp{direction:ltr;unicode-bidi:isolate}#aio{unicode-bidi:plaintext}' +
   '#lang .seg{display:flex;gap:8px}#lang .seg button{flex:1}#lang .seg button[aria-pressed=true]{background:#5b9bd5;color:#05070c}';

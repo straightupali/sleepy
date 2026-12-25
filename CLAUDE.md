@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Sleepy: ESP32 bedside environment monitor (ILI9341 320x240 touch TFT, SHT3x, DS3231, MQ135, LDR, NeoPixel, buzzer) with a phone dashboard served over WiFi. See `README.md` for features and `docs/wiring.txt` for pins.
+Sleepy: ESP32 bedside environment monitor (ILI9341 320x240 touch TFT, SHT3x, DS3231, MQ135, LDR, NeoPixel, buzzer) with a phone dashboard served over WiFi and a link to a Windows PC (macro deck, now playing, PC numbers; the PC side is the Python app in `pc/`). See `README.md` for features and `docs/wiring.txt` for pins.
 
 ## Build and flash
 
@@ -32,21 +32,31 @@ python dashboard/build.py --html   # also writes dashboard/out.html (gitignored)
 - `base.html` is the original page: markup, CSS, its script and the `/api` calls.
 - The layer scripts (`layout, icons, chart, copy, friendly, about, nightlight, theme, i18n`, injected in that order) only move, restyle or relabel elements that already exist, by id. When you add UI, put the element and its API call in `base.html` and do the presentation in a layer.
 - `build.py` also makes a few exact-match text patches to `base.html`. It fails unless each target string occurs exactly once, so keep those strings intact when editing `base.html`.
+- Macro button icons: `dashboard/deck_icons.json` is the one list. Buttons store an icon's position in it, so only add at the end. `python dashboard/icons_tft.py` draws it into `deck_icons.h` (never hand-edit), and `build.py` puts it in the page.
+- `WEB_ETAG` (a hash of the page) lets a phone skip downloading a page it already has. While the page is sent, `loop()` stands still.
 - `preview/` is an older standalone mock of the dashboard. It answers `/api/*` from a simulated device (`device.js`) and uses PIN `123456`. `dashboard/` is the source of truth.
 
 ## Firmware architecture
 
 - **Single translation unit.** `sleepy.ino` includes every `.h` in order, and the headers hold the definitions, not just declarations. A new file goes into the `#include` list after its dependencies. Anything used earlier needs a forward declaration in `globals.h`.
 - **`globals.h` holds all shared state:** hardware objects, settings variables, the 2 h history ring buffers (`HIST`=240 samples every `SAMPLE_MS`=30 s) and prototypes. Pins and constants are in `config.h`.
-- **Screen navigation** has two parts. `currentPage` is 0 clock, 1 sensors, 2 chart or 3 settings. Inside settings, `settingsView` is 0 menu, 1 time, 2 sleep, 3 pomodoro, 4 light, 5 customize, 6 wifi or 7 more. `input.h` routes touches. `loop()` refreshes only the visible page. Touch X is mirrored (`x = 320 - x`).
+- **Screen navigation** has two parts. `currentPage` is a `PG_*` value from `config.h` (clock, sensors, chart, deck, media, pc, settings; `/api/set?pg=` uses the same order). Inside settings, `settingsView` is 0 menu, 1 time, 2 sleep, 3 pomodoro, 4 light, 5 customize, 6 wifi or 7 more. `input.h` routes touches: `touchDown`, `touchHeld` (deck repeat, dragging the song bar) and `touchUp`. `loop()` refreshes only the visible page. Touch X is mirrored (`x = 320 - x`).
+- **PC link (`pc_link.h`, protocol at the top of the file):** the PC app connects out to Sleepy on port 7420 and says the PIN first; Sleepy never connects to the PC. `pcTick()` reads at most 12 KB per loop. Sleepy tells the PC which page is open (`WA`), so covers and numbers are only sent when they can be seen. The PC draws titles and artists as 4-bit masks, so any language works.
+- **Macro deck (`page_deck.h`):** 4 layers of 12 buttons. Each button is one NVS string `d<layer><button in hex>` = type, icon, colour, label, value with tabs between; the value stays in NVS until the button is used. `sleepy` buttons run on the device, everything else goes to the PC. **Now playing** is `page_media.h`; **PC numbers** is `page_pc.h` (`METRICS` in `pc_link.h`, tiles in the NVS string `tiles`). A new metric goes into `METRICS` before the three room ones, `stats.py` and `PMX` in `base.html`.
 - **Persistence (`storage.h`)** uses dirty flags (`schedDirty`, `lightDirty`, `custDirty`, `wifiDirty`…). `loop()` calls `flushStorage()` after 3 s without a touch. Set the flag; don't write NVS straight from UI code.
 - **Web (`web_server.h`)** runs a `WebServer` on port 80 and advertises mDNS `sleepy.local`. After 15 s without WiFi it opens the hotspot `Sleepy` with a captive-portal DNS, keeps retrying the saved network, and drops the hotspot once that connects. `webTick()` runs every loop.
-- **API:** `GET /api/state|history|info|scan|rem|lsch` and `POST /api/set|wifi|reset|rem|lsch`. `/api/set` goes through `applySet()`. `sendState` writes into a fixed `char b[1300]` and answers 500 if it overflows, so put lists in their own endpoint.
+- **API:** `GET /api/state|history|info|scan|rem|lsch` and `POST /api/set|wifi|reset|rem|lsch`, and `GET/POST /api/deck` (`ly`, `k` + `t,i,c,l,v`, `del`, `to`, `run`) and `/api/pc` (`tiles`, `mc`). `/api/set` goes through `applySet()`. `sendState` writes into a fixed `char b[1300]` and answers 500 if it overflows, so put lists in their own endpoint.
 - **Reminders (`reminders.h`):** up to 16 rules (date, time, repeat, alert-early minutes), saved as the NVS blob `rem`. `remTick()` matches them each minute. While `remShow` is set, the reminder covers the screen, and `loop()` and `applySet()` must not redraw over it. Times travel as Sleepy's local time in seconds, which the page reads as UTC. TFT fonts are ASCII-only, so non-ASCII text shows as "Reminder (see phone)".
-- **PIN:** every `/api` call needs `pin=<6-digit PIN>`. Five wrong tries lock the API for 30 s. A request with an empty PIN gets a 401 but must not count as a wrong try, or stale open tabs would lock out the real user.
+- **PIN:** every `/api` call needs `pin=<6-digit PIN>`. Five wrong tries lock the API for 30 s. A request with an empty PIN gets a 401 but must not count as a wrong try, or stale open tabs would lock out the real user. The phone page and the PC link count wrong tries separately (`PinGate`). A PIN change drops the linked PC.
 - **Scores (`scores.h`):** the room score weights temperature 40%, humidity 25% and CO2 35%. The sleep score adds darkness at 15% over the bedtime-to-wake window of the hourly log (48 h, kept in NVS). `automations.h` handles alerts and the wake light. `preview/device.js` and `nightScore()` in `dashboard/base.html` (the tonight prediction) copy these formulas, so a change here has to be made there too.
 - **AI** (room analysis, tonight's score prediction, schedule summary, Assistant chat) runs entirely in the phone browser through `ask(SYS,data)` in `base.html`. `build.py` patches that function to add Arabic, so keep the prompt parameter named `SYS`. `ask()` takes one JSON user turn or an array of chat turns. Sleepy (the chat) proposes changes in a fenced `actions` JSON block. `parseActs()` checks each one against the `ACT` whitelist (it mirrors `applySet` ranges, never the PIN, WiFi, clock or reset), and the confirmation card text comes from the checked values, never from the model's prose. A new controllable setting needs an `ACT` entry plus a line in the `CHAT` prompt.
 - **Light schedule (`automations.h`):** up to 8 on/off events (`days` bitmask, bit 0 = Sunday), saved as the NVS blob `lsch`. `lschTick()` fires them on the minute, and while the wake light runs it only sets the values. The Assistant chat puts `sleepyNow()` (a snapshot of every state field, history, reminders and `/api/info`) into its system prompt on every message, so add new device data there. The AI (Groq or the Claude API, using a key kept in localStorage). The firmware never sees the key. The models are `GROQ_PREF` and `MODEL` at the top of the script in `dashboard/base.html`.
+
+## PC app (`pc/`, Windows, Python 3.10+)
+
+- `sleepy_pc.py` (link, tray, questions), `actions.py` (what buttons do), `media.py` (Windows media session, volume), `stats.py` (numbers), `art.py` (titles and covers as pixels), `claude_usage.py` (Claude Code status line that saves the plan limits), `config.py` (`%APPDATA%\Sleepy`).
+- Buttons of type `key`, `text`, `open`, `cmd` and `multi` ask once on the PC before they run. `SHIPPED` in `actions.py` lists the default deck, which doesn't ask: keep it equal to `DECK_DEFAULT` in `page_deck.h`.
+- Key names: `VK` in `actions.py` and `KN` in `base.html` have to match.
 
 ## Gotchas
 
