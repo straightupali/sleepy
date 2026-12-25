@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Sleepy: ESP32 bedside environment monitor (ILI9341 320x240 touch TFT, SHT3x, DS3231, MQ135, LDR, NeoPixel, buzzer) with a phone dashboard served over WiFi and a link to a Windows PC (macro deck, now playing, PC numbers; the PC side is the Python app in `pc/`). See `README.md` for features and `docs/wiring.txt` for pins.
+Sleepy: ESP32 bedside environment monitor (ILI9341 320x240 touch TFT, SHT3x, DS3231, MQ135, LDR, NeoPixel, buzzer) with a phone dashboard served over WiFi and a link to a Windows PC (macro deck, now playing, PC numbers; the PC side is the Python app in `pc/`). See `README.md` for features and `config.h` and `User_Setup.h` for pins.
 
 ## Build and flash
 
